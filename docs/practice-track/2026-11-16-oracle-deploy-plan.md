@@ -148,7 +148,8 @@
 - Produces:
   - `install.sh <domain>`: root로 실행한다. 저장소 안에서 자기 위치로 코드 경로를 찾는다.
     - 도메인은 소문자 호스트 이름(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$`)이어야 한다. 아니거나 인자가 없으면 사용법을 쓰고 종료 코드 2.
-    - `--files-only <domain>`: 설정 파일 배치만 한다(apt·pip·systemctl·iptables·모델 받기 없음). 경로 앞에 환경 변수 `JOBSEEKER_PREFIX`(기본 빈 값)를 붙인다. 테스트 전용.
+    - `--files-only <domain>`: 설정 파일 배치만 한다(apt·pip·systemctl·iptables·모델 받기·`chown` 없음, root가 아니어도 됨). 경로 앞에 환경 변수 `JOBSEEKER_PREFIX`(기본 빈 값)를 붙인다. 테스트 전용.
+    - 전체 실행에서 `JOBSEEKER_PREFIX`가 비어 있지 않거나 root가 아니면 멈춘다(종료 코드 2).
   - `Caddyfile`: 도메인 자리에 `@DOMAIN@`을 두고, `install.sh`가 바꿔 `/etc/caddy/Caddyfile`에 쓴다.
   - `api.env.example`: `install.sh`가 `/etc/jobseeker/api.env`가 **없을 때만** 복사한다.
 
