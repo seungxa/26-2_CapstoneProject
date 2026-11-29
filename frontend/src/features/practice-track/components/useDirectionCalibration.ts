@@ -25,14 +25,18 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** 한 점에서 담는 프레임 상한(타이머가 멈춰도 원시 프레임이 쌓이지 않게) */
 const MAX_FRAMES = 600;
 
-export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz?: number } = {}) {
+export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz?: number; settleMs?: number;
+  /** 실험실 전용: 기준 잡기 표본을 넘겨받아 점마다의 대표값을 낸다(메모리에서만) */
+  onSamples?: (samples: Record<Direction, GazeFeatures[]>) => void } = {}) {
   const [state, setState] = useState<CalibrationRunState>({ phase: "idle" });
   const camRef = useRef(cam);
   camRef.current = cam;
   /** 실행 세대. 취소·새 실행·unmount 때 올려서 늦게 깨어난 이전 실행이 상태를 바꾸지 못하게 한다 */
   const gen = useRef(0);
   const unsubscribe = useRef<(() => void) | null>(null);
-  const { timeScale = 1, hz = DIRECTION.calibrateHz } = opts;
+  const { timeScale = 1, hz = DIRECTION.calibrateHz, settleMs = DIRECTION.settleMs, onSamples } = opts;
+  const samplesRef = useRef(onSamples);
+  samplesRef.current = onSamples;
 
   const release = useCallback(() => {
     unsubscribe.current?.();
@@ -63,7 +67,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
         const target = CALIBRATION_TARGETS[i];
         setState({ phase: "running", target, step: i + 1, total: CALIBRATION_TARGETS.length });
         camRef.current.setTargetHz(hz);
-        await sleep(DIRECTION.settleMs * timeScale);
+        await sleep(settleMs * timeScale);
         if (!live()) return null;
         const frames: Frame[] = [];
         const seen = { invalid: null as CalibrationInvalid | null };
@@ -78,6 +82,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
         if (invalid) return fail(invalid);
         samples[target.direction] = featuresFromFrames(frames).filter(isFeatures);
       }
+      samplesRef.current?.(samples);
       const calibration = calibrateDirections(samples);
       if (!calibration.quality.ok) return fail(calibration.quality.reason, calibration.quality.direction);
       setState({ phase: "done", calibration });
@@ -85,7 +90,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
     } finally {
       if (live()) camRef.current.setTargetHz(4);
     }
-  }, [hz, release, timeScale]);
+  }, [hz, release, settleMs, timeScale]);
 
   return { state, start, cancel };
 }

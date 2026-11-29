@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { featureMedians } from "../../../src/features/practice-track/video/gaze/directionLab";
 import {
   CALIBRATION_TARGETS, DIRECTIONS, calibrateDirections, classifyDirection, smoothLabels,
   type Direction, type DirectionLabel,
@@ -176,4 +177,25 @@ test.describe("direction lab", () => {
     expect(runsVerdict(["fail", "pass", "fail"])).toBe("fail");
     expect(runsVerdict(["pass", "pass"])).toBe("pass");
   });
+});
+
+// Real webcams see much less vertical than horizontal eye movement, so the "down" calibration step can be very short
+// and slightly tilted. Looking at the left/right point must not become "down" because of that.
+const feat = (ex: number, ey: number): GazeFeatures => ({ ex, ey, open: 0.3, hx: 0, hy: 0, faceX: 0.5, faceY: 0.5, scale: 0.15, eyeGap: 0 });
+const SHORT_DOWN: Record<Direction, [number, number]> = { center: [0, 0], up: [0, -0.03], down: [0.01, 0.02], left: [-0.12, 0], right: [0.12, 0] };
+const shortDownCalibration = () => calibrateDirections(Object.fromEntries(DIRECTIONS.map((d) =>
+  [d, Array.from({ length: 10 }, () => feat(...SHORT_DOWN[d]))])) as Record<Direction, GazeFeatures[]>);
+
+test("a short down axis does not swallow left and right looks", () => {
+  const cal = shortDownCalibration();
+  expect(cal.quality).toEqual({ ok: true });
+  expect(classifyDirection(feat(0.12, 0.01), cal)).toEqual({ label: "right" });
+  expect(classifyDirection(feat(-0.12, 0.01), cal)).toEqual({ label: "left" });
+  for (const d of DIRECTIONS) expect(classifyDirection(feat(...SHORT_DOWN[d]), cal)).toEqual({ label: d });
+});
+
+test("per-fixation medians keep only numbers and count the usable frames", () => {
+  expect(featureMedians([feat(0.1, 0.2), { invalid: "no_face" }, feat(0.3, 0.4), feat(0.2, 0.3)]))
+    .toEqual({ n: 3, ex: 0.2, ey: 0.3, hx: 0, hy: 0, open: 0.3 });
+  expect(featureMedians([{ invalid: "no_face" }])).toEqual({ n: 0 });
 });

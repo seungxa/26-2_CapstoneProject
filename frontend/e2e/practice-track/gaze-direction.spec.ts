@@ -5,11 +5,19 @@ import { expect, test, type Page } from "@playwright/test";
 test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop"));
 test.setTimeout(150_000);
 
+/** 구간 안내 화면의 "준비됐어요"를 대신 누른다(안내 자체는 아래 별도 시험에서 확인) */
+async function autoGate(page: Page) {
+  await page.addInitScript(() => {
+    setInterval(() => document.querySelector<HTMLButtonElement>('[data-testid="gate-go"]')?.click(), 50);
+  });
+}
+
 async function startLab(page: Page, mode: string) {
   await page.addInitScript((m) => {
     localStorage.setItem("e2e-face-detector", m);
     localStorage.setItem("e2e-gaze-scale", "0.2"); // e2e에서만 단계 시간을 줄인다
   }, mode);
+  await autoGate(page);
   await page.goto("/practice/dev/gaze-direction");
   await expect(page.getByRole("heading", { name: "시선 방향 실험실(개발 전용)" })).toBeVisible();
   await page.getByRole("button", { name: "Turn On Camera" }).click();
@@ -37,6 +45,7 @@ test("the standalone lab page runs without signing in or calling a server", asyn
     localStorage.setItem("e2e-face-detector", "gaze");
     localStorage.setItem("e2e-gaze-scale", "0.2");
   });
+  await autoGate(page);
   await page.goto("/src/features/practice-track/dev/gaze-lab.html");
   await expect(page.getByRole("heading", { name: "시선 방향 실험실(개발 전용)" })).toBeVisible();
   await page.getByRole("button", { name: "Turn On Camera" }).click();
@@ -119,4 +128,24 @@ test("earlier results stay visible after a later run is stopped", async ({ page 
   await expect(page.getByRole("heading", { name: "시험 결과" })).toBeVisible();
   await expect(page.getByTestId("direction-runs")).toContainText("1번 중 통과 1");
   await expect(page.getByRole("button", { name: "집계 복사(JSON)" })).toBeVisible();
+});
+
+test("each part waits for the user and says what to do with the head; stopping there leaves no results", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("e2e-face-detector", "gaze");
+    localStorage.setItem("e2e-gaze-scale", "0.2");
+  });
+  await page.goto("/practice/dev/gaze-direction");
+  await page.getByRole("button", { name: "Turn On Camera" }).click();
+  await expect(page.getByText("Face in view")).toBeVisible();
+  await page.getByRole("button", { name: "시험 시작" }).click();
+  await expect(page.getByRole("dialog", { name: "1/4 기준 잡기" })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole("dialog", { name: "1/4 기준 잡기" })).toBeVisible(); // does not start by itself
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "2/4 눈으로만 보기" })).toContainText("고개는 가만히", { timeout: 60_000 });
+  await page.getByRole("button", { name: "시험 중단" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "시험 시작" })).toBeEnabled();
+  await expect(page.getByRole("heading", { name: "시험 결과" })).toHaveCount(0);
 });

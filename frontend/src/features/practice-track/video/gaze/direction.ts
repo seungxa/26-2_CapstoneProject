@@ -82,14 +82,20 @@ export function classifyDirection(f: GazeFeatures | FeatureInvalid, cal: Directi
   if (Math.abs(f.scale / base.scale - 1) > SCALE_TOL || Math.abs(f.faceX - base.faceX) > POS_TOL
     || Math.abs(f.faceY - base.faceY) > POS_TOL) return { label: "unknown", reason: "pose_changed" };
   const o = sub(gazeProxy(f), cal.center);
-  // 가장자리 점까지의 진행 비율(1이면 그 점을 본 것과 같음)
-  const progress = (d: Edge) => dot(o, cal.axes[d]) / dot(cal.axes[d], cal.axes[d]);
-  const best = EDGES.reduce((a, d) => (progress(d) > progress(a) ? d : a));
+  // 다섯 기준점 중 가장 가까운 점. 눈은 좌우보다 상하로 훨씬 적게 움직여서, 가로·세로를 각자의 기준 폭으로 맞춰 비교한다.
+  // (방향마다 '진행 비율'을 따로 내면 짧은 축(아래)의 비율이 부풀어 왼쪽·오른쪽 응시가 '아래'가 됐다: 2026-11-30 실측)
+  const span = (a: number, b: number) => Math.max((Math.abs(a) + Math.abs(b)) / 2, 1e-4);
+  const sx = span(cal.axes.left.gx, cal.axes.right.gx), sy = span(cal.axes.up.gy, cal.axes.down.gy);
+  const distance = (d: Direction) => {
+    const a = d === "center" ? { gx: 0, gy: 0 } : cal.axes[d];
+    return Math.hypot((o.gx - a.gx) / sx, (o.gy - a.gy) / sy);
+  };
+  const best = DIRECTIONS.reduce((a, d) => (distance(d) < distance(a) ? d : a));
   // 눈꺼풀이 많이 내려가면 홍채가 불안정하다: 아래를 보는 것으로 충분히 설명될 때만 '아래', 아니면 눈 감김
   if (f.open / base.open < OPEN_MIN_RATIO) {
-    return best === "down" && progress("down") >= DIRECTION.enter ? { label: "down" } : { label: "unknown", reason: "blink" };
+    return best === "down" ? { label: "down" } : { label: "unknown", reason: "blink" };
   }
-  return { label: progress(best) >= DIRECTION.enter ? best : "center" };
+  return { label: best };
 }
 
 const keyOf = (l: DirectionLabel) => l.label;
