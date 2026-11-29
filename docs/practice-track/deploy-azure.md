@@ -38,7 +38,7 @@
 | 가용성 옵션 | 인프라 중복 필요 없음 |
 | 보안 유형 | 표준 |
 | 이미지 | **Ubuntu Server 24.04 LTS - x64 Gen2** |
-| 크기 | **Standard_B2s (2 vCPU, 4 GiB)**. 없거나 할당량 오류면 `Standard_B2as_v2` 또는 `Standard_B2als_v2`(둘 다 2 vCPU·4 GiB 이상) |
+| 크기 | **Standard_B2ls_v2 (2 vCPU, 4 GiB, 월 약 $38)**. 평가판 구독의 Korea Central에서는 `B2s`·`B2als_v2`가 막혀 있었다(2026-11-30). `B2ls_v2`도 없으면 지역을 바꾼다 |
 | 인증 형식 | SSH 공개 키 |
 | 사용자 이름 | `azureuser` |
 | SSH 공개 키 원본 | 새 키 쌍 생성, 키 쌍 이름 `jobseeker-key` |
@@ -181,7 +181,7 @@ sudo /opt/jobseeker/scripts/practice-track/deploy/install.sh team-api.duckdns.or
 
 ## 12. 비용과 정리
 
-- **대략의 비용:** B2s VM + 표준 SSD 30 GiB + 고정 공용 IP로 한 달 $40 안팎이다(지역마다 다르다). 정확한 값은 포털 **비용 관리 → 비용 분석**에서 본다.
+- **대략의 비용:** B2ls_v2 VM + 표준 SSD 30 GiB + 고정 공용 IP로 한 달 $40 안팎이다(지역마다 다르다). 정확한 값은 포털 **비용 관리 → 비용 분석**에서 본다.
 - **며칠 안 쓸 때:** VM 화면의 **중지**를 누른다. "할당 취소됨"이 되면 VM 요금은 멈추고, 디스크·공용 IP 요금만 조금 나간다. 다시 **시작**하면 같은 IP로 돌아온다(서비스도 자동으로 뜬다).
 - **시연이 끝나면:** 리소스 그룹 `jobseeker`를 통째로 **삭제**한다. VM, 디스크, IP가 함께 지워져 더는 크레딧이 나가지 않는다.
 - **다시 만들 때:** 3절부터 다시 하고, DuckDNS IP를 새 공용 IP로 바꾸고, `~/jobseeker-team.env` 값으로 6절을 채운다.
