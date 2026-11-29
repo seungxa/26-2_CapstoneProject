@@ -15,7 +15,7 @@
 1. 준비물은 Git과 Node.js 22 이상뿐이다. 인터넷은 처음 한 번 얼굴 검출 모델을 받을 때 필요하다.
 2. 처음 한 번만:
    ```
-   git clone -b feature/local-ai-gaze-direction https://github.com/seungxa/26-2_CapstoneProject.git
+   git clone https://github.com/seungxa/26-2_CapstoneProject.git
    cd 26-2_CapstoneProject/frontend
    npm ci
    cd ..
