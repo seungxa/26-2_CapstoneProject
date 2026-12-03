@@ -2,6 +2,7 @@ import type { FaceDetector } from "./detector";
 import { CORE_LANDMARKS, type Point } from "./metrics";
 import type { Pose } from "./gaze/calibration";
 import { POSE_GEOMETRY, screenToGaze, syntheticFace } from "./gaze/synthetic";
+import type { GazeSignals } from "./gaze/signals";
 
 /** e2e 전용 가짜 검출기. 모델을 내려받지 않고 정해진 순서로 특징점을 돌려준다.
  *  localStorage "e2e-face-detector"가 "fail"이면 모델을 불러오지 못한 경우를, "edge-top"이면 카메라 가까이 앉아
@@ -45,11 +46,19 @@ function foreheadCut(): Point[] {
  *  "gaze-noisy"는 특징점 흔들림이 커서 화면 좌표 추정이 실패해야 한다 */
 function gazeUser(mode: "gaze" | "gaze-inseparable" | "gaze-noisy" | "gaze-still"): FaceDetector {
   let n = 0;
+  let last: GazeSignals | null = null;
+  /** 시선 방향용 신호: 고개는 자세 각도(도), 눈은 시선에서 고개를 뺀 회전(라디안)에 점수 이득 1.5를 곱한 값 */
+  const signalsOf = (gazeX: number, gazeY: number, yaw: number, pitch: number): GazeSignals =>
+    ({ yaw: (yaw * 180) / Math.PI, pitch: (pitch * 180) / Math.PI, eyeH: (gazeX - yaw) * 1.5, eyeV: (gazeY - pitch) * 1.5, blink: 0.05 });
   return {
+    signals: () => last,
     detect: () => {
       const view = { w: innerWidth, h: innerHeight };
       // "gaze-still": 안내를 따르지 않고 늘 화면 가운데를 정면 자세로 본다(시선 방향 기준 잡기 실패 경로)
-      if (mode === "gaze-still") return syntheticFace({ ...screenToGaze(view.w / 2, view.h / 2, view), yaw: 0, pitch: 0, noise: 0.0001, seed: ++n });
+      if (mode === "gaze-still") {
+        last = signalsOf(0, 0, 0, 0);
+        return syntheticFace({ ...screenToGaze(view.w / 2, view.h / 2, view), yaw: 0, pitch: 0, noise: 0.0001, seed: ++n });
+      }
       const lens = document.querySelector<HTMLElement>("[data-gaze-lens]");
       const el = lens ?? document.querySelector<HTMLElement>("[data-gaze-target]");
       const pose = POSE_GEOMETRY[(el?.dataset.gazePose as Pose | undefined) ?? "forward"] ?? POSE_GEOMETRY.forward;
@@ -61,6 +70,7 @@ function gazeUser(mode: "gaze" | "gaze-inseparable" | "gaze-noisy" | "gaze-still
         const r = el.getBoundingClientRect();
         gaze = screenToGaze(r.left + r.width / 2, r.top + r.height / 2, view);
       }
+      last = signalsOf(gaze.gazeX, gaze.gazeY, pose.yaw, pose.pitch);
       return syntheticFace({ ...gaze, yaw: pose.yaw, pitch: pose.pitch, scale: 0.2 * pose.scale,
         noise: mode === "gaze-noisy" ? 0.003 : 0.0001, seed: ++n });
     },

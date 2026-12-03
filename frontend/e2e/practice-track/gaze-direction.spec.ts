@@ -31,7 +31,8 @@ test("following fake user: calibration succeeds, the run passes, nothing is sent
   await startLab(page, "gaze");
   await expect(page.getByRole("heading", { name: "시험 결과" })).toBeVisible({ timeout: 120_000 });
   const rows = page.getByTestId("direction-results");
-  for (const name of ["정면", "위", "아래", "왼쪽", "오른쪽"]) await expect(rows).toContainText(name);
+  for (const name of ["정면", "아래", "왼쪽", "오른쪽"]) await expect(rows).toContainText(name);
+  await expect(rows).not.toContainText("위");
   await expect(page.getByTestId("direction-verdict")).toContainText("통과");
   await expect(page.getByTestId("direction-runs")).toContainText("1번 중 통과 1");
   await expect(page.getByText("통과해도 정확도를 보장하지 않아요")).toBeVisible();
@@ -63,8 +64,8 @@ test("a user who does not follow the dots fails calibration and can retry", asyn
   await expect(page.getByRole("heading", { name: "시험 결과" })).toHaveCount(0);
 });
 
-/** 기준 잡기를 지나 첫 방향 시행(눈만 조건)이 화면에 나올 때까지 기다린다 */
-const TRIAL_PROMPT = "고개는 그대로, 눈으로만 점을 보세요";
+/** 기준 잡기를 지나 첫 방향 시행이 화면에 나올 때까지 기다린다 */
+const TRIAL_PROMPT = "고개와 눈을 편하게 움직여 점을 보세요";
 async function reachTrials(page: Page) {
   await expect(page.getByTestId("direction-prompt")).toContainText(TRIAL_PROMPT, { timeout: 60_000 });
 }
@@ -139,11 +140,11 @@ test("each part waits for the user and says what to do with the head; stopping t
   await page.getByRole("button", { name: "Turn On Camera" }).click();
   await expect(page.getByText("Face in view")).toBeVisible();
   await page.getByRole("button", { name: "시험 시작" }).click();
-  await expect(page.getByRole("dialog", { name: "1/4 기준 잡기" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "1/3 기준 잡기" })).toBeVisible();
   await page.waitForTimeout(1500);
-  await expect(page.getByRole("dialog", { name: "1/4 기준 잡기" })).toBeVisible(); // does not start by itself
+  await expect(page.getByRole("dialog", { name: "1/3 기준 잡기" })).toBeVisible(); // does not start by itself
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "2/4 눈으로만 보기" })).toContainText("고개는 가만히", { timeout: 60_000 });
+  await expect(page.getByRole("dialog", { name: "2/3 점 보기" })).toContainText("평소처럼", { timeout: 60_000 });
   await page.getByRole("button", { name: "시험 중단" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "시험 시작" })).toBeEnabled();

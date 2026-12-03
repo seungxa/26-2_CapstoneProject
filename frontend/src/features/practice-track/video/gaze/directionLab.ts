@@ -1,29 +1,29 @@
 /** 시선 방향 실험(C5, 개발 전용 /dev/gaze-direction)의 순서·채점·집계. 화면과 카메라는 다루지 않는 순수 계산이다.
- *  두 조건(눈만 / 고개와 함께)에서 방향마다 3번씩, 마지막에 대본 읽기 구간을 둔다. 판정 못 함도 분모에 넣는다(정답으로 세지 않음).
+ *  평소처럼 고개와 눈을 함께 움직여 방향마다 3번씩 보고, 마지막에 대본 읽기 구간을 둔다. 판정 못 함도 분모에 넣는다(정답으로 세지 않음).
  *  통과는 회고 화면에 시선 방향을 넣을지 정하는 실험 기준일 뿐 정확도 보장이 아니다. */
 import { DIRECTION, DIRECTION_PASS } from "./constants";
-import { DIRECTIONS, smoothLabels, type Direction, type DirectionLabel, type UnknownReason } from "./direction";
+import { DIRECTIONS, NATURAL_POSE, isSignals, smoothLabels, type Direction, type DirectionLabel, type GazeInput, type UnknownReason } from "./direction";
 import type { Pose } from "./calibration";
-import { isFeatures, type FeatureInvalid, type GazeFeatures } from "./features";
+import type { GazeSignals } from "./signals";
 import { median } from "../stats";
 
-export type TrialCondition = "eyes" | "natural" | "script";
+export type TrialCondition = "natural" | "script";
 export type Trial = { id: string; expected: Direction; condition: TrialCondition; x: number; y: number; pose: Pose;
   settleMs: number; collectMs: number; prompt: string };
 export type TrialData = { trial: Trial; labels: DirectionLabel[] };
 
-export type FeatureMedians = { n: number; ex?: number; ey?: number; hx?: number; hy?: number; open?: number };
+export type SignalMedians = { n: number } & Partial<GazeSignals>;
 
-/** 한 응시 동안의 대표값(중앙값, 소수 넷째 자리). 판정 방식을 오프라인에서 비교할 때만 쓴다: 사용자가 버튼을 눌러
+/** 한 응시 동안의 대표값(중앙값, 소수 넷째 자리). 판정 문턱을 오프라인에서 다시 계산할 때만 쓴다: 사용자가 버튼을 눌러
  *  복사하기 전에는 어디에도 나가지 않고, 프레임·특징점·영상은 담지 않는다 */
-export function featureMedians(features: (GazeFeatures | FeatureInvalid)[]): FeatureMedians {
-  const ok = features.filter(isFeatures);
+export function signalMedians(inputs: GazeInput[]): SignalMedians {
+  const ok = inputs.filter(isSignals);
   if (!ok.length) return { n: 0 };
-  const mid = (k: "ex" | "ey" | "hx" | "hy" | "open") => Math.round(median(ok.map((f) => f[k])) * 10000) / 10000;
-  return { n: ok.length, ex: mid("ex"), ey: mid("ey"), hx: mid("hx"), hy: mid("hy"), open: mid("open") };
+  const mid = (k: keyof GazeSignals) => Math.round(median(ok.map((f) => f[k])) * 10000) / 10000;
+  return { n: ok.length, yaw: mid("yaw"), pitch: mid("pitch"), eyeH: mid("eyeH"), eyeV: mid("eyeV"), blink: mid("blink") };
 }
 
-/** 채점에 쓸 시행 라벨. 평활(다수결)로 짧은 흔들림과 한 번의 눈 깜빡임은 걸러 내지만, 눈 추적 실패·자세 변화 같은
+/** 채점에 쓸 시행 라벨. 평활(다수결)로 짧은 흔들림과 한 번의 눈 깜빡임은 걸러 내지만, 얼굴·신호를 못 잡은
  *  판정 못 함 표본은 이웃 방향으로 덮지 않는다(쓸 수 없는 표본을 정답으로 세지 않게) */
 export function trialLabels(raw: { t: number; label: DirectionLabel }[]): DirectionLabel[] {
   return smoothLabels(raw).map((l, i) => {
@@ -35,17 +35,14 @@ export function trialLabels(raw: { t: number; label: DirectionLabel }[]): Direct
 /** 반복 r(0·1·2)마다 방향별 시행 위치(뷰포트 비율) */
 const POSITIONS: Record<Direction, [number, number][]> = {
   center: [[0.45, 0.45], [0.55, 0.5], [0.5, 0.55]],
-  up: [[0.35, 0.05], [0.5, 0.04], [0.65, 0.05]],
   down: [[0.35, 0.95], [0.5, 0.96], [0.65, 0.95]],
   left: [[0.05, 0.35], [0.04, 0.5], [0.05, 0.65]],
   right: [[0.95, 0.35], [0.96, 0.5], [0.95, 0.65]],
 };
 const PROMPT: Record<TrialCondition, string> = {
-  eyes: "고개는 그대로, 눈으로만 점을 보세요",
   natural: "고개와 눈을 편하게 움직여 점을 보세요",
   script: "종이 대본이 키보드 앞에 있다고 생각하고, 화면 아래 너머(책상)를 5초 동안 읽듯이 보세요",
 };
-const NATURAL_POSE: Record<Direction, Pose> = { center: "forward", up: "up", down: "down", left: "left", right: "right" };
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -65,19 +62,18 @@ function shuffled<T>(xs: T[], next: () => number): T[] {
   return out;
 }
 
-/** eyes 블록 15개 → natural 블록 15개 → 대본 1개. 블록 안 순서만 seed로 섞는다 */
+/** 방향마다 3개씩 12개(순서만 seed로 섞음) → 대본 1개 */
 export function directionTrials(seed: number): Trial[] {
   const next = mulberry32(seed);
-  const block = (condition: "eyes" | "natural") => shuffled(DIRECTIONS.flatMap((d) => POSITIONS[d].map(([x, y], r): Trial => ({
-    id: `${condition}-${d}-${r}`, expected: d, condition, x, y, pose: condition === "eyes" ? "forward" : NATURAL_POSE[d],
-    settleMs: DIRECTION.labSettleMs, collectMs: DIRECTION.collectMs, prompt: PROMPT[condition] }))), next);
-  return [...block("eyes"), ...block("natural"),
+  const block = shuffled(DIRECTIONS.flatMap((d) => POSITIONS[d].map(([x, y], r): Trial => ({
+    id: `natural-${d}-${r}`, expected: d, condition: "natural", x, y, pose: NATURAL_POSE[d],
+    settleMs: DIRECTION.labSettleMs, collectMs: DIRECTION.collectMs, prompt: PROMPT.natural }))), next);
+  return [...block,
     { id: "script", expected: "down", condition: "script", x: 0.5, y: 1.3, pose: "down", settleMs: 1000, collectMs: 5000, prompt: PROMPT.script }];
 }
 
 export type DirectionRunReport = {
   accuracy: Record<Direction, number | null>;
-  byCondition: Record<"eyes" | "natural", Record<Direction, number | null>>;
   /** 기대한 방향 → 라벨별 개수 */
   confusion: Record<Direction, Record<Direction | "unknown", number>>;
   centerAsDown: number | null;
@@ -99,7 +95,6 @@ export function evaluateDirectionRun(data: TrialData[]): DirectionRunReport {
   const acc = (pred: (t: Trial) => boolean) => Object.fromEntries(DIRECTIONS.map((dir) => [dir,
     share(labelsOf((t) => pred(t) && t.expected === dir), (l) => l.label === dir)])) as Record<Direction, number | null>;
   const accuracy = acc(() => true);
-  const byCondition = { eyes: acc((t) => t.condition === "eyes"), natural: acc((t) => t.condition === "natural") };
   const confusion = Object.fromEntries(DIRECTIONS.map((exp) => {
     const row = Object.fromEntries([...DIRECTIONS, "unknown"].map((k) => [k, 0])) as Record<Direction | "unknown", number>;
     for (const l of labelsOf((t) => t.expected === exp)) row[l.label]++;
@@ -124,10 +119,10 @@ export function evaluateDirectionRun(data: TrialData[]): DirectionRunReport {
   const atMost = (code: string, v: number | null, max: number) => { if (v === null || v > max) failed.push(code); };
   atLeast("center", accuracy.center, P.center);
   atLeast("down", accuracy.down, P.down);
-  for (const d of ["up", "left", "right"] as const) atLeast(d, accuracy[d], P.side);
+  for (const d of ["left", "right"] as const) atLeast(d, accuracy[d], P.side);
   atMost("centerAsDown", centerAsDown, P.centerAsDownMax);
   atMost("unknown", unknownRate, P.unknownMax);
-  return { accuracy, byCondition, confusion, centerAsDown, unknownRate, unknownReasons, script, samples: all.length,
+  return { accuracy, confusion, centerAsDown, unknownRate, unknownReasons, script, samples: all.length,
     verdict: failed.length ? "fail" : "pass", failed };
 }
 
@@ -136,7 +131,6 @@ export function directionAggregate(r: DirectionRunReport): Record<string, number
   const out: Record<string, number | string | null> = {};
   const num = (v: number | null) => (v === null ? null : Math.round(v * 1000) / 1000);
   for (const d of DIRECTIONS) out[`acc.${d}`] = num(r.accuracy[d]);
-  for (const c of ["eyes", "natural"] as const) for (const d of DIRECTIONS) out[`acc.${c}.${d}`] = num(r.byCondition[c][d]);
   for (const exp of DIRECTIONS) for (const [label, n] of Object.entries(r.confusion[exp])) out[`confusion.${exp}.${label}`] = n;
   out.centerAsDown = num(r.centerAsDown);
   out.unknownRate = num(r.unknownRate);

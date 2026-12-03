@@ -2,11 +2,14 @@
 import { SAMPLE_MS } from "../metrics";
 import { RATE_POLICY, type Rate } from "./constants";
 import { nearestRank } from "../stats";
+import type { GazeSignals } from "./signals";
 
 /** 한 번의 검출 결과. 특징점은 이 탭 메모리에서만 쓰고 저장·전송하지 않는다 */
 export type Frame = {
   t: number;
   points: { x: number; y: number; z?: number }[] | null;
+  /** 같은 검출의 고개 각도·눈 방향 점수(시선 방향용). 검출기가 내지 못하면 null */
+  signals?: GazeSignals | null;
   width: number;
   height: number;
   detectMs: number;

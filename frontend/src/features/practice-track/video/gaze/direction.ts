@@ -1,101 +1,102 @@
-/** 시선 방향(C1): 면접 전 10초 기준 잡기로 그 사람의 '정면'과 방향별 시선 변화를 재고, 이후 표본을
- *  정면·위·아래·왼쪽·오른쪽 중 하나로 판정한다. 정밀한 화면 좌표·렌즈 응시는 다루지 않는다(G1·G2와 다른 문제).
- *  홍채(ex·ey)와 고개(hx·hy)를 한 값으로 합쳐(gazeProxy) 고개만 돌리거나 눈만 돌려도 방향으로 잡는다.
- *  특징은 계산 후 버린다(저장·전송하지 않음). 기준값은 constants.ts의 DIRECTION 한곳에 둔다. */
-import { DIRECTION, MIN_VALID, OPEN_MIN_RATIO, POS_TOL, SCALE_TOL } from "./constants";
-import { gazeFeatures, isFeatures, type FeatureInvalid, type GazeFeatures } from "./features";
+/** 시선 방향(C1): 면접 전 짧은 기준 잡기로 그 사람의 '정면'과 방향별 변화를 재고, 이후 표본을 정면·아래·왼쪽·오른쪽 중
+ *  하나로 판정한다. 회고에 필요한 만큼만 본다: 화면을 보는지, 아래(대본·키보드)를 보는지, 옆으로 돌렸는지.
+ *  '위'와 '고개를 고정하고 눈만 굴리기'는 웹캠으로 구분하기 어려워 다루지 않는다(위를 보면 정면으로 나온다).
+ *  입력은 MediaPipe의 고개 각도와 눈 방향 점수(signals.ts)다. 고개와 눈을 한 값으로 섞지 않고 각자 문턱을 둔다:
+ *  섞는 계수는 기기마다 달라서 맞출 수 없었다. 신호는 계산 후 버린다. 기준값은 constants.ts의 DIRECTION 한곳에 둔다. */
+import { DIRECTION, MIN_VALID } from "./constants";
+import type { Pose } from "./calibration";
 import type { Frame } from "./sampler";
+import type { GazeSignals } from "./signals";
 import { median } from "../stats";
 
-export type Direction = "center" | "up" | "down" | "left" | "right";
-export const DIRECTIONS: readonly Direction[] = ["center", "up", "down", "left", "right"];
+export type Direction = "center" | "down" | "left" | "right";
+export const DIRECTIONS: readonly Direction[] = ["center", "down", "left", "right"];
 export type Edge = Exclude<Direction, "center">;
-const EDGES: readonly Edge[] = ["up", "down", "left", "right"];
-export type UnknownReason = FeatureInvalid["invalid"] | "blink" | "pose_changed";
+export const EDGES: readonly Edge[] = ["down", "left", "right"];
+export type InputInvalid = "no_face" | "no_signals";
+export type UnknownReason = InputInvalid | "blink";
 export type DirectionLabel = { label: Direction } | { label: "unknown"; reason: UnknownReason };
+
+/** 한 프레임의 판정 입력: 신호, 또는 쓸 수 없는 이유 */
+export type GazeInput = GazeSignals | { invalid: InputInvalid };
+export const isSignals = (x: GazeInput): x is GazeSignals => !("invalid" in x);
+export function inputFromFrame(f: Pick<Frame, "points" | "signals">): GazeInput {
+  if (!f.points) return { invalid: "no_face" };
+  return f.signals ?? { invalid: "no_signals" };
+}
 
 /** 기준 잡기 점(뷰포트 비율). 이 순서로 보여 준다 */
 export type CalibrationTarget = { direction: Direction; x: number; y: number };
 export const CALIBRATION_TARGETS: readonly CalibrationTarget[] = [
   { direction: "center", x: 0.5, y: 0.5 },
-  { direction: "up", x: 0.5, y: 0.06 },
   { direction: "down", x: 0.5, y: 0.94 },
   { direction: "left", x: 0.06, y: 0.5 },
   { direction: "right", x: 0.94, y: 0.5 },
 ];
 
-export type Vec2 = { gx: number; gy: number };
+/** 점마다 안내하는 자세. 사람에게는 '편하게'라고만 말하고, e2e 가짜 검출기만 이 값(data-gaze-pose)을 읽어 고개를 돌린다 */
+export const NATURAL_POSE: Record<Direction, Pose> = { center: "forward", down: "down", left: "left", right: "right" };
+
+/** 방향 하나를 재는 신호 하나: key가 정면 기준에서 sign 쪽으로 threshold 넘게 가면 그 방향 */
+export type Channel = { key: keyof GazeSignals; sign: 1 | -1; threshold: number };
+/** 방향마다 고개는 각도 하나, 눈은 점수 하나. 눈 점수는 뜻이 정해져 있어(피사체 기준 좌우·아래) 부호를 미리 안다 */
+const HEAD_KEY: Record<Edge, keyof GazeSignals> = { down: "pitch", left: "yaw", right: "yaw" };
+const EYE: Record<Edge, { key: keyof GazeSignals; sign: 1 | -1 }> = { down: { key: "eyeV", sign: 1 }, left: { key: "eyeH", sign: -1 }, right: { key: "eyeH", sign: 1 } };
+const KEYS: readonly (keyof GazeSignals)[] = ["yaw", "pitch", "eyeH", "eyeV", "blink"];
+
 export type CalibrationFailure = "insufficient_samples" | "not_separated" | "axes_inconsistent";
 export type DirectionCalibration = {
-  center: Vec2;
-  /** 각 가장자리 점의 (중앙값 − 가운데) 결합 시선 */
-  axes: Record<Edge, Vec2>;
-  /** 가운데 점의 중앙값(눈 뜬 정도와 자세 기준) */
-  base: { open: number; scale: number; faceX: number; faceY: number };
-  /** 점 안 흩어짐: 점마다 gx·gy 분산의 평균을 제곱근한 값을 다섯 점에 대해 평균 */
-  noise: number;
+  /** 가운데 점의 신호 중앙값 */
+  center: GazeSignals;
+  /** 방향마다 고개(기준 잡기 때 고개를 충분히 돌렸을 때만)와 눈 문턱 */
+  channels: Record<Edge, { head: Channel | null; eye: Channel }>;
   quality: { ok: true } | { ok: false; reason: CalibrationFailure; direction?: Direction };
 };
 
-/** 홍채와 고개를 합친 시선 값(홍채 단위) */
-export function gazeProxy(f: GazeFeatures): Vec2 {
-  return { gx: f.ex + DIRECTION.alphaX * f.hx, gy: f.ey + DIRECTION.alphaY * f.hy };
-}
+const medians = (xs: GazeSignals[]): GazeSignals =>
+  Object.fromEntries(KEYS.map((k) => [k, xs.length ? median(xs.map((x) => x[k])) : NaN])) as GazeSignals;
 
-export function featuresFromFrames(frames: Frame[]): (GazeFeatures | FeatureInvalid)[] {
-  return frames.map((fr) => gazeFeatures(fr.points, fr.width, fr.height));
-}
+export function calibrateDirections(samples: Record<Direction, GazeSignals[]>): DirectionCalibration {
+  const D = DIRECTION;
+  const mid = Object.fromEntries(DIRECTIONS.map((d) => [d, medians(samples[d] ?? [])])) as Record<Direction, GazeSignals>;
+  const center = mid.center;
+  const separated = {} as Record<Edge, boolean>;
+  const channels = Object.fromEntries(EDGES.map((e) => {
+    const key = HEAD_KEY[e], dh = mid[e][key] - center[key];
+    const head: Channel | null = Math.abs(dh) >= D.headMinDeg
+      ? { key, sign: dh > 0 ? 1 : -1, threshold: Math.max(D.hitFraction * Math.abs(dh), D.headHitMinDeg) } : null;
+    const { key: ek, sign } = EYE[e], de = (mid[e][ek] - center[ek]) * sign;
+    const eye: Channel = { key: ek, sign, threshold: de >= D.eyeSeparated ? Math.max(D.hitFraction * de, D.eyeMin) : D.eyeDefault };
+    separated[e] = head !== null || de >= D.eyeSeparated;
+    return [e, { head, eye }];
+  })) as DirectionCalibration["channels"];
+  const result = (quality: DirectionCalibration["quality"]): DirectionCalibration => ({ center, channels, quality });
 
-const dot = (a: Vec2, b: Vec2) => a.gx * b.gx + a.gy * b.gy;
-const sub = (a: Vec2, b: Vec2): Vec2 => ({ gx: a.gx - b.gx, gy: a.gy - b.gy });
-const variance = (xs: number[]) => {
-  const m = xs.reduce((a, b) => a + b, 0) / xs.length;
-  return xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length;
-};
-
-export function calibrateDirections(samples: Record<Direction, GazeFeatures[]>): DirectionCalibration {
-  const proxies = Object.fromEntries(DIRECTIONS.map((d) => [d, (samples[d] ?? []).map(gazeProxy)])) as Record<Direction, Vec2[]>;
-  const mid = (d: Direction): Vec2 => proxies[d].length
-    ? { gx: median(proxies[d].map((p) => p.gx)), gy: median(proxies[d].map((p) => p.gy)) } : { gx: NaN, gy: NaN };
-  const center = mid("center");
-  const axes = Object.fromEntries(EDGES.map((d) => [d, sub(mid(d), center)])) as Record<Edge, Vec2>;
-  const c = samples.center ?? [];
-  const base = { open: median(c.map((f) => f.open)), scale: median(c.map((f) => f.scale)),
-    faceX: median(c.map((f) => f.faceX)), faceY: median(c.map((f) => f.faceY)) };
-  const spreads = DIRECTIONS.filter((d) => proxies[d].length)
-    .map((d) => Math.sqrt((variance(proxies[d].map((p) => p.gx)) + variance(proxies[d].map((p) => p.gy))) / 2));
-  const noise = spreads.length ? spreads.reduce((a, b) => a + b, 0) / spreads.length : NaN;
-  const result = (quality: DirectionCalibration["quality"]): DirectionCalibration => ({ center, axes, base, noise, quality });
-
-  const short = DIRECTIONS.find((d) => proxies[d].length < MIN_VALID);
+  const short = DIRECTIONS.find((d) => (samples[d] ?? []).length < MIN_VALID);
   if (short) return result({ ok: false, reason: "insufficient_samples", direction: short });
-  const minLength = DIRECTION.minSeparation * Math.max(noise, 1e-4);
-  const close = EDGES.find((d) => !(Math.hypot(axes[d].gx, axes[d].gy) >= minLength));
+  const close = EDGES.find((e) => !separated[e]);
   if (close) return result({ ok: false, reason: "not_separated", direction: close });
-  if (dot(axes.left, axes.right) >= 0 || dot(axes.up, axes.down) >= 0) return result({ ok: false, reason: "axes_inconsistent" });
+  const { left, right } = channels;
+  if (left.head && right.head && left.head.sign === right.head.sign) return result({ ok: false, reason: "axes_inconsistent" });
   return result({ ok: true });
 }
 
-export function classifyDirection(f: GazeFeatures | FeatureInvalid, cal: DirectionCalibration): DirectionLabel {
-  if (!isFeatures(f)) return { label: "unknown", reason: f.invalid };
-  const { base } = cal;
-  if (Math.abs(f.scale / base.scale - 1) > SCALE_TOL || Math.abs(f.faceX - base.faceX) > POS_TOL
-    || Math.abs(f.faceY - base.faceY) > POS_TOL) return { label: "unknown", reason: "pose_changed" };
-  const o = sub(gazeProxy(f), cal.center);
-  // 다섯 기준점 중 가장 가까운 점. 눈은 좌우보다 상하로 훨씬 적게 움직여서, 가로·세로를 각자의 기준 폭으로 맞춰 비교한다.
-  // (방향마다 '진행 비율'을 따로 내면 짧은 축(아래)의 비율이 부풀어 왼쪽·오른쪽 응시가 '아래'가 됐다: 2026-11-30 실측)
-  const span = (a: number, b: number) => Math.max((Math.abs(a) + Math.abs(b)) / 2, 1e-4);
-  const sx = span(cal.axes.left.gx, cal.axes.right.gx), sy = span(cal.axes.up.gy, cal.axes.down.gy);
-  const distance = (d: Direction) => {
-    const a = d === "center" ? { gx: 0, gy: 0 } : cal.axes[d];
-    return Math.hypot((o.gx - a.gx) / sx, (o.gy - a.gy) / sy);
-  };
-  const best = DIRECTIONS.reduce((a, d) => (distance(d) < distance(a) ? d : a));
-  // 눈꺼풀이 많이 내려가면 홍채가 불안정하다: 아래를 보는 것으로 충분히 설명될 때만 '아래', 아니면 눈 감김
-  if (f.open / base.open < OPEN_MIN_RATIO) {
-    return best === "down" ? { label: "down" } : { label: "unknown", reason: "blink" };
+/** 방향마다 문턱 대비 얼마나 갔는지(1 이상이면 그 방향). 고개와 눈 중 큰 쪽 */
+export function directionProgress(x: GazeSignals, cal: DirectionCalibration): Record<Edge, number> {
+  const go = (c: Channel | null) => (c ? ((x[c.key] - cal.center[c.key]) * c.sign) / c.threshold : -Infinity);
+  return Object.fromEntries(EDGES.map((e) => [e, Math.max(go(cal.channels[e].head), go(cal.channels[e].eye))])) as Record<Edge, number>;
+}
+
+export function classifyDirection(x: GazeInput, cal: DirectionCalibration): DirectionLabel {
+  if (!isSignals(x)) return { label: "unknown", reason: x.invalid };
+  const p = directionProgress(x, cal);
+  const best = EDGES.reduce((a, e) => (p[e] > p[a] ? e : a));
+  const label: Direction = p[best] >= 1 ? best : "center";
+  // 눈을 감으면 눈 점수를 믿을 수 없다: 아래(대본 읽기)로 설명되면 아래, 아니면 눈 감김
+  if (x.blink - cal.center.blink >= DIRECTION.blinkRise) {
+    return label === "down" ? { label } : { label: "unknown", reason: "blink" };
   }
-  return { label: best };
+  return { label };
 }
 
 const keyOf = (l: DirectionLabel) => l.label;

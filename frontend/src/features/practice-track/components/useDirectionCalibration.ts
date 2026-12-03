@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DIRECTION } from "../video/gaze/constants";
 import {
-  CALIBRATION_TARGETS, calibrateDirections, featuresFromFrames,
+  CALIBRATION_TARGETS, calibrateDirections, inputFromFrame, isSignals,
   type CalibrationFailure, type CalibrationTarget, type Direction, type DirectionCalibration,
 } from "../video/gaze/direction";
-import { isFeatures, type GazeFeatures } from "../video/gaze/features";
+import type { GazeSignals } from "../video/gaze/signals";
 import { createCalibrationGuard, type CalibrationInvalid } from "../video/gaze/quality";
 import type { Frame } from "../video/gaze/sampler";
 
-/** 시선 방향 기준 잡기(약 10초) 진행 상태. 실험실(C5)과 면접 화면(C2)이 같이 쓴다.
+/** 시선 방향 기준 잡기(점 4개, 약 8초) 진행 상태. 실험실(C5)과 면접 화면(C2)이 같이 쓴다.
  *  프레임·특징은 이 탭 메모리에서만 쓰고, 끝나면 보정 결과(숫자)만 남긴다. */
 export type CalibrationRunState =
   | { phase: "idle" }
@@ -27,7 +27,7 @@ const MAX_FRAMES = 600;
 
 export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz?: number; settleMs?: number;
   /** 실험실 전용: 기준 잡기 표본을 넘겨받아 점마다의 대표값을 낸다(메모리에서만) */
-  onSamples?: (samples: Record<Direction, GazeFeatures[]>) => void } = {}) {
+  onSamples?: (samples: Record<Direction, GazeSignals[]>) => void } = {}) {
   const [state, setState] = useState<CalibrationRunState>({ phase: "idle" });
   const camRef = useRef(cam);
   camRef.current = cam;
@@ -57,7 +57,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
     release();
     const live = () => id === gen.current;
     const guard = createCalibrationGuard(viewportGeometry());
-    const samples = {} as Record<Direction, GazeFeatures[]>;
+    const samples = {} as Record<Direction, GazeSignals[]>;
     const fail = (reason: CalibrationFailure | CalibrationInvalid, direction?: Direction) => {
       setState(direction ? { phase: "failed", reason, direction } : { phase: "failed", reason });
       return null;
@@ -80,7 +80,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
         if (!live()) return null;
         const invalid = seen.invalid ?? guard.check(viewportGeometry());
         if (invalid) return fail(invalid);
-        samples[target.direction] = featuresFromFrames(frames).filter(isFeatures);
+        samples[target.direction] = frames.map(inputFromFrame).filter(isSignals);
       }
       samplesRef.current?.(samples);
       const calibration = calibrateDirections(samples);

@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import DirectionTargetOverlay from "./DirectionTargetOverlay";
 import { useDirectionCalibration, viewportGeometry } from "./useDirectionCalibration";
 import { gazeDirectionEnabled } from "../video/debug";
-import { classifyDirection, smoothLabels, type DirectionCalibration, type DirectionLabel } from "../video/gaze/direction";
-import { gazeFeatures } from "../video/gaze/features";
+import { NATURAL_POSE, classifyDirection, inputFromFrame, smoothLabels, type DirectionCalibration, type DirectionLabel } from "../video/gaze/direction";
 import { summarizeDirections, type GazeSummary } from "../video/gaze/directionSummary";
 import { createCalibrationGuard } from "../video/gaze/quality";
 import type { Frame } from "../video/gaze/sampler";
@@ -11,7 +10,7 @@ import type { Frame } from "../video/gaze/sampler";
 type Cam = { status: string; subscribeFrames: (cb: (f: Frame) => void) => () => void; setTargetHz: (hz: number) => void };
 
 const FAILED: Record<string, string> = {
-  not_separated: "The dots couldn't be told apart. Try again a little closer to the screen.",
+  not_separated: "Your head or eyes didn't move toward a dot. Look at each dot the way you normally would.",
   insufficient_samples: "Your face or eyes weren't found well enough.",
   axes_inconsistent: "The directions came out mixed up.",
   aborted: "Calibration stopped.",
@@ -21,7 +20,7 @@ const MAX_LABELS = 20000;
 const E2E = import.meta.env.VITE_E2E_FAKE_FACE === "true";
 const timeScale = () => (E2E ? Number(localStorage.getItem("e2e-gaze-scale")) || 1 : 1);
 
-/** Gaze direction for the practice screen: a 10-second calibration before the first answer, then per-answer
+/** Gaze direction for the practice screen: an 8-second calibration (4 dots) before the first answer, then per-answer
  *  direction times. Frames stay in this tab; only the summary numbers are kept (with the camera summary) */
 export function useGazeDirection(cam: Cam) {
   const enabled = gazeDirectionEnabled();
@@ -56,7 +55,7 @@ export function useGazeDirection(cam: Cam) {
     stop.current = cam.subscribeFrames((f) => {
       if (guard.current?.check(viewportGeometry(), { width: f.width, height: f.height })) { frames.current = null; return; }
       // Classify at once and keep only the time and label: face points are not held for the whole answer
-      if (mine.length < MAX_LABELS) mine.push({ t: f.t, label: classifyDirection(gazeFeatures(f.points, f.width, f.height), cal) });
+      if (mine.length < MAX_LABELS) mine.push({ t: f.t, label: classifyDirection(inputFromFrame(f), cal) });
     });
   }, [calibration, cam, enabled]);
 
@@ -78,7 +77,7 @@ export function useGazeDirection(cam: Cam) {
   const needed = enabled && cam.status === "on" && !calibration && !skipped;
   const step = needed ? (
     <div className="gaze-step card-inset" role="group" aria-labelledby="gaze-step-title">
-      <p id="gaze-step-title"><b>Gaze direction (10 s)</b> Look at five dots so each answer can show where you looked.</p>
+      <p id="gaze-step-title"><b>Gaze direction (8 s)</b> Look at four dots as you normally would, so each answer can show where you looked.</p>
       {reset && state.phase !== "failed" && <p className="small warn-text">The window or camera changed, so gaze direction needs calibrating again.</p>}
       {state.phase === "failed" && <p className="small warn-text" role="alert">{FAILED[state.reason] ?? "The view changed while calibrating."}</p>}
       <div className="row">
@@ -91,7 +90,7 @@ export function useGazeDirection(cam: Cam) {
   ) : null;
   const view = { w: document.documentElement.clientWidth, h: document.documentElement.clientHeight };
   const overlay = state.phase === "running" ? (
-    <DirectionTargetOverlay x={state.target.x * view.w} y={state.target.y * view.h} prompt="Look at the dot" pose="forward" step={state.step} total={state.total}
+    <DirectionTargetOverlay x={state.target.x * view.w} y={state.target.y * view.h} prompt="Look at the dot" pose={NATURAL_POSE[state.target.direction]} step={state.step} total={state.total}
       onCancel={calib.cancel} label="Gaze calibration" />
   ) : null;
   return { enabled, calibration, step, overlay, begin, end, calibrating: state.phase === "running" };

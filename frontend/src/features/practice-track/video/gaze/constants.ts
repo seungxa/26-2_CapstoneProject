@@ -46,12 +46,16 @@ export const FEASIBILITY = {
   grade: { offE50: 0.15, offValid: 0.6, lowE50: 0.08, lowValid: 0.8, minGridPoints: 7 },
 };
 
-/** 시선 방향(C1·C5)의 잠정 기준값. 실험실(/dev/gaze-direction) 실측 뒤 조정한다
- *  (설계: docs/practice-track/2026-11-14-local-ai-gaze-direction-design.md 4.3절).
- *  alphaX·alphaY: 고개 특징(hx·hy)을 홍채 특징(ex·ey) 단위로 바꾸는 계수(합성 얼굴 기하의 비율에서 정한 초기값).
- *  판정은 다섯 기준점 중 가장 가까운 점(direction.ts). minSeparation: 기준 잡기에서 방향 거리 ≥ 점 안 흩어짐의 이 배수 */
-export const DIRECTION = { alphaX: 0.8, alphaY: 1.7, minSeparation: 3, smoothMs: 750,
-  settleMs: 700, collectMs: 1300, calibrateHz: 10, trialHz: 4,
+/** 시선 방향(C1·C5)의 잠정 기준값. 입력은 MediaPipe의 고개 각도(도)와 눈 방향·감김 점수(0~1)다(signals.ts).
+ *  (설계: docs/practice-track/2026-12-04-gaze-direction-simplify-design.md)
+ *  판정(direction.ts): 방향마다 고개와 눈을 따로 보고, 어느 하나라도 정면 기준에서 그 방향으로 문턱을 넘으면 그 방향이다.
+ *  고개 문턱은 기준 잡기에서 그 점을 볼 때 고개가 움직인 만큼의 hitFraction(최소 headHitMinDeg),
+ *  눈 문턱은 기준 잡기의 눈 변화가 eyeSeparated 이상이면 그 변화의 hitFraction(최소 eyeMin), 아니면 eyeDefault.
+ *  단위가 도·점수라 기기마다 다시 맞추는 계수는 없다(이전 홍채·코 기하 방식은 기기마다 계수가 4~7배 달랐다: 2026-12-04 실측). */
+export const DIRECTION = { headMinDeg: 4, headHitMinDeg: 3, eyeMin: 0.08, eyeSeparated: 0.16, eyeDefault: 0.3, hitFraction: 0.5,
+  /** 정면 기준보다 감김 점수가 이만큼 오르면 눈을 감은 것으로 본다('아래'로 설명되면 아래) */
+  blinkRise: 0.35,
+  smoothMs: 750, settleMs: 700, collectMs: 1300, calibrateHz: 10, trialHz: 4,
   /** 실험실에서 점이 나타난 뒤 버리는 시간: 700ms는 눈을 옮기기에 빠듯했다 */
   labSettleMs: 1200,
   /** 방향 시행 하나에 이보다 적은 프레임이 오면(탭이 가려짐·카메라 끊김) 그 실행은 무효 */
