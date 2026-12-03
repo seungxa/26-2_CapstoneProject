@@ -74,7 +74,8 @@ export function useFaceAnalysis() {
       try {
         const t = performance.now();
         const points = d.detect(v, t);
-        return { t, points, detectMs: performance.now() - t, sample: { t, ...faceFeatures(points) } as FaceSample };
+        const detectMs = performance.now() - t;
+        return { t, points, signals: d.signals?.() ?? null, detectMs, sample: { t, ...faceFeatures(points) } as FaceSample };
       } catch {
         return null;
       }
@@ -83,9 +84,9 @@ export function useFaceAnalysis() {
       fail("Camera feedback stopped, so the camera is off. Results so far are kept. Turn it on again to continue.");
       return;
     }
-    const { t, points, detectMs, sample } = result;
+    const { t, points, signals, detectMs, sample } = result;
     stats.current.add({ t, detectMs, lagMs });
-    const frame: Frame = { t, points, width: v.videoWidth, height: v.videoHeight, detectMs };
+    const frame: Frame = { t, points, signals, width: v.videoWidth, height: v.videoHeight, detectMs };
     subscribers.current.forEach((cb) => {
       try { cb(frame); } catch { /* 구독자 오류가 검출 반복과 D 지표를 멈추지 않게 한다 */ }
     });
