@@ -142,7 +142,7 @@ PASS  memory: 40% of 3.8 GB in use
 ## 8. 팀에 알릴 것
 
 - **팀 웹 배포 설정(Vercel 환경 변수):** `VITE_API_URL=https://team-api.duckdns.org`. 지금 배포본은 `http://localhost:8000`으로 빌드되어 있다. 넣은 뒤 다시 배포해야 반영된다.
-- 시선 실측을 통과하면 `VITE_GAZE_DIRECTION=true`도 넣는다([waiting-checklist.md](waiting-checklist.md) 3절).
+- 시선 방향은 기본으로 켜져 있다(2026-12-04 실측 3/3 통과). 끄려면 `VITE_GAZE_DIRECTION=false`를 넣는다.
 - **크롬 확장:** 지금 팀 확장(seungxa 0.7.0)은 이 API를 부르지 않는다. 할 일 없음.
 
 ## 9. 첫 실사용 점검 (사람이 한다)
