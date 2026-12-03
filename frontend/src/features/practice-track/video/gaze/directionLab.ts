@@ -35,10 +35,13 @@ export function trialLabels(raw: { t: number; label: DirectionLabel }[]): Direct
 /** 반복 r(0·1·2)마다 방향별 시행 위치(뷰포트 비율) */
 const POSITIONS: Record<Direction, [number, number][]> = {
   center: [[0.45, 0.45], [0.55, 0.5], [0.5, 0.55]],
-  down: [[0.35, 0.95], [0.5, 0.96], [0.65, 0.95]],
+  // 아래는 화면 밖 책상(대본·키보드). 점은 보이지 않고 안내로 알린다
+  down: [[0.35, 1.3], [0.5, 1.3], [0.65, 1.3]],
   left: [[0.05, 0.35], [0.04, 0.5], [0.05, 0.65]],
   right: [[0.95, 0.35], [0.96, 0.5], [0.95, 0.65]],
 };
+/** 방향 시행 중 아래(책상) 시행의 안내 */
+export const DESK_PROMPT = "책상 위 대본을 읽듯이 화면 아래 책상을 보세요";
 const PROMPT: Record<TrialCondition, string> = {
   natural: "고개와 눈을 편하게 움직여 점을 보세요",
   script: "종이 대본이 키보드 앞에 있다고 생각하고, 화면 아래 너머(책상)를 5초 동안 읽듯이 보세요",
@@ -67,7 +70,7 @@ export function directionTrials(seed: number): Trial[] {
   const next = mulberry32(seed);
   const block = shuffled(DIRECTIONS.flatMap((d) => POSITIONS[d].map(([x, y], r): Trial => ({
     id: `natural-${d}-${r}`, expected: d, condition: "natural", x, y, pose: NATURAL_POSE[d],
-    settleMs: DIRECTION.labSettleMs, collectMs: DIRECTION.collectMs, prompt: PROMPT.natural }))), next);
+    settleMs: DIRECTION.labSettleMs, collectMs: DIRECTION.collectMs, prompt: d === "down" ? DESK_PROMPT : PROMPT.natural }))), next);
   return [...block,
     { id: "script", expected: "down", condition: "script", x: 0.5, y: 1.3, pose: "down", settleMs: 1000, collectMs: 5000, prompt: PROMPT.script }];
 }

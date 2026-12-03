@@ -6,7 +6,7 @@ import { useFaceAnalysis } from "../components/useFaceAnalysis";
 import { DIRECTION, DIRECTION_PASS } from "../video/gaze/constants";
 import { DIRECTIONS, NATURAL_POSE, classifyDirection, inputFromFrame, type Direction, type UnknownReason } from "../video/gaze/direction";
 import {
-  directionAggregate, directionTrials, evaluateDirectionRun, runsVerdict, signalMedians, trialLabels,
+  DESK_PROMPT, directionAggregate, directionTrials, evaluateDirectionRun, runsVerdict, signalMedians, trialLabels,
   type DirectionRunReport, type SignalMedians, type Trial, type TrialCondition, type TrialData,
 } from "../video/gaze/directionLab";
 import { createCalibrationGuard, type CalibrationInvalid } from "../video/gaze/quality";
@@ -47,8 +47,8 @@ const pct = (v: number | null | undefined) => (v == null ? "–" : `${Math.round
 /** 구간이 바뀔 때마다 고개를 어떻게 할지 먼저 알리고, 사용자가 버튼을 누를 때까지 기다린다 */
 type Gate = "calibration" | TrialCondition;
 const GATES: Record<Gate, { title: string; head: string; detail: string }> = {
-  calibration: { title: "1/3 기준 잡기", head: "평소처럼 고개와 눈을 편하게 움직여요", detail: "화면의 점 4개(가운데·아래·왼쪽·오른쪽)를 차례로 봐요. 약 10초." },
-  natural: { title: "2/3 점 보기", head: "평소처럼 고개와 눈을 편하게 움직여요", detail: "점 12개가 차례로 나와요. 약 30초." },
+  calibration: { title: "1/3 기준 잡기", head: "평소처럼 고개와 눈을 편하게 움직여요", detail: "화면의 점 3개(가운데·왼쪽·오른쪽)를 차례로 보고, 마지막에 책상 위 대본을 읽듯이 아래를 봐요. 약 10초." },
+  natural: { title: "2/3 점 보기", head: "평소처럼 고개와 눈을 편하게 움직여요", detail: "점 9개와 '책상 보기' 3번이 차례로 나와요. 약 30초." },
   script: { title: "3/3 대본 읽기", head: "고개를 편하게 숙여도 돼요", detail: "키보드 앞에 종이 대본이 있다고 생각하고, 책상 쪽을 5초 동안 읽듯이 봐요." },
 };
 type Raw = { calibration: Record<string, SignalMedians>; trials: ({ id: string } & SignalMedians)[] };
@@ -224,7 +224,7 @@ export default function GazeDirectionLab() {
     {/* 끝난 실행의 결과는 다음 실행을 멈추거나 무효가 돼도 계속 보인다(복사할 수 있게) */}
     {!busy && last && <Results report={last} runs={runs} onCopy={() => void copy()} onCopyRaw={() => void copyRaw()} onClear={clear} copied={copied} />}
     {phase === "calibrating" && calState.phase === "running" && <DirectionTargetOverlay x={calState.target.x * view.w}
-      y={calState.target.y * view.h} prompt="점을 보세요(고개와 눈은 편하게)" pose={NATURAL_POSE[calState.target.direction]} step={calState.step} total={calState.total} />}
+      y={calState.target.y * view.h} prompt={calState.target.direction === "down" ? DESK_PROMPT : "점을 보세요(고개와 눈은 편하게)"} pose={NATURAL_POSE[calState.target.direction]} step={calState.step} total={calState.total} />}
     {gate && <div className="direction-overlay" role="dialog" aria-modal="true" aria-label={GATES[gate].title}>
       <div className="gaze-lab-gate">
         <p className="muted">{GATES[gate].title}</p>

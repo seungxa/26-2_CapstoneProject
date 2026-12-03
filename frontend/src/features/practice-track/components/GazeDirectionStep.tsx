@@ -77,7 +77,7 @@ export function useGazeDirection(cam: Cam) {
   const needed = enabled && cam.status === "on" && !calibration && !skipped;
   const step = needed ? (
     <div className="gaze-step card-inset" role="group" aria-labelledby="gaze-step-title">
-      <p id="gaze-step-title"><b>Gaze direction (8 s)</b> Look at four dots as you normally would, so each answer can show where you looked.</p>
+      <p id="gaze-step-title"><b>Gaze direction (8 s)</b> Look at three dots and then down at your desk, so each answer can show where you looked.</p>
       {reset && state.phase !== "failed" && <p className="small warn-text">The window or camera changed, so gaze direction needs calibrating again.</p>}
       {state.phase === "failed" && <p className="small warn-text" role="alert">{FAILED[state.reason] ?? "The view changed while calibrating."}</p>}
       <div className="row">
@@ -90,7 +90,7 @@ export function useGazeDirection(cam: Cam) {
   ) : null;
   const view = { w: document.documentElement.clientWidth, h: document.documentElement.clientHeight };
   const overlay = state.phase === "running" ? (
-    <DirectionTargetOverlay x={state.target.x * view.w} y={state.target.y * view.h} prompt="Look at the dot" pose={NATURAL_POSE[state.target.direction]} step={state.step} total={state.total}
+    <DirectionTargetOverlay x={state.target.x * view.w} y={state.target.y * view.h} prompt={state.target.direction === "down" ? "Look down at your desk as if reading notes" : "Look at the dot"} pose={NATURAL_POSE[state.target.direction]} step={state.step} total={state.total}
       onCancel={calib.cancel} label="Gaze calibration" />
   ) : null;
   return { enabled, calibration, step, overlay, begin, end, calibrating: state.phase === "running" };

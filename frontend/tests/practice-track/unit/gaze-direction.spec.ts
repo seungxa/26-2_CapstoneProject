@@ -5,7 +5,7 @@ import {
 } from "../../../src/features/practice-track/video/gaze/direction";
 import type { GazeSignals } from "../../../src/features/practice-track/video/gaze/signals";
 import {
-  directionAggregate, directionTrials, evaluateDirectionRun, runsVerdict, signalMedians, trialLabels, type Trial, type TrialData,
+  DESK_PROMPT, directionAggregate, directionTrials, evaluateDirectionRun, runsVerdict, signalMedians, trialLabels, type Trial, type TrialData,
 } from "../../../src/features/practice-track/video/gaze/directionLab";
 
 // 시선 방향(C1) 판정 테스트. 입력은 고개 각도(도)와 눈 방향 점수다(signals.ts). 실제 웹캠 정확도는 실험실에서 사람이 잰다.
@@ -14,10 +14,11 @@ const sig = (o: Partial<GazeSignals> = {}): GazeSignals => ({ yaw: 2, pitch: -8,
 const calib = (points: Record<Direction, Partial<GazeSignals>>) =>
   calibrateDirections(Object.fromEntries(DIRECTIONS.map((d) => [d, Array.from({ length: 10 }, () => sig(points[d]))])) as Record<Direction, GazeSignals[]>);
 
-/** 평소처럼 고개와 눈을 같이 움직인 사람. 행렬 규약상 왼쪽 고개가 +yaw로 나오는 경우(부호는 기준 잡기가 정한다) */
+/** 평소처럼 고개와 눈을 같이 움직인 사람. 행렬 규약상 왼쪽 고개가 +yaw로 나오는 경우(부호는 기준 잡기가 정한다).
+ *  아래는 책상 위 대본: 눈꺼풀이 내려가 감김 점수가 오르고 고개도 숙인다(2026-12-04 실측: 감김 0.44~0.56) */
 const NATURAL: Record<Direction, Partial<GazeSignals>> = {
   center: {},
-  down: { pitch: -18, eyeV: 0.35 },
+  down: { pitch: -22, blink: 0.55 },
   left: { yaw: 14, eyeH: -0.2 },
   right: { yaw: -10, eyeH: 0.25 },
 };
@@ -32,15 +33,28 @@ test("head alone or eyes alone past half way is enough; small moves stay center"
   const cal = calib(NATURAL);
   expect(classifyDirection(sig({ yaw: 9 }), cal)).toEqual({ label: "left" }); // 고개만 왼쪽으로 7도(기준 12도의 절반 넘음)
   expect(classifyDirection(sig({ eyeH: 0.2 }), cal)).toEqual({ label: "right" }); // 눈만 오른쪽(기준 0.23의 절반 넘음)
-  expect(classifyDirection(sig({ pitch: -14 }), cal)).toEqual({ label: "down" });
+  expect(classifyDirection(sig({ blink: 0.4 }), cal)).toEqual({ label: "down" }); // 눈꺼풀만 내려감(책상 읽기)
+  expect(classifyDirection(sig({ pitch: -21 }), cal)).toEqual({ label: "down" }); // 고개만 13도 숙임
   expect(classifyDirection(sig({ yaw: 5, eyeH: -0.05 }), cal)).toEqual({ label: "center" });
   expect(classifyDirection(sig({ pitch: -4, eyeV: -0.2 }), cal)).toEqual({ label: "center" }); // 위는 정면으로 본다
 });
 
+test("posture sinking a few degrees after calibration is still center, also while looking to the side", () => {
+  // 2026-12-04 실측: 기준 잡기 뒤 고개가 4~9도 가라앉았고, 작은 숙임 문턱은 정면·오른쪽을 '아래'로 만들었다
+  const cal = calib(NATURAL);
+  expect(classifyDirection(sig({ pitch: -17 }), cal)).toEqual({ label: "center" });
+  expect(classifyDirection(sig({ pitch: -17, yaw: -10, eyeH: 0.25 }), cal)).toEqual({ label: "right" });
+});
+
+test("the bottom of the screen is still the screen: no lowered lids, small bow → center", () => {
+  const cal = calib(NATURAL);
+  expect(classifyDirection(sig({ pitch: -13, eyeV: -0.2, blink: 0.12 }), cal)).toEqual({ label: "center" });
+});
+
 test("eyes-only calibration (head still) still works through the eye scores", () => {
-  const cal = calib({ center: {}, down: { eyeV: 0.3 }, left: { eyeH: -0.3 }, right: { eyeH: 0.3 } });
+  const cal = calib({ center: {}, down: { blink: 0.45 }, left: { eyeH: -0.3 }, right: { eyeH: 0.3 } });
   expect(cal.quality).toEqual({ ok: true });
-  expect(cal.channels.left.head).toBeNull();
+  expect(cal.channels.left.map((c) => c.key)).toEqual(["eyeH"]);
   expect(classifyDirection(sig({ eyeH: -0.2 }), cal)).toEqual({ label: "left" });
   // 기준 잡기 때 고개를 안 돌렸으니 고개만 돌린 것은 문턱이 없어 정면이다(눈 점수가 움직이지 않으면)
   expect(classifyDirection(sig({ yaw: 20 }), cal)).toEqual({ label: "center" });
@@ -49,15 +63,16 @@ test("eyes-only calibration (head still) still works through the eye scores", ()
 test("when calibration eye moves are tiny, the eye threshold falls back to the default instead of hair-trigger", () => {
   const cal = calib({ center: {}, down: { pitch: -18, eyeV: 0.06 }, left: { yaw: 14, eyeH: -0.03 }, right: { yaw: -10, eyeH: 0.03 } });
   expect(cal.quality).toEqual({ ok: true });
-  expect(cal.channels.left.eye.threshold).toBe(0.3);
+  expect(cal.channels.left.find((c) => c.key === "eyeH")!.threshold).toBe(0.3);
   expect(classifyDirection(sig({ eyeH: -0.1 }), cal)).toEqual({ label: "center" });
   expect(classifyDirection(sig({ eyeH: -0.4 }), cal)).toEqual({ label: "left" });
 });
 
-test("closed eyes: unknown(blink) unless the look is down; a one-sample blink is smoothed away", () => {
+test("fully closed eyes: unknown(blink) unless the head is bowed; a one-sample blink is smoothed away", () => {
   const cal = calib(NATURAL);
-  expect(classifyDirection(sig({ blink: 0.7 }), cal)).toEqual({ label: "unknown", reason: "blink" });
-  expect(classifyDirection(sig({ blink: 0.7, pitch: -20 }), cal)).toEqual({ label: "down" }); // 대본을 읽으며 눈꺼풀이 내려감
+  expect(classifyDirection(sig({ blink: 0.9 }), cal)).toEqual({ label: "unknown", reason: "blink" });
+  expect(classifyDirection(sig({ blink: 0.9, pitch: -22 }), cal)).toEqual({ label: "down" });
+  expect(classifyDirection(sig({ blink: 0.5 }), cal)).toEqual({ label: "down" }); // 반쯤 내려간 눈꺼풀은 책상 읽기
   const seq = [0, 1, 2, 3, 4].map((i) => ({ t: i * 250,
     label: (i === 2 ? { label: "unknown", reason: "blink" } : { label: "center" }) as DirectionLabel }));
   expect(smoothLabels(seq).map((l) => l.label)).toEqual(["center", "center", "center", "center", "center"]);
@@ -107,6 +122,8 @@ test.describe("direction lab", () => {
     expect(a).toHaveLength(13);
     for (const d of DIRECTIONS) expect(a.filter((t) => t.condition === "natural" && t.expected === d)).toHaveLength(3);
     expect(a[12]).toMatchObject({ condition: "script", expected: "down", pose: "down", collectMs: 5000 });
+    // 아래 시행은 화면 밖 책상이다(화면 아래쪽 점은 화면 안이라 정면)
+    expect(a.filter((t) => t.expected === "down" && t.condition === "natural").every((t) => t.y > 1 && t.prompt === DESK_PROMPT)).toBe(true);
     expect(a.map((t) => t.id)).not.toEqual(b.map((t) => t.id));
     expect([...a].sort((x, y) => x.id.localeCompare(y.id))).toEqual([...b].sort((x, y) => x.id.localeCompare(y.id)));
   });

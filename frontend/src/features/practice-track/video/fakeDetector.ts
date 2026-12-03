@@ -47,9 +47,11 @@ function foreheadCut(): Point[] {
 function gazeUser(mode: "gaze" | "gaze-inseparable" | "gaze-noisy" | "gaze-still"): FaceDetector {
   let n = 0;
   let last: GazeSignals | null = null;
-  /** 시선 방향용 신호: 고개는 자세 각도(도), 눈은 시선에서 고개를 뺀 회전(라디안)에 점수 이득 1.5를 곱한 값 */
+  /** 시선 방향용 신호: 고개는 자세 각도(도), 눈은 시선에서 고개를 뺀 회전(라디안)에 점수 이득 1.5를 곱한 값.
+   *  화면 아래 너머(책상)를 보면 실제 사람처럼 눈꺼풀이 내려가 감김 점수가 오른다 */
   const signalsOf = (gazeX: number, gazeY: number, yaw: number, pitch: number): GazeSignals =>
-    ({ yaw: (yaw * 180) / Math.PI, pitch: (pitch * 180) / Math.PI, eyeH: (gazeX - yaw) * 1.5, eyeV: (gazeY - pitch) * 1.5, blink: 0.05 });
+    ({ yaw: (yaw * 180) / Math.PI, pitch: (pitch * 180) / Math.PI, eyeH: (gazeX - yaw) * 1.5, eyeV: (gazeY - pitch) * 1.5,
+      blink: gazeY > 0.15 ? 0.5 : 0.05 });
   return {
     signals: () => last,
     detect: () => {
