@@ -19,9 +19,19 @@ import Track from './pages/Track'
 import Signup from './pages/Signup'
 import Login from './pages/Login'
 import ProtectedRoute from './components/ProtectedRoute'
+import WorkspaceIcon from './components/WorkspaceIcon'
 import { supabase } from './lib/supabase'
 
 import './App.css'
+import './workspace.css'
+
+const navigation = [
+  { path: '/', label: 'Home', icon: 'home' },
+  { path: '/profile', label: 'Profile', icon: 'profile' },
+  { path: '/apply', label: 'Apply', icon: 'apply' },
+  { path: '/practice', label: 'Practice', icon: 'practice' },
+  { path: '/track', label: 'Track', icon: 'track' },
+] as const
 
 function AppLayout() {
   const location = useLocation()
@@ -32,8 +42,10 @@ function AppLayout() {
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
-  const featurePages = ['/profile', '/apply', '/practice', '/track']
-  const showFeatureNav = featurePages.some(path => location.pathname === path || location.pathname.startsWith(path + '/'))
+  const currentPage = navigation.find(({ path }) =>
+    location.pathname === path || location.pathname.startsWith(path + '/'),
+  )
+  const showWorkspace = Boolean(currentPage && (user || currentPage.path !== '/'))
 
   useEffect(() => {
     let active = true
@@ -83,11 +95,13 @@ function AppLayout() {
   }
 
   return (
-    <div className="app">
+    <div className={showWorkspace ? 'app workspace' : 'app public-layout'}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <div className="header-top">
           <Link to="/" className="site-logo">
-            💼 JobSeeker
+            <span className="brand-mark" aria-hidden="true"><WorkspaceIcon name="apply" /></span>
+            JobSeeker
           </Link>
 
           <div className="header-auth">
@@ -120,46 +134,18 @@ function AppLayout() {
           </div>
         </div>
 
-        {showFeatureNav && (
-          <nav className="feature-nav">
-            <NavLink
-              to="/profile"
-              className={({ isActive }) =>
-                `feature-nav-link ${isActive ? 'active' : ''}`
-              }
-            >
-              Profile
-            </NavLink>
-
-            <NavLink
-              to="/apply"
-              className={({ isActive }) =>
-                `feature-nav-link ${isActive ? 'active' : ''}`
-              }
-            >
-              Apply
-            </NavLink>
-
-            <NavLink
-              to="/practice"
-              className={({ isActive }) =>
-                `feature-nav-link ${isActive ? 'active' : ''}`
-              }
-            >
-              Practice
-            </NavLink>
-
-            <NavLink
-              to="/track"
-              className={({ isActive }) =>
-                `feature-nav-link ${isActive ? 'active' : ''}`
-              }
-            >
-              Track
-            </NavLink>
-          </nav>
-        )}
       </header>
+
+      {showWorkspace && (
+        <nav className="workspace-nav" aria-label="Main navigation">
+          {navigation.map(({ path, label, icon }) => (
+            <NavLink key={path} to={path} end={path === '/'}>
+              <WorkspaceIcon name={icon} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      )}
 
       {errorMessage && (
         <p className="header-error" role="alert">
@@ -167,7 +153,7 @@ function AppLayout() {
         </p>
       )}
 
-      <main className="main">
+      <main className="main" id="main-content" tabIndex={-1}>
         <Routes>
           {/* Public pages */}
           <Route path="/" element={<Dashboard />} />

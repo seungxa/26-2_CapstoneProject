@@ -38,9 +38,9 @@ test("text tokens reach 4.5:1 on surface and page background", () => {
 
 test("uses the team palette and has no dark override", () => {
   const t = tokens();
-  expect(t["--accent"]).toBe("#2563eb");
+  expect(t["--accent"]).toBe("#08702a");
   expect(t["--surface"]).toBe("#ffffff");
-  expect(t["--bg"]).toBe("#f8fafc");
+  expect(t["--bg"]).toBe("#f5f7f5");
   expect(t["--radius"]).toBe("12px");
   expect(css).not.toContain("prefers-color-scheme: dark");
 });
