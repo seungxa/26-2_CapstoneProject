@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 
 # A 1,200-character answer full of numbers measured 1,178-1,256 prompt tokens with EXAONE (each digit is a token),
 # and its second try (the failed reply and what was wrong) 1,395-1,473; 2048 leaves room for MAX_TOKENS after both.
-# See docs/practice-track/followup-model-check.md
+# See docs/adr/0002-local-ai-only.md
 N_CTX = 2048
 MAX_TOKENS = 96
 # The EXAONE 4.0 model card suggests 0.1 for Korean conversation with the 1.2B model (less code switching)

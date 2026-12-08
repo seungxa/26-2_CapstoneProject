@@ -3,7 +3,7 @@ import { edgeLabel } from "../video/metrics";
 
 const n3 = (v: number) => v.toFixed(3);
 
-/** Dev-only camera diagnostics for checking the numbers with a real webcam (manual check in docs/progress.md).
+/** Dev-only camera diagnostics for checking the numbers with a real webcam (manual check: docs/guides/gaze-direction-protocol.md).
  *  Renders nothing unless the dev flag is on. Nothing here is saved or sent */
 export default function CameraDiagnostics({ diag }: { diag: CameraDiag }) {
   if (!CAMERA_DEBUG) return null;

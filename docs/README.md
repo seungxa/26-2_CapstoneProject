@@ -1,0 +1,36 @@
+# 문서 안내
+
+Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다. 세 종류만 둔다.
+
+| 위치 | 무엇 | 언제 쓰나 |
+|---|---|---|
+| [adr/](adr/) | 결정 기록(ADR). 한 결정에 한 파일 | 되돌리기 어려운 선택을 했을 때 |
+| [guides/](guides/) | 지금 따라 하는 절차 | 배포·설정·측정처럼 사람이 순서대로 하는 일 |
+| [TODO.md](TODO.md) | 앞으로 할 일 | 일을 끝내거나 새로 생길 때마다 고친다 |
+
+## 결정 기록 (ADR)
+
+| 번호 | 제목 | 상태 |
+|---|---|---|
+| [0001](adr/0001-team-repo-integration.md) | 팀 저장소에 기능 폴더로 들어간다 | 채택 |
+| [0002](adr/0002-local-ai-only.md) | 유료 AI API 없이 로컬 모델만 쓴다 | 채택 |
+| [0003](adr/0003-deploy-azure-vm.md) | 연습 API는 Azure for Students VM에 둔다 | 채택 |
+| [0004](adr/0004-team-supabase.md) | 로그인·DB는 팀 Supabase를 쓴다 | 채택 |
+| [0005](adr/0005-extension-stays-0.7.0.md) | 크롬 확장은 seungxa 0.7.0 원본을 쓴다 | 채택 |
+| [0006](adr/0006-gaze-direction-head-and-eyes.md) | 시선 방향은 고개 각도·눈 점수로 4방향만 본다 | 채택 |
+| [0007](adr/0007-profile-questions.md) | 팀 Profile 항목으로 면접 질문을 만든다 | 채택 |
+| [0008](adr/0008-home-summary-and-demo-data.md) | 홈 요약 카드와 시연용 데이터 스크립트 | 채택 |
+
+## 가이드
+
+- [deploy-azure.md](guides/deploy-azure.md): Azure VM에 연습 API 배포·점검
+- [supabase-apply.md](guides/supabase-apply.md): 팀 Supabase에 테이블 적용
+- [gaze-direction-protocol.md](guides/gaze-direction-protocol.md): 시선 방향 실측 절차와 기록표
+
+## 규칙
+
+- **새 결정 = 새 ADR.** 다음 번호로 `adr/NNNN-짧은-이름.md`를 만들고 [adr/0000-template.md](adr/0000-template.md)를 따른다. 위 표에 한 줄 더한다.
+- **결정을 바꾸면** 옛 ADR은 지우지 않고 상태를 `대체됨 (→ NNNN)`으로 바꾼 뒤 새 ADR을 쓴다.
+- **날짜 붙은 계획서·설계서는 만들지 않는다.** 계획은 TODO.md에, 결정과 근거는 ADR에 적는다. 긴 측정 원자료는 커밋 메시지나 PR에 남긴다.
+- `docs/` 아래에는 이 파일, `TODO.md`, `adr/`, `guides/`만 둔다. 저장소 훅(`.claude/hooks/docs_guard.py`)이 다른 경로를 막는다.
+- 지운 옛 문서(2026-11 계획서·설계서 등)는 git 이력에 있다: `git log --diff-filter=D --name-only -- docs/practice-track`.

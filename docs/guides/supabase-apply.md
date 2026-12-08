@@ -2,7 +2,7 @@
 
 면접 연습·지원 관리(Practice·Track) 기능이 쓰는 테이블을 팀 Supabase 프로젝트에 넣는 순서다. Supabase 대시보드에 권한이 있는 팀원이 따라 한다. 먼저 읽기만 하는 점검을 돌리고, 그 판정에 맞는 파일만 실행한다.
 
-- 계획과 근거: [2026-11-17-supabase-apply-plan.md](2026-11-17-supabase-apply-plan.md)
+- 결정과 근거: [ADR 0004](../adr/0004-team-supabase.md)
 - 서버 설정값(주소·키)을 넣는 곳: [deploy-azure.md](deploy-azure.md) 5절
 
 ## 1. 무엇이 생기고, 무엇은 그대로인가

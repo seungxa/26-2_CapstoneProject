@@ -3,7 +3,7 @@
 #   sudo git clone https://github.com/seungxa/26-2_CapstoneProject.git /opt/jobseeker
 #   sudo /opt/jobseeker/scripts/practice-track/deploy/install.sh <name>.duckdns.org
 # Running it again (after `sudo git -C /opt/jobseeker pull`) updates packages, files and services and keeps
-# /etc/jobseeker/api.env as it is. Guide: docs/practice-track/deploy-azure.md
+# /etc/jobseeker/api.env as it is. Guide: docs/guides/deploy-azure.md
 #
 # --files-only <domain>: only write the config files, under $JOBSEEKER_PREFIX (tests; no root needed).
 set -euo pipefail
@@ -123,7 +123,7 @@ install_python() {
   "$venv/bin/pip" install -q -r "$repo/backend/requirements.txt" -c "$repo/backend/requirements-lock.txt"
   "$venv/bin/pip" install -q -r "$repo/backend/requirements-followup.txt" -c "$repo/backend/requirements-lock.txt"
   if ! "$venv/bin/python" -c 'import faster_whisper, llama_cpp'; then
-    echo "The speech or follow-up library does not load on this CPU. See 'Troubleshooting' in docs/practice-track/deploy-azure.md" >&2
+    echo "The speech or follow-up library does not load on this CPU. See 'Troubleshooting' in docs/guides/deploy-azure.md" >&2
     exit 1
   fi
 }
@@ -168,7 +168,7 @@ download_models() {
   run_as_service app.stt download
   # The follow-up model is optional (fixed questions are used without it): a failure is a warning, not the end
   run_as_service app.followup_model download ||
-    echo "Warning: the follow-up model could not be prepared; the app uses fixed follow-up questions. See 'Troubleshooting' in docs/practice-track/deploy-azure.md" >&2
+    echo "Warning: the follow-up model could not be prepared; the app uses fixed follow-up questions. See 'Troubleshooting' in docs/guides/deploy-azure.md" >&2
 }
 
 install_packages

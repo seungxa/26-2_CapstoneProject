@@ -1,5 +1,5 @@
 // 회고 요약(R1): 세션 상세에 이미 있는 값만으로 답변별 지표와 보완점을 계산한다.
-// LLM을 부르지 않으며 같은 입력이면 같은 결과가 나온다. 기준값은 잠정이다(docs/decisions.md D-22).
+// LLM을 부르지 않으며 같은 입력이면 같은 결과가 나온다. 기준값은 잠정이다(개인 저장소 leejw0010/Jobseeker의 docs/decisions.md D-22).
 import { label } from "../labels";
 import type { CoachingReport, PracticeAnswer, PracticeSession } from "../types";
 

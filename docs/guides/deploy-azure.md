@@ -5,7 +5,7 @@
 - 전사와 꼬리질문은 이 서버의 CPU에서 돈다. 녹음이나 답변을 외부 AI 서비스로 보내지 않는다.
 - 설치는 스크립트 하나(`scripts/practice-track/deploy/install.sh`)가 한다. 사람이 할 일은 구독 만들기, VM 만들기, 설정값 채우기, 점검이다.
 - 시연할 때만 쓰고 끝나면 지운다(11절). 연습 기록과 녹음은 Supabase에 있어서 서버를 지워도 남는다.
-- 처음 계획은 Oracle 무료 서버였다: [2026-11-16-oracle-deploy-plan.md](2026-11-16-oracle-deploy-plan.md). 가입이 되지 않아 Azure로 바꿨다. 설치 스크립트는 그대로 쓴다.
+- 처음 계획은 Oracle 무료 서버였지만 가입이 되지 않아 Azure로 바꿨다([ADR 0003](../adr/0003-deploy-azure-vm.md)). 설치 스크립트는 그대로 쓴다.
 
 ## 1. 준비물
 
@@ -166,7 +166,7 @@ sudo -u jobseeker HF_HOME=/var/lib/jobseeker/hf .venv/bin/python evals/followup_
 grep -A6 "### 요약" /tmp/probe.md
 ```
 
-- 요약을 [followup-model-check.md](followup-model-check.md)에 붙인다.
+- 요약은 PR이나 커밋 메시지에 남기고, 결론이 바뀌면 [ADR 0002](../adr/0002-local-ai-only.md)를 고친다.
 - API 서비스가 도는 동안 재면, 모델이 메모리에 두 번 올라와 약 1 GB를 더 쓴다. 4 GiB 서버에서는 견딜 만하다.
 - 평균이 20초를 넘거나 최대가 45초(꼬리질문 시간 상한)에 가까우면 알려 준다. 그때는 상한이나 모델을 다시 정한다.
 
@@ -218,7 +218,7 @@ sudo systemctl restart jobseeker-api
 - 학교 과제와 발표에는 쓸 수 있다.
 - 발표 자료에 모델 출처(LG AI Research, EXAONE)를 표기한다.
 - 실제 서비스로 운영하려면 모델을 바꿔야 한다.
-- 자세한 내용: [followup-model-check.md](followup-model-check.md)의 라이선스 절.
+- 자세한 내용: [ADR 0002](../adr/0002-local-ai-only.md).
 
 ## 16. 이번에 확인하지 못한 것
 

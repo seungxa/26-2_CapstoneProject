@@ -1,6 +1,6 @@
 """로컬 STT(faster-whisper) 제공자. 실제 모델 대신 가짜 모델을 끼우고, 녹음은 PyAV로 만든 진짜 WebM/Opus를 쓴다.
 
-모델의 인식 정확도는 검사하지 않는다(실제 음성으로 잰 결과는 docs/progress.md).
+모델의 인식 정확도는 검사하지 않는다(실제 음성으로 잰 결과는 개인 저장소 leejw0010/Jobseeker의 docs/progress.md).
 """
 import io
 import threading

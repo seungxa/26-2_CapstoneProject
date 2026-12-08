@@ -1,5 +1,5 @@
 /** 시선 분석(G)의 잠정 기준값. 실제 웹캠 측정 전에는 맞는지 모르므로 한곳에 모아 두고 0단계 시험 뒤 조정한다
- *  (설계: docs/superpowers/specs/2026-11-01-g-gaze-calibration-design.md 5·7·8·10·13절). */
+ *  (옛 설계서는 git 이력에 있다). */
 
 /** 표본 주기 후보(초당 횟수). 4는 기존 D 주기이고 10·15는 측정으로 고를 후보다 */
 export const RATES = [4, 10, 15] as const;
@@ -47,7 +47,7 @@ export const FEASIBILITY = {
 };
 
 /** 시선 방향(C1·C5)의 잠정 기준값. 입력은 MediaPipe의 고개 각도(도)와 눈 방향·감김 점수(0~1)다(signals.ts).
- *  (설계: docs/practice-track/2026-12-04-gaze-direction-simplify-design.md)
+ *  (결정: docs/adr/0006-gaze-direction-head-and-eyes.md)
  *  판정(direction.ts): 왼쪽·오른쪽은 고개와 눈을 따로 보고, 어느 하나라도 정면 기준에서 그쪽으로 문턱을 넘으면 그 방향이다.
  *  고개 문턱은 기준 잡기에서 그 점을 볼 때 고개가 움직인 만큼의 hitFraction(최소 headHitMinDeg),
  *  눈 문턱은 기준 잡기의 눈 변화가 eyeSeparated 이상이면 그 변화의 hitFraction(최소 eyeMin), 아니면 eyeDefault.

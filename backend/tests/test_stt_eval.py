@@ -1,6 +1,6 @@
 """STT 평가 도구(backend/evals/stt). 실제 모델 없이 채점·설정·데이터 준비·실행 기록·보고서를 검사한다.
 
-실제 모델로 잰 결과는 docs/research/stt-eval-2026-10-30.md.
+실제 모델로 잰 결과는 개인 저장소(leejw0010/Jobseeker)의 docs/research/stt-eval-2026-10-30.md.
 """
 from types import SimpleNamespace
 

@@ -67,7 +67,7 @@ def _turn(question: str, transcript: str, ask: str) -> str:
 def build_messages(question: str, transcript: str, ask: str) -> list[dict]:
     """The model's messages: the rules, then this answer. `ask` is what to ask about (the template follow-up's
     request); empty uses a general request. There is no worked example on purpose: with one, the 1.2B model copied
-    its details into unrelated answers (docs/practice-track/followup-model-check.md)."""
+    its details into unrelated answers (docs/adr/0002-local-ai-only.md)."""
     return [{"role": "system", "content": _SYSTEM}, {"role": "user", "content": _turn(question, transcript, ask)}]
 
 

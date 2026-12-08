@@ -173,7 +173,7 @@ export default function GazeDirectionLab() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(runs.map((r) => r.summary), null, 1));
-      setCopied("복사했어요. docs/practice-track/gaze-direction-protocol.md의 기록표에 붙여 주세요.");
+      setCopied("복사했어요. docs/guides/gaze-direction-protocol.md의 기록표에 붙여 주세요.");
     } catch {
       setCopied("복사하지 못했어요. 아래 표의 숫자를 직접 옮겨 주세요.");
     }

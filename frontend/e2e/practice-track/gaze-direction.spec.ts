@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // 개발 전용 시선 방향 실험실(C5). 가짜 검출기의 가상 사용자가 화면의 점을 안내된 자세로 본다.
-// 배선·흐름·판정 표시만 확인한다. 실제 웹캠 정확도는 docs/practice-track/gaze-direction-protocol.md 절차로 사람이 잰다.
+// 배선·흐름·판정 표시만 확인한다. 실제 웹캠 정확도는 docs/guides/gaze-direction-protocol.md 절차로 사람이 잰다.
 test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop"));
 test.setTimeout(150_000);
 
