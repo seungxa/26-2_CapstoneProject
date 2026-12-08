@@ -332,12 +332,13 @@ def generate(body: GenerateIn, user_id: str = Depends(current_user_id), db: Sess
         company, position, job_category = company or app.company, position or app.position, job_category or app.job_category
         if not essay:
             essay = coaching.essay_text(coaching.snapshot(app, body.essay_basis))
-    if not (company or position or essay):
-        raise HTTPException(422, "Add a company, a job, or an essay to generate questions.")
+    if not (company or position or essay or body.profile_items):
+        raise HTTPException(422, "Add a company, a job, an essay, or profile items to generate questions.")
     if not settings.practice_insights_enabled and (body.question_type or body.competency_keys):
         raise HTTPException(409,"Question classification is turned off. Turn it on to use this option.")
     # 맞춤 질문은 템플릿으로만 만든다(외부 서비스 없음). 분류 선호는 받지만 템플릿 선택에는 쓰지 않는다
-    generated = llm.template_questions(company or "", position or "", essay or "", body.count)
+    generated = llm.template_questions(company or "", position or "", essay or "", body.count,
+                                       profile_items=[i.model_dump() for i in body.profile_items])
     # 이미 가진 질문과 문구가 같으면 다시 저장하지 않는다
     existing = set(db.scalars(select(Question.text).where(Question.user_id == user_id)))
     generated = [g for g in generated if g["text"] not in existing]

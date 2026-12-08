@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, computed_field, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, computed_field, field_validator, model_validator
 
 Stage = Literal["서류", "인적성", "1차면접", "2차면접", "최종"]
 Status = Literal["진행중", "합격", "불합격", "보류"]
@@ -60,8 +60,28 @@ class QuestionOut(ORM):
     application_id: str | None
 
 
+class ProfileItem(BaseModel):
+    """팀 Profile에서 면접 질문에 쓸 항목만 골라 보낸 것. 이름·연락처 같은 개인 정보는 받지 않는다."""
+    kind: Literal["experience", "activity", "award", "license", "education"]
+    title: str = Field(min_length=1, max_length=100, description="회사명·활동명·수상명·자격증명·전공")
+    role: str = Field(default="", max_length=60, description="경력의 직무")
+    detail: str = Field(default="", max_length=300, description="활동 내용")
+
+    @field_validator("title", "role", "detail")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        return " ".join(v.split())
+
+    @model_validator(mode="after")
+    def _title_required(self):
+        if not self.title:
+            raise ValueError("Each profile item needs a title.")
+        return self
+
+
 class GenerateIn(ClassificationIn):
     application_id: str | None = None
+    profile_items: list[ProfileItem] = Field(default_factory=list, max_length=20)
     company: str | None = None
     position: str | None = None
     job_category: str | None = None

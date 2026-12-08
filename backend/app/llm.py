@@ -12,8 +12,46 @@ from .config import settings
 _EXPERIENCE_HINT = re.compile(r"(경험|프로젝트|담당|개선|해결|협업|리더|성과|달성|극복|도전)")
 
 
-def template_questions(company: str, position: str, essay: str, count: int) -> list[dict]:
-    """규칙 기반 맞춤 질문. 자소서 문장 중 경험 서술을 골라 꼬리질문을 만들고, 나머지는 회사·직무 템플릿으로 채운다."""
+def _has_final(word: str) -> bool:
+    """마지막 글자가 받침 있는 한글이면 True. 한글이 아니면(영문·숫자) 받침 없는 것으로 본다."""
+    ch = word[-1:] if word else ""
+    return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 != 0
+
+
+def _ro(word: str) -> str:
+    """'(으)로': 받침이 없거나 ㄹ 받침이면 '로'."""
+    ch = word[-1:] if word else ""
+    rieul = "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 == 8
+    return word + ("으로" if _has_final(word) and not rieul else "로")
+
+
+def _eul(word: str) -> str:
+    return word + ("을" if _has_final(word) else "를")
+
+
+def _profile_question(item: dict, position: str) -> tuple[str, str, str, list[str]]:
+    """(분류, 질문, 질문 유형, 역량). 팀 Profile의 항목 하나로 만드는 질문."""
+    kind, title, role, detail = item["kind"], item["title"], item.get("role") or "", item.get("detail") or ""
+    if kind == "experience":
+        where = f"{title}에서 {_ro(role)} 일하며" if role else f"{title}에서 일하며"
+        return "직무", f"{where} 맡은 일과 가장 큰 성과를 구체적으로 말씀해 주세요.", "behavioral", ["problem_solving"]
+    if kind == "activity":
+        if detail and _EXPERIENCE_HINT.search(detail):
+            return "인성", f"'{title}' 활동에서 본인이 맡은 역할과, 그 과정에서 겪은 어려움을 어떻게 풀었는지 말씀해 주세요.", "behavioral", ["collaboration", "problem_solving"]
+        return "인성", f"'{title}' 활동에서 본인이 맡은 역할과 그 활동에서 배운 점을 말씀해 주세요.", "behavioral", ["collaboration"]
+    if kind == "award":
+        return "인성", f"'{title}' 수상 과정에서 본인이 기여한 부분과 가장 어려웠던 점을 말씀해 주세요.", "project_deep_dive", ["problem_solving"]
+    if kind == "license":
+        return "직무", f"{_eul(title)} 취득한 이유와, {position} 업무에 어떻게 활용할 수 있을지 말씀해 주세요.", "motivation", ["technical_expertise"]
+    return "직무", f"{_eul(title)} 전공하며 배운 것 중 {position} 업무에 가장 도움이 될 내용은 무엇인가요?", "self_description", ["technical_expertise"]
+
+
+_PROFILE_ORDER = {"experience": 0, "activity": 1, "award": 2, "license": 3, "education": 4}
+
+
+def template_questions(company: str, position: str, essay: str, count: int, profile_items=()) -> list[dict]:
+    """규칙 기반 맞춤 질문. 순서: 자소서의 경험 문장 인용 → 팀 Profile 항목(경력·활동·수상·자격·전공) → 회사·직무 템플릿.
+    자소서와 프로필이 둘 다 있으면 각각 절반까지만 쓰고 나머지는 회사·직무 템플릿으로 채운다."""
     company = company or "저희 회사"
     position = position or "해당 직무"
     qs: list[dict] = []
@@ -29,6 +67,12 @@ def template_questions(company: str, position: str, essay: str, count: int) -> l
             qs.append(template("직무", f"자기소개서에 \"{quote}\"라고 쓰셨는데, 그때 본인의 역할과 결과를 구체적으로 설명해 주세요.", "behavioral", []))
         if len(qs) >= max(1, count // 2):
             break
+    items = sorted((dict(i) for i in profile_items), key=lambda i: _PROFILE_ORDER.get(i["kind"], 9))
+    limit = len(qs) + (max(1, count // 2) if sentences else count)
+    for item in items:
+        if len(qs) >= min(limit, count):
+            break
+        qs.append(template(*_profile_question(item, position)))
     base = [
         template("기업", f"{company}에 지원한 이유와, 입사 후 {position}로서 이루고 싶은 목표를 말씀해 주세요.","motivation",[]),
         template("직무", f"{position} 직무에 필요한 역량은 무엇이라고 생각하며, 본인은 그 역량을 어떻게 갖췄나요?","self_description",["technical_expertise"]),

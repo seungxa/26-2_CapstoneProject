@@ -1,3 +1,4 @@
+import type { ProfileItem } from "./practice/profile";
 import type {
   CalendarItem,
   Application,
@@ -125,6 +126,7 @@ return {
     job_category?: string;
     essay_text?: string;
     essay_basis?: "submitted" | "latest";
+    profile_items?: ProfileItem[];
     count: number;
   }) => req<Question[]>("POST", "/practice/questions/generate", b),
   createSession: (b: {

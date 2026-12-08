@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { api } from "../api";
 import { label } from "../labels";
 import { essayPreview } from "../practice/essays";
 import { questionsForApplication } from "../practice/questions";
+import type { ProfileItem } from "../practice/profile";
+import { loadProfileItems } from "../integration/profile";
 import { ClassificationControls } from "../components/ClassificationControls";
 import { CATEGORIES, JOB_CATEGORIES, type Application, type ApplicationDetail, type Category, type Question, type PracticeTaxonomy, type ClassificationInput } from "../types";
 
@@ -55,6 +57,10 @@ export default function PracticeHome() {
     essay_text: "",
     count: 5,
   });
+  // 팀 Profile의 경력·활동·수상·자격·전공. null이면 읽지 못한 것(이 부분을 숨긴다)
+  const [profile, setProfile] = useState<ProfileItem[] | null>(null);
+  const [useProfile, setUseProfile] = useState(true);
+  useEffect(() => { let alive = true; loadProfileItems().then((p) => { if (alive) setProfile(p); }).catch(() => {}); return () => { alive = false; }; }, []);
   const [newQ, setNewQ] = useState<{ category: Category; text: string }>({ category: "인성", text: "" });
 
   // 필터가 바뀌거나 reload()가 호출되면 다시 불러온다. 늦게 온 이전 응답은 버린다.
@@ -140,6 +146,7 @@ export default function PracticeHome() {
         } : {}),
         count: gen.count,
         essay_basis: essayBasis,
+        ...(useProfile && profile?.length ? { profile_items: profile } : {}),
       });
       if (made.length === 0) throw new Error("No new questions: they're all in your list already. Try a different essay.");
       setFilter((f) => ({ ...f, source: "generated", category: "" }));
@@ -324,6 +331,9 @@ export default function PracticeHome() {
             <label>Essay<textarea value={gen.essay_text} onChange={(e) => setGen({ ...gen, essay_text: e.target.value })} /></label>
           </>
         )}
+        {profile && (profile.length ? (
+          <label className="check-label"><input type="checkbox" checked={useProfile} onChange={(e) => setUseProfile(e.target.checked)} />Also ask about my Profile ({profile.length} items)</label>
+        ) : <p className="small muted">Add experience or activities to your <Link to="/profile">Profile</Link> to get questions about them.</p>)}
         <div className="row bottom">
           <label>Number of questions<input type="number" min={1} max={10} value={gen.count} onChange={(e) => setGen({ ...gen, count: +e.target.value })} /></label>
           <button disabled={busy} onClick={generate}>Generate Questions</button>

@@ -92,3 +92,47 @@ def test_generated_questions_are_the_rule_templates(client):
     assert {q["tagging_source"] for q in got.json()} == {"rule"}
     # 회사·직무가 비어도 질문 문장이 깨지지 않는다
     assert llm.template_questions("", "", "", 2)[0]["text"].startswith("저희 회사에 지원한 이유")
+
+
+def test_generate_from_profile_items(client):
+    """프로필(경력·활동·수상·자격·전공)에서 고른 항목으로 맞춤 질문을 만든다. 프로필만 보내도 된다."""
+    h = {"X-User-Id": "user-profile-gen"}
+    items = [
+        {"kind": "experience", "title": "카카오", "role": "서버 개발 인턴"},
+        {"kind": "activity", "title": "교내 해커톤", "detail": "팀장으로 일정과 발표를 맡았다"},
+        {"kind": "award", "title": "캡스톤 디자인 대상"},
+    ]
+    r = client.post("/practice/questions/generate", headers=h,
+                    json={"position": "백엔드 개발자", "profile_items": items, "count": 5})
+    assert r.status_code == 201, r.text
+    texts = [q["text"] for q in r.json()]
+    assert len(texts) == 5
+    assert "카카오에서 서버 개발 인턴으로" in texts[0]
+    assert "교내 해커톤" in texts[1] and "캡스톤 디자인 대상" in texts[2]
+    # 프로필만 보내도 된다
+    only = client.post("/practice/questions/generate", headers=h,
+                       json={"profile_items": [{"kind": "license", "title": "정보처리기사"}], "count": 2})
+    assert only.status_code == 201, only.text
+    assert "정보처리기사" in only.json()[0]["text"]
+
+
+def test_profile_items_are_checked(client):
+    h = {"X-User-Id": "user-profile-check"}
+    bad_kind = client.post("/practice/questions/generate", headers=h,
+                           json={"profile_items": [{"kind": "phone", "title": "010"}]})
+    assert bad_kind.status_code == 422
+    too_many = client.post("/practice/questions/generate", headers=h,
+                           json={"profile_items": [{"kind": "award", "title": f"상{i}"} for i in range(21)]})
+    assert too_many.status_code == 422
+    blank = client.post("/practice/questions/generate", headers=h,
+                        json={"profile_items": [{"kind": "award", "title": "  "}]})
+    assert blank.status_code == 422
+
+
+def test_profile_question_particles():
+    from app import llm
+    q = lambda kind, **kw: llm.template_questions("", "개발자", "", 1, [{"kind": kind, **kw}])[0]["text"]
+    assert "네이버에서 백엔드 개발자로" in q("experience", title="네이버", role="백엔드 개발자")
+    assert "토스에서 서버 엔지니어로" in q("experience", title="토스", role="서버 엔지니어")
+    assert "라인에서 기획 담당으로" in q("experience", title="라인", role="기획 담당")
+    assert "컴퓨터공학을 전공하며" in q("education", title="컴퓨터공학")
