@@ -428,9 +428,17 @@ export default function Profile() {
       <h1>My Profile</h1>
 
       <p className="archive-description">
-        채용 지원에 필요한 정보를 입력해 주세요.
-        해당하지 않는 항목은 비워 두셔도 됩니다.
+        Enter the information you need for job applications.
+        Leave any fields that don’t apply to you blank.
       </p>
+
+      <nav className="profile-section-nav" aria-label="프로필 항목">
+        <a href="#profile-basics">기본정보</a>
+        {groupInfo.map(group => (
+          <a key={group.key} href={`#profile-${group.key}`}>{group.title}</a>
+        ))}
+        <a href="#profile-actions">저장 및 내보내기</a>
+      </nav>
 
       {error && (
         <p className="archive-error" role="alert">
@@ -439,7 +447,7 @@ export default function Profile() {
       )}
 
       {/* 기본정보 */}
-      <section className="profile-section">
+      <section id="profile-basics" className="profile-section">
         <h2>기본정보</h2>
 
         <div className="profile-grid">
@@ -460,6 +468,7 @@ export default function Profile() {
       {groupInfo.map(group => (
         <section
           key={group.key}
+          id={`profile-${group.key}`}
           className="profile-section"
         >
           <h2>{group.title}</h2>
@@ -550,14 +559,14 @@ export default function Profile() {
       ))}
 
       {/* 저장 및 내보내기 */}
-      <div className="archive-actions">
+      <div id="profile-actions" className="archive-actions">
         <button
           type="button"
           className="archive-save-button"
           disabled={saving}
           onClick={() => void handleSave()}
         >
-          {saving ? '저장 중...' : '프로필 저장하기'}
+          {saving ? 'Saving…' : 'Save Profile'}
         </button>
 
         <button
@@ -565,14 +574,13 @@ export default function Profile() {
           className="archive-export-button"
           onClick={handleExport}
         >
-          JSON 내보내기
+          Export JSON
         </button>
       </div>
 
       <p className="archive-privacy">
-        JSON 파일에는 이름, 연락처, 주소 등 개인정보가
-        포함됩니다. 확장 프로그램으로 가져온 후에는
-        다운로드한 파일을 안전하게 삭제해 주세요.
+        The JSON file contains personal information such as your name, contact details, and address.
+        After importing it into the extension, securely delete the downloaded file.
       </p>
 
       {/* 저장 완료 팝업 */}

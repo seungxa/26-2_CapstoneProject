@@ -1,10 +1,10 @@
 /* Apply page only. Every rule sits under .apply-page so other pages are unaffected. */
 .apply-page {
-  --apply-blue: #2563eb;
-  --apply-blue-dark: #1d4ed8;
-  --apply-blue-soft: #eff6ff;
-  --apply-line: #e5e7eb;
-  --apply-text: #0f172a;
+  --apply-blue: var(--brand-ink);
+  --apply-blue-dark: var(--brand-hover);
+  --apply-blue-soft: var(--brand-soft);
+  --apply-line: var(--line);
+  --apply-text: var(--ink);
   --apply-sub: #475569;
   --apply-muted: #64748b;
 
