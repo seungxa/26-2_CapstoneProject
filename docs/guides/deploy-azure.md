@@ -88,7 +88,7 @@ sudo /opt/jobseeker/scripts/practice-track/deploy/install.sh team-api.duckdns.or
 4. 파이썬 가상환경에 검증한 버전(`requirements-lock.txt`)을 설치한다.
 5. API 서비스(`jobseeker-api`)와 Caddy를 등록한다. 재부팅해도 둘 다 다시 뜬다.
 6. 서버 안 방화벽에서 80·443을 연다(Azure 이미지는 원래 열려 있어서 바뀌는 것이 없다. 바깥 방화벽은 3절의 인바운드 포트다).
-7. 전사 모델(Whisper base, 약 145 MB)과 꼬리질문 모델(EXAONE 1.2B, 약 775 MB)을 Hugging Face에서 한 번 받는다.
+7. 전사 모델(Whisper small, 약 465 MB, ADR 0009)과 꼬리질문 모델(EXAONE 1.2B, 약 775 MB)을 Hugging Face에서 한 번 받는다.
 8. 설정 파일에 아직 `<…>` 칸이 남아 있으면 API를 시작하지 않고 그렇다고 알려 준다.
 
 ## 6. 설정값 채우기
@@ -131,7 +131,7 @@ PASS  http://127.0.0.1:8000/health: answers
 PASS  https://team-api.duckdns.org/health: answers
 PASS  CORS: https://jobseeker-topaz-three.vercel.app may call the API
 PASS  sign-in: required
-PASS  speech model: loaded (base)
+PASS  speech model: loaded (small)
 PASS  follow-up model: loaded (LGAI-EXAONE/EXAONE-4.0-1.2B-GGUF/EXAONE-4.0-1.2B-Q4_K_M.gguf)
 PASS  memory: 40% of 3.8 GB in use
 ```

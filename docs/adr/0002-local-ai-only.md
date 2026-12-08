@@ -12,7 +12,7 @@
 
 | 기능 | 방법 |
 |---|---|
-| 음성 전사 | faster-whisper, 서버 CPU. 서버 설정 `LOCAL_STT_MODEL=base` |
+| 음성 전사 | faster-whisper, 서버 CPU. 서버 설정 `LOCAL_STT_MODEL=small`(2026-12-09부터, 0009) |
 | 꼬리질문 | EXAONE 4.0 1.2B (Q4_K_M GGUF, llama-cpp-python). 실패·시간 초과(45초)면 고정 문장 |
 | 맞춤 질문 생성 | 규칙 템플릿(`llm.template_questions`). 자소서 경험 문장·Profile 항목(0007)·회사·직무 |
 | 답변 코칭 | 규칙 기반(`coaching._basic`) |

@@ -20,6 +20,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0006](adr/0006-gaze-direction-head-and-eyes.md) | 시선 방향은 고개 각도·눈 점수로 4방향만 본다 | 채택 |
 | [0007](adr/0007-profile-questions.md) | 팀 Profile 항목으로 면접 질문을 만든다 | 채택 |
 | [0008](adr/0008-home-summary-and-demo-data.md) | 홈 요약 카드와 시연용 데이터 스크립트 | 채택 |
+| [0009](adr/0009-stt-small-on-server.md) | 서버 음성 전사 모델을 base에서 small로 바꾼다 | 채택 |
 
 ## 가이드
 
