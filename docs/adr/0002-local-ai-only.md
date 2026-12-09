@@ -14,7 +14,7 @@
 |---|---|
 | 음성 전사 | faster-whisper, 서버 CPU. 서버 설정 `LOCAL_STT_MODEL=small`(2026-12-09부터, 0009) |
 | 꼬리질문 | EXAONE 4.0 1.2B (Q4_K_M GGUF, llama-cpp-python). 실패·시간 초과(45초)면 고정 문장 |
-| 맞춤 질문 생성 | 규칙 템플릿(`llm.template_questions`). 자소서 경험 문장·Profile 항목(0007)·회사·직무 |
+| 맞춤 질문 생성 | 규칙 템플릿(`llm.template_questions`). 자소서 경험 문장·Profile 항목(0007)·회사·직무. 자소서·공고 질문의 말투만 로컬 Kanana 15.7B-A3B가 다듬는다(0011) |
 | 답변 코칭 | 규칙 기반(`coaching._basic`) |
 | 얼굴·시선 | 브라우저 안 MediaPipe(0006). 영상은 브라우저 밖으로 나가지 않는다 |
 

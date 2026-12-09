@@ -78,3 +78,15 @@ def test_nearly_full_memory_warns():
 def test_unreadable_meminfo_is_a_warning_not_a_crash(bad):
     [(grade, _)] = [line for line in check_server.evaluate(health(), bad) if "memory" in line[1].lower()]
     assert grade == "WARN"
+
+
+def test_polish_off_passes_and_a_failed_polish_model_fails():
+    assert set(grades(check_server.evaluate(health(), meminfo(40)))) == {"PASS"}  # no polish key: an older server
+    off = {**health(), "polish": {"mode": "off", "available": False, "state": "idle", "error": None, "model": None}}
+    assert set(grades(check_server.evaluate(off, meminfo(40)))) == {"PASS"}
+    failed = {**health(), "polish": {"mode": "local", "available": False, "state": "error", "model": "m",
+                                     "error": "The question polish model could not be loaded."}}
+    [text] = [t for g, t in check_server.evaluate(failed, meminfo(40)) if g == "FAIL"]
+    assert "question polish" in text and "could not be loaded" in text
+    loading = {**health(), "polish": {"mode": "local", "available": True, "state": "loading", "error": None, "model": "m"}}
+    assert "WARN" in grades(check_server.evaluate(loading, meminfo(40)))

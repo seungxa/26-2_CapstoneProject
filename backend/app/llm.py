@@ -29,6 +29,11 @@ def _eul(word: str) -> str:
     return word + ("을" if _has_final(word) else "를")
 
 
+def _said(quote: str) -> str:
+    """인용 뒤 '(이)라고': "…경험"이라고, "…줄였습니다"라고."""
+    return f"\"{quote}\"" + ("이라고" if _has_final(quote) else "라고")
+
+
 def _profile_question(item: dict, position: str) -> tuple[str, str, str, list[str]]:
     """(분류, 질문, 질문 유형, 역량). 팀 Profile의 항목 하나로 만드는 질문."""
     kind, title, role, detail = item["kind"], item["title"], item.get("role") or "", item.get("detail") or ""
@@ -49,8 +54,9 @@ def _profile_question(item: dict, position: str) -> tuple[str, str, str, list[st
 _PROFILE_ORDER = {"experience": 0, "activity": 1, "award": 2, "license": 3, "education": 4}
 
 
-# 자소서 문장에서 면접관이 파고드는 근거: 수치(측정), 결정(선택 이유), 본인 역할
-_MEASURE = re.compile(r"\d+(?:\.\d+)?\s*(?:%|퍼센트|배|건|명|시간|초|분|일|주|개월|만|억|원|점|위|ms)|절반|두 배|세 배")
+# 자소서 문장에서 면접관이 파고드는 근거: 수치(측정), 결정(선택 이유), 본인 역할.
+# 인원수("5명의 일정을 조율")는 결과가 아니라 맥락이라 측정 근거로 보지 않는다
+_MEASURE = re.compile(r"\d+(?:\.\d+)?\s*(?:%|퍼센트|배|건|시간|초|분|일|주|개월|만|억|원|점|위|ms)|절반|두 배|세 배")
 _DECISION = re.compile(r"(선택|결정|판단|도입|전환|바꾸|바꿨|제안)")
 _ROLE = re.compile(r"(담당|맡아|맡았|맡은|주도|이끌|이끌었|리드|직접)")
 # 공고 머리말은 회사마다 다르다(자격 요건 / 이런 분을 찾아요 / Requirements …). 머리말 줄을 만나면 그 아래 줄의 종류가 바뀐다.
@@ -157,18 +163,18 @@ def template_questions(company: str, position: str, essay: str, count: int, prof
     def from_essay(sentence: str, kind: str) -> dict:
         q = _quote(sentence, 60, _EVIDENCE)
         if kind == "measure":
-            return template("직무", f"자기소개서에 \"{q}\"라고 쓰셨는데, 그 결과는 어떻게 측정했고 그중 본인이 직접 한 일은 무엇인가요?", "project_deep_dive", ["problem_solving"])
+            return template("직무", f"자기소개서에 {_said(q)} 쓰셨는데, 그 결과는 어떻게 측정했고 그중 본인이 직접 한 일은 무엇인가요?", "project_deep_dive", ["problem_solving"])
         if kind == "decision":
-            return template("직무", f"자기소개서에 \"{q}\"라고 쓰셨는데, 그때 왜 그 방법을 골랐고 다른 선택지와는 무엇을 비교했나요?", "project_deep_dive", ["analytical_thinking"])
-        return template("직무", f"자기소개서에 \"{q}\"라고 쓰셨는데, 그때 본인의 역할과 결과를 구체적으로 설명해 주세요.", "behavioral", [])
+            return template("직무", f"자기소개서에 {_said(q)} 쓰셨는데, 그때 왜 그 방법을 골랐고 다른 선택지와는 무엇을 비교했나요?", "project_deep_dive", ["analytical_thinking"])
+        return template("직무", f"자기소개서에 {_said(q)} 쓰셨는데, 그때 본인의 역할과 결과를 구체적으로 설명해 주세요.", "behavioral", [])
 
     def from_posting(line: str, kind: str) -> dict:
         q = _quote(line, 50)
         if kind == "requirement":
-            return template("직무", f"공고의 자격 요건에 \"{q}\"라고 되어 있습니다. 이와 관련해 직접 해 본 경험을 구체적으로 말씀해 주세요.", "behavioral", ["technical_expertise"])
+            return template("직무", f"공고의 자격 요건에 {_said(q)} 되어 있는데, 이와 관련해 직접 해 본 경험을 구체적으로 말씀해 주세요.", "behavioral", ["technical_expertise"])
         if kind == "preferred":
-            return template("직무", f"공고의 우대 사항에 \"{q}\"라고 되어 있습니다. 이와 관련해 준비하거나 해 본 것이 있다면 말씀해 주세요.", "self_description", ["technical_expertise"])
-        return template("직무", f"입사하면 \"{q}\" 업무를 맡게 됩니다. 비슷한 일을 해 본 경험이 있다면 어떻게 접근했고 결과는 어땠는지 말씀해 주세요.", "behavioral", ["problem_solving"])
+            return template("직무", f"공고의 우대 사항에 {_said(q)} 되어 있는데, 이와 관련해 준비하거나 해 본 것이 있다면 말씀해 주세요.", "self_description", ["technical_expertise"])
+        return template("직무", f"입사하면 \"{q}\" 업무를 맡게 되는데, 비슷한 일을 해 본 경험이 있다면 어떻게 접근했고 결과는 어땠는지 말씀해 주세요.", "behavioral", ["problem_solving"])
 
     evidence = _essay_evidence(essay)
     posting = _posting_lines(job_description)
@@ -182,7 +188,7 @@ def template_questions(company: str, position: str, essay: str, count: int, prof
     if best[0] >= 1 and material_cap >= 1:
         (s, _), (l, lk) = evidence[best[1]], posting[best[2]]
         what = "요건과" if lk in ("requirement", "preferred") else "업무와"
-        qs.append(template("직무", f"자기소개서에 \"{_quote(s, 50, _EVIDENCE)}\"라고 쓰셨는데, 이 경험이 공고의 \"{_quote(l, 40)}\" {what} 어떻게 이어지는지 그때 한 일을 근거로 말씀해 주세요.", "behavioral", ["problem_solving"]))
+        qs.append(template("직무", f"자기소개서에 {_said(_quote(s, 50, _EVIDENCE))} 쓰셨는데, 이 경험이 공고의 \"{_quote(l, 40)}\" {what} 어떻게 이어지는지 그때 한 일을 근거로 말씀해 주세요.", "behavioral", ["problem_solving"]))
         used_e.add(best[1]); used_p.add(best[2])
     e_left = [x for i, x in enumerate(evidence) if i not in used_e]
     p_left = [x for i, x in enumerate(posting) if i not in used_p]

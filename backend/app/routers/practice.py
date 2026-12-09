@@ -1,6 +1,7 @@
 """② Practice: 질문은행·맞춤 질문, 모의시험 세션, 녹음·전사, 회고, 코칭·디브리프·재연습, 녹음 동의."""
 import logging
 import random
+import re
 import secrets
 from copy import deepcopy
 from typing import Literal
@@ -11,7 +12,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, object_session, selectinload
 
-from .. import coaching, followup_model, llm, storage, stt, taxonomy
+from .. import coaching, followup_model, llm, question_polish, storage, stt, taxonomy
 from ..auth import current_user_id
 from ..config import settings
 from ..db import get_db
@@ -352,12 +353,22 @@ def generate(body: GenerateIn, user_id: str = Depends(current_user_id), db: Sess
         raise HTTPException(422, "Add a company, a job, an essay, or profile items to generate questions.")
     if not settings.practice_insights_enabled and (body.question_type or body.competency_keys):
         raise HTTPException(409,"Question classification is turned off. Turn it on to use this option.")
-    # 맞춤 질문은 템플릿으로만 만든다(외부 서비스 없음). 분류 선호는 받지만 템플릿 선택에는 쓰지 않는다
+    # 맞춤 질문은 템플릿으로 만든다(외부 서비스 없음). 분류 선호는 받지만 템플릿 선택에는 쓰지 않는다
     generated = llm.template_questions(company or "", position or "", essay or "", body.count,
                                        profile_items=[i.model_dump() for i in body.profile_items], job_description=posting)
-    # 이미 가진 질문과 문구가 같으면 다시 저장하지 않는다
-    existing = set(db.scalars(select(Question.text).where(Question.user_id == user_id)))
-    generated = [g for g in generated if g["text"] not in existing]
+    # 이미 가진 질문은 다시 저장하지 않는다: 문구가 같거나, 같은 인용을 모두 담은 질문(다듬은 질문은 인용을 그대로 둔다)
+    existing = list(db.scalars(select(Question.text).where(Question.user_id == user_id)))
+    seen_text, seen_squashed = set(existing), [re.sub(r"\s+", "", e) for e in existing]
+
+    def seen(text: str) -> bool:
+        quoted = question_polish.quotes(text)
+        return text in seen_text or bool(quoted) and any(all(q in e for q in quoted) for e in seen_squashed)
+
+    generated = [g for g in generated if not seen(g["text"])]
+    # 인용이 든 질문(자소서·공고로 만든 것)만 로컬 모델이 말투를 다듬는다. 검사를 못 넘거나 시간이 다 되면 규칙 질문 그대로
+    quoted = [g for g in generated if question_polish.quotes(g["text"])]
+    for g, p in zip(quoted, question_polish.polish([g["text"] for g in quoted])):
+        g["text"] = p.text
     rows = [
         Question(user_id=user_id, category=g["category"], job_category=job_category, text=g["text"],
                  source="generated", application_id=body.application_id)

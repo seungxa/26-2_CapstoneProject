@@ -108,6 +108,7 @@ sudo nano /etc/jobseeker/api.env
 
 - 프로젝트가 예전 JWT secret 방식이면 `SUPABASE_JWT_MODE=hs256`으로 바꾸고 `SUPABASE_JWT_SECRET`에 그 값을 넣는다. 새 프로젝트는 기본값 `jwks` 그대로 둔다.
 - `PRACTICE_INSIGHTS_ENABLED`는 팀 Supabase에 migration을 적용한 뒤(A2 작업)에만 `true`로 바꾼다.
+- 질문 다듬기(ADR 0011)는 메모리 16 GB 서버에서만 켠다: `POLISH_MODEL=local`, `POLISH_PRELOAD=true`. 처음 시작할 때 모델(약 10 GB)을 받는다. 4코어 서버면 `FOLLOWUP_THREADS=4`로 꼬리질문도 빨라진다. 켠 뒤 `check_server.py`의 question polish model 줄이 PASS인지 본다(불러오는 데 약 25초).
 - 팀 Supabase에 앱 테이블을 넣는 순서와, 값을 채운 뒤 Supabase 연결만 따로 확인하는 도구(`check_supabase.py`)는 [supabase-apply.md](supabase-apply.md)에 있다.
 - 이 PC의 `~/jobseeker-team.env`에 같은 값이 있다. 그 파일 내용을 옮겨 적으면 된다.
 - 채운 파일은 저장소에 올리지 않는다. 비밀번호 관리자 같은 안전한 곳에 사본을 하나 둔다(서버를 다시 만들 때 쓴다).
@@ -181,7 +182,7 @@ sudo /opt/jobseeker/scripts/practice-track/deploy/install.sh team-api.duckdns.or
 
 ## 12. 비용과 정리
 
-- **대략의 비용:** B2ls_v2 VM + 표준 SSD 30 GiB + 고정 공용 IP로 한 달 $40 안팎이다(지역마다 다르다). 정확한 값은 포털 **비용 관리 → 비용 분석**에서 본다.
+- **대략의 비용:** 2026-12-09부터 VM은 D4as_v5(4코어, 16 GB, 월 $154.76)다. 질문 다듬기 모델(ADR 0011) 때문에 키웠다. 그 전 B2ls_v2는 월 $38 안팎이었다. 디스크·고정 IP는 따로 조금 나간다. 정확한 값은 포털 **비용 관리 → 비용 분석**에서 본다.
 - **며칠 안 쓸 때:** VM 화면의 **중지**를 누른다. "할당 취소됨"이 되면 VM 요금은 멈추고, 디스크·공용 IP 요금만 조금 나간다. 다시 **시작**하면 같은 IP로 돌아온다(서비스도 자동으로 뜬다).
 - **시연이 끝나면:** 리소스 그룹 `jobseeker`를 통째로 **삭제**한다. VM, 디스크, IP가 함께 지워져 더는 크레딧이 나가지 않는다.
 - **다시 만들 때:** 3절부터 다시 하고, DuckDNS IP를 새 공용 IP로 바꾸고, `~/jobseeker-team.env` 값으로 6절을 채운다.
@@ -219,6 +220,11 @@ sudo systemctl restart jobseeker-api
 - 발표 자료에 모델 출처(LG AI Research, EXAONE)를 표기한다.
 - 실제 서비스로 운영하려면 모델을 바꿔야 한다.
 - 자세한 내용: [ADR 0002](../adr/0002-local-ai-only.md).
+
+질문 다듬기 모델 Kanana 1.5 15.7B-A3B는 **Kanana License Agreement**(카카오)다.
+- 월 사용자 1천만 명 이하가 자기 서비스를 개발·운영하는 데는 별도 허가가 필요 없다.
+- 발표 자료에 출처(Kakao, Kanana)를 표기한다.
+- 자세한 내용: [ADR 0011](../adr/0011-question-polish-model.md).
 
 ## 16. 이번에 확인하지 못한 것
 

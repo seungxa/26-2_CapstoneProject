@@ -59,8 +59,16 @@ def evaluate(health: dict, meminfo: str) -> list[tuple[str, str]]:
         if health.get("auth_disabled") else ("PASS", "sign-in: required"),
         _model("speech model", stt, stt.get("provider") == "local"),
         _model("follow-up model", followup, followup.get("mode") == "local"),
+        _polish(health.get("polish") or {}),
         _memory(meminfo),
     ]
+
+
+def _polish(info: dict) -> tuple[str, str]:
+    """Question polishing is optional (it needs a 16 GB server): off is fine, a failed model is not."""
+    if info.get("mode") != "local":
+        return "PASS", "question polish model: off; generated questions keep the rule wording"
+    return _model("question polish model", info, True)
 
 
 def _get(url: str, method: str = "GET", headers: dict | None = None):

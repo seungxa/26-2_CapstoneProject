@@ -11,17 +11,18 @@
 - [ ] **Supabase 로그인 주소 확인** (Supabase 담당). Site URL·Redirect URLs에 `https://jobseeker-topaz-three.vercel.app` 있는지.
 - [x] **서버를 최신 브랜치로** (2026-12-09, 서버 `0748f77`). `git pull` + `install.sh`, check_server 전부 PASS.
 
-- [ ] **화면 정리 마무리** (정우, ADR 0010). 지금 고친 화면은 아직 커밋 전이다.
+- [ ] **화면 정리 마무리** (정우, ADR 0010). 화면 정리는 `3586df0`로 커밋·푸시했다.
   - [x] 여는 방식 통일: 모두 상세 페이지로(2026-12-09, ADR 0010). 색·폭·탭 바 팀과 통일, 우클릭 메뉴, 고정 칸 `…`.
   - [x] 지원서 기반 질문(규칙): 공고 본문 칸, 자소서·공고 근거 뽑기, 연결 질문, 인용은 말줄임 없이(2026-12-09).
   - [x] 보기 통일: 목록·달력도 끌어 옮기기, 달력 우클릭, 노션식 표(열 머리 메뉴·검색 아이콘·묶음 토글·옅은 줄), 탭 아이콘, 경로 표시(2026-12-09).
-  - 지원서 기반 질문 다음 단계: 로컬 EXAONE은 문장 다듬기만(원문에 없는 수치·경험이 나오면 버림), 질문마다 근거 문장·자소서 버전 저장.
+  - [x] 지원서 기반 질문 말투 다듬기(2026-12-09, ADR 0011): 템플릿 조사·한 문장·인원수 수정, 서버 Kanana 15.7B-A3B가 인용 든 질문만 다듬고 검사 못 넘으면 규칙 질문. 서버는 D4as_v5(4코어 16 GB)로 키움.
+  - 다음 단계(선택): 질문마다 근거 문장·자소서 버전 저장.
   - [x] 셀 편집 통일: 목록·달력 팝업, 글 상자, Board 칩, History 이름·상태, 상세 페이지 속성·Results 줄·Essays 단순화, 합격 축하, 결과를 더하면 Stage·Status 자동 반영, History 이름·Type·Date 열 분리(2026-12-09).
   - **배포 전 필수:** 팀 Supabase에 `supabase/migrations/20261209_application_job_description.sql`과 `20261209_session_name.sql`을 먼저 적용(`guides/supabase-apply.md`). 안 하면 서버가 시작을 거부한다.
   - [x] Stats 숫자 칸 → 걸러진 Applications 표로(2026-12-09).
   - [x] Settings > Interview: 생각 시간·답변 시간·기본 길이·꼬리질문(브라우저 저장, `practice/prefs.ts`, 2026-12-09).
   - Settings 다음 단계(서버 코드 필요): 카메라·음성 리포트 켜기·끄기를 서버 설정(`PRACTICE_INSIGHTS_ENABLED`)이 아니라 사용자별 설정으로(`user_settings` 열 추가 + Supabase 마이그레이션). Interview 설정도 서버에 저장하면 기기가 바뀌어도 유지된다.
-  - e2e 고치기: 바뀐 화면에 맞춰 classification, practice-question-selection, profile-questions, team-shell, track-board 등을 고치고 전체를 다시 돌린다.
+  - [x] e2e 고치기(2026-12-09, `3586df0`): 데스크톱·모바일 전체 통과.
   - 보고 전 점검: 잘림 검사(4너비) 0건 + 바뀐 화면 스크린샷 + 상태별 확인.
 
 ## 2. SSH 권한이 되면 (정우)
@@ -37,7 +38,8 @@
 ## 3. 기능 마무리 전 점검 (다음 주 금요일까지)
 
 - [ ] **팀 웹에서 처음부터 끝까지 써 보기:** 로그인 → Profile → 면접 연습(녹음·전사·꼬리질문·시선) → 리포트 → Track → 홈 요약. [guides/deploy-azure.md](guides/deploy-azure.md) 9절.
-- [ ] **꼬리질문 속도 재기:** 서버에서 꼬리질문이 몇 초 걸리는지(deploy-azure.md 10절). 20초를 넘으면 시연 대본에 기다리는 말을 넣는다.
+- [x] **꼬리질문 속도 재기** (2026-12-09, `followup_probe`): 2코어 평균 7.3초·최대 21.6초, D4as_v5(4스레드) 평균 3.7초·최대 11.6초, 10/10 통과.
+- [ ] **서버에 질문 다듬기 켜기** (정우, 마이그레이션 적용 뒤 서버 업데이트할 때 같이): `api.env`에 `POLISH_MODEL=local`, `POLISH_PRELOAD=true`, `FOLLOWUP_THREADS=4` → 재시작 → check_server에서 question polish model PASS. 실제 자소서로 질문을 만들어 읽어 보고, 이상하면 `POLISH_MODEL=off`(ADR 0011).
 - [ ] **시선 방향 팀원 실측:** 팀원 1~2명이 각자 노트북으로 실험실 1회씩([guides/gaze-direction-protocol.md](guides/gaze-direction-protocol.md)). 크게 틀리면 `VITE_GAZE_DIRECTION=false`로 끈다(ADR 0006).
 - [ ] **합격 팝업 연결 제안** (팀원 담당 기능): Track의 `합격` 상태를 쓰면 진짜 데이터로 띄울 수 있다고 전한다(ADR 0008). Track 안에서 Passed로 바꿀 때 뜨는 작은 축하 창은 우리 쪽에 있다(ADR 0010): 팀원 팝업과 겹치지 않게 맞춘다.
 
@@ -49,6 +51,7 @@
 - [ ] **우리 파트 시연 대본:** Profile 질문 생성 → 답변 1~2개(녹음) → 꼬리질문 → 리포트(시선·말 속도·코칭) → Track D-day·통계 → 홈 요약.
 - [ ] **백업 녹화 영상:** 카메라·서버·와이파이 문제에 대비해 위 대본을 한 번 녹화해 둔다.
 - [ ] **발표 자료에 EXAONE 표기(라이선스 의무):** "꼬리질문 생성: EXAONE 4.0 1.2B (LG AI Research), EXAONE AI Model License Agreement 1.2 - NC" (ADR 0002).
+- [ ] **발표 자료에 Kanana 표기:** "질문 다듬기: Kanana 1.5 15.7B-A3B (Kakao), Kanana License Agreement" (ADR 0011).
 
 ## 5. 시연이 끝나면
 

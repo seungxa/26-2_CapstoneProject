@@ -98,37 +98,41 @@ def _loader(cfg):
     lists the repository online on every load, so it would contact Hugging Face at each start and fail offline
     even with the file cached.
     """
+    return open_gguf(cfg.followup_model_repo, cfg.followup_model_file, cfg.followup_model_dir or None,
+                     cfg.followup_allow_download, cfg.followup_threads, N_CTX)
+
+
+def open_gguf(repo: str, name: str, cache: str | None, allow_download: bool, threads: int, n_ctx: int):
+    """A GGUF model from the Hugging Face cache, opened with llama.cpp (also used by question_polish)."""
     from huggingface_hub import hf_hub_download
     from llama_cpp import Llama
 
-    repo, name, cache = cfg.followup_model_repo, cfg.followup_model_file, cfg.followup_model_dir or None
     try:
         path = hf_hub_download(repo_id=repo, filename=name, cache_dir=cache, local_files_only=True)
     except OSError:  # not in the cache yet (LocalEntryNotFoundError)
-        if not cfg.followup_allow_download:
-            raise FileNotFoundError(f"{repo}/{name} is not in the cache and FOLLOWUP_ALLOW_DOWNLOAD is false") from None
+        if not allow_download:
+            raise FileNotFoundError(f"{repo}/{name} is not in the cache and downloads are off") from None
         log.info("follow-up model: downloading %s/%s (first use only)", repo, name)
         path = hf_hub_download(repo_id=repo, filename=name, cache_dir=cache)
     # n_threads_batch too: llama.cpp would otherwise use every core for reading the prompt.
     # use_mmap=False reads the weights into the process's own memory instead of mapping the file: the model then counts
     # as used memory, and the OS cannot drop its pages while the server is idle, so the first request after a quiet
     # night does not read them again
-    return Llama(model_path=path, n_ctx=N_CTX, n_threads=cfg.followup_threads,
-                 n_threads_batch=cfg.followup_threads, use_mmap=False, verbose=False)
+    return Llama(model_path=path, n_ctx=n_ctx, n_threads=threads, n_threads_batch=threads, use_mmap=False, verbose=False)
 
 
-def _describe(e: Exception, allow_download: bool | None = None) -> str:
+def _describe(e: Exception, allow_download: bool | None = None, what: str = "follow-up", env: str = "FOLLOWUP") -> str:
     """Why the model is unavailable, safe to show on /health (no paths or raw library messages)."""
     if isinstance(e, ImportError):
         return _NOT_INSTALLED
     if isinstance(e, OSError):
         if not (settings.followup_allow_download if allow_download is None else allow_download):
-            return ("The follow-up model is not in the local cache and downloading is turned off. "
+            return (f"The {what} model is not in the local cache and downloading is turned off. "
                     "The server checks the cache again in a few minutes.")
-        return ("The follow-up model could not be downloaded. Check the network connection; "
+        return (f"The {what} model could not be downloaded. Check the network connection; "
                 "the server tries again in a few minutes.")
     # An older llama.cpp fails here too: it cannot read a newer architecture (EXAONE 4 was tested with 0.3.36)
-    return ("The follow-up model could not be loaded. Check FOLLOWUP_MODEL_REPO and FOLLOWUP_MODEL_FILE, "
+    return (f"The {what} model could not be loaded. Check {env}_MODEL_REPO and {env}_MODEL_FILE, "
             "or upgrade llama-cpp-python; the server tries again in a few minutes.")
 
 
@@ -140,7 +144,13 @@ class _Unavailable(Exception):
 class _Runner:
     """The loaded model, its state, and the one-at-a-time slot. Tests start each case with a fresh runner."""
 
-    def __init__(self, installed: bool | None = None):
+    def __init__(self, installed: bool | None = None, opener=None, name=None, what: str = "follow-up",
+                 env: str = "FOLLOWUP"):
+        # opener() opens the model and name() says which one, for the logs. The defaults are the follow-up model's;
+        # question_polish gives its own. _loader is looked up at load time so tests can replace it
+        self._open = opener or (lambda: _loader(settings))
+        self._name = name or (lambda: f"{settings.followup_model_repo}/{settings.followup_model_file}")
+        self._what, self._env = what, env
         self.model = None
         self.state = "idle"  # idle | loading | ready | error
         self.error: str | None = None
@@ -170,20 +180,18 @@ class _Runner:
             if self.state == "error" and not (self._retry and time.monotonic() - self._failed_at >= LOAD_RETRY_SEC):
                 raise _Unavailable(self.error)
             if self.state == "error":
-                log.info("follow-up model: trying to load again after a failure")
+                log.info("%s model: trying to load again after a failure", self._what)
             self.state = "loading"  # the last error stays visible until this try ends
             started = time.monotonic()
             try:
-                model = _loader(settings)
+                model = self._open()
             except Exception as e:
-                log.warning("follow-up model: cannot load %s/%s: %r",
-                            settings.followup_model_repo, settings.followup_model_file, e)
-                self.state, self.error = "error", _describe(e)
+                log.warning("%s model: cannot load %s: %r", self._what, self._name(), e)
+                self.state, self.error = "error", _describe(e, what=self._what, env=self._env)
                 self._failed_at, self._retry = time.monotonic(), not isinstance(e, ImportError)
                 raise _Unavailable(self.error) from e
             self.model, self.state, self.error = model, "ready", None
-            log.info("follow-up model: loaded %s/%s (%d threads) in %.1fs", settings.followup_model_repo,
-                     settings.followup_model_file, settings.followup_threads, time.monotonic() - started)
+            log.info("%s model: loaded %s in %.1fs", self._what, self._name(), time.monotonic() - started)
             return model
         finally:
             self._load_lock.release()

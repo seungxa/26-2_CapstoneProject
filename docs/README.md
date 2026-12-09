@@ -22,6 +22,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0008](adr/0008-home-summary-and-demo-data.md) | 홈 요약 카드와 시연용 데이터 스크립트 | 채택 |
 | [0009](adr/0009-stt-small-on-server.md) | 서버 음성 전사 모델을 base에서 small로 바꾼다 | 채택 |
 | [0010](adr/0010-practice-track-notion-style-ui.md) | Practice·Track 화면은 노션처럼 적게 보이고, 고치기 전에 스스로 점검한다 | 채택 |
+| [0011](adr/0011-question-polish-model.md) | 맞춤 질문의 말투는 서버의 로컬 모델(Kanana 15.7B-A3B)이 다듬는다 | 채택 |
 
 ## 가이드
 
