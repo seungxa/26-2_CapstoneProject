@@ -174,8 +174,10 @@
 .practice-track.practice-track .camera-preview { width: 240px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #000; border-radius: var(--radius); transform: scaleX(-1); }
 .practice-track.practice-track .table-scroll { position: relative; overflow-x: auto;
   /* 옆으로 넘친 열이 있으면 그쪽 가장자리에 옅은 그림자가 남는다(끝까지 밀면 흰 덮개가 가린다) */
-  background: linear-gradient(to right, var(--surface) 30%, #fff0) left / 32px 100% no-repeat local, linear-gradient(to left, var(--surface) 30%, #fff0) right / 32px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, #18251e38, #18251e00) left / 14px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, #18251e38, #18251e00) right / 14px 100% no-repeat scroll; } /* 안쪽 sr-only 글자가 스크롤 상자 밖으로 새어 페이지를 옆으로 밀지 않게 */
+  background-image: linear-gradient(to right, var(--surface) 30%, #fff0), linear-gradient(to left, var(--surface) 30%, #fff0),
+    radial-gradient(farthest-side at 0 50%, #18251e38, #18251e00), radial-gradient(farthest-side at 100% 50%, #18251e38, #18251e00);
+  background-position: left, right, left, right; background-size: 32px 100%, 32px 100%, 14px 100%, 14px 100%;
+  background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; } /* 안쪽 sr-only 글자가 스크롤 상자 밖으로 새어 페이지를 옆으로 밀지 않게 */
 .practice-track.practice-track .source-context { border-top: 3px solid var(--accent); }
 .practice-track.practice-track .source-detail { padding: 10px 0; border-top: 1px solid var(--border); }
 .practice-track.practice-track summary { cursor: pointer; list-style: none; }

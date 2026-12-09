@@ -218,8 +218,8 @@ class SessionOut(ORM):
     application_name: str | None = Field(default=None, description="연결된 지원서의 '회사 · 직무'. 이름이 없을 때 기본 이름")
     prep_sec: int
     answer_sec: int
-    created_at: datetime
-    finished_at: datetime | None
+    created_at: UTCDatetime
+    finished_at: UTCDatetime | None
     answers: list[AnswerOut]
     context_snapshot: dict | None = None
     followups_enabled: bool = False
@@ -237,8 +237,8 @@ class SessionSummary(ORM):
     title: str
     name: str | None = None
     application_name: str | None = None
-    created_at: datetime
-    finished_at: datetime | None
+    created_at: UTCDatetime
+    finished_at: UTCDatetime | None
     answer_count: int
     recorded_count: int
     avg_rating: float | None
@@ -334,7 +334,7 @@ class VersionOut(ORM):
     char_count: int
     source: str
     is_submitted: bool
-    created_at: datetime
+    created_at: UTCDatetime
 
 
 class EssayItemIn(BaseModel):
@@ -418,8 +418,8 @@ class ApplicationOut(ORM):
     next_step_on: date | None = None
     next_step: str | None = None
     source: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDatetime
+    updated_at: UTCDatetime
     state_source: Literal["events", "manual", "legacy"] = "legacy"
     state_revision: int = 0
     state_requires_baseline: bool = True

@@ -212,3 +212,16 @@ def test_a_session_without_a_name_is_named_after_its_application(client):
     assert client.get("/practice/sessions", headers=h).json()[0]["application_name"] == "카카오 · 백엔드"
     general = client.post("/practice/sessions", headers=h, json={"mode": "free", "count": 1}).json()
     assert general["application_name"] is None
+
+
+def test_timestamps_carry_utc(client):
+    """SQLite returns naive times. The API must say they are UTC, or browsers read them as local time
+    (a practice at 08:00 in Seoul showed on the day before in History and the practice-days grid)."""
+    q = client.get("/practice/questions", headers=U1).json()[0]
+    s = client.post("/practice/sessions", json={"mode": "free", "question_ids": [q["id"]]}, headers=U1).json()
+    client.post(f"/practice/sessions/{s['id']}/finish", headers=U1)
+    row = next(r for r in client.get("/practice/sessions", headers=U1).json() if r["id"] == s["id"])
+    detail = client.get(f"/practice/sessions/{s['id']}", headers=U1).json()
+    app = client.post("/track/applications", json={"company": "UTC Co", "position": "Dev"}, headers=U1).json()
+    for value in (row["created_at"], row["finished_at"], detail["created_at"], detail["finished_at"], app["created_at"], app["updated_at"]):
+        assert value.endswith(("Z", "+00:00")), value
