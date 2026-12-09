@@ -171,7 +171,7 @@ export default function PracticeHome() {
             <label><input type="radio" name="length" checked={length === "short"} onChange={() => setLength("short")} />Short<span className="seg-sub">{LENGTHS.short} questions</span></label>
             <label><input type="radio" name="length" checked={length === "full"} onChange={() => setLength("full")} />Full<span className="seg-sub">{LENGTHS.full} questions</span></label>
           </div>
-          <button className="primary start-go" aria-label="Start Interview" disabled={busy} onClick={startInterview}><LineIcon name="mic" /><span className="go-label" aria-hidden="true">Start Interview</span></button>
+          <button className="primary start-go" disabled={busy} onClick={startInterview}><LineIcon name="mic" />Start Interview</button>
         </div>
         {doing === "start" && applicationId && <p className="small muted" role="status">Writing questions for this application… This can take up to a minute.</p>}
         {errorAt("start")}

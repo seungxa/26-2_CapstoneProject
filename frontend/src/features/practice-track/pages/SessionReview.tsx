@@ -482,7 +482,7 @@ export default function SessionReview() {
           </p>
         )}
         <p className="summary-counts" data-testid="summary-counts">
-          {answered === 0 ? "No answers yet." : `${plural(answered, "answer")} · ${needsWork} ${needsWork === 1 ? "needs" : "need"} work${avgRating != null ? ` · Avg. self-rating ${avgRating.toFixed(1)}` : ""}`}
+          {answered === 0 ? "No answers yet." : `${needsWork} ${needsWork === 1 ? "needs" : "need"} work${avgRating != null ? ` · Avg. self-rating ${avgRating.toFixed(1)}` : ""}`}
         </p>
         {status === "pending" && (lost || gaveUp
           ? <div className="row small warn-text"><span className="grow">{lost ? "Checking your answers stopped before it finished." : "Checking your answers is taking longer than usual."}</span><button disabled={debriefBusy} onClick={retryDebrief}>Try Again</button></div>
