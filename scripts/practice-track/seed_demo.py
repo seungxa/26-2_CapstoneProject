@@ -69,6 +69,9 @@ def day(offset: int) -> str:
 APPLICATIONS = [
     dict(company="네이버", position="백엔드 개발자", job_category="개발", stage="1차면접", status="진행중",
          applied_at=day(-12), next_step_on=day(3), next_step="1차 면접",
+         # 공고 본문: 지원서 질문이 자격 요건·주요 업무·우대 사항과 자소서를 잇는 모습을 보여 준다
+         job_description="[주요 업무]\n- 검색 API 서버 개발과 성능 최적화\n[자격 요건]\n- Java 또는 Kotlin으로 서버를 개발해 본 경험\n"
+                         "[우대 사항]\n- 대규모 트래픽 서비스 운영 경험",
          essays=[("지원 동기와 입사 후 포부", "대규모 트래픽을 다루는 검색 서비스에서 일하고 싶어 지원했습니다. 캡스톤 프로젝트에서 API 응답 속도를 40% 개선한 경험을 살려 안정적인 서버를 만들겠습니다.")]),
     dict(company="카카오", position="서버 개발자", job_category="개발", stage="서류", status="진행중",
          deadline=day(5), essays=[("협업 경험", "팀 프로젝트에서 일정이 밀렸을 때 작업을 다시 나누고 매일 짧게 진행 상황을 공유해 마감을 지켰습니다.")]),
@@ -79,9 +82,10 @@ APPLICATIONS = [
 
 ANSWERS = [
     "캡스톤 프로젝트에서 백엔드를 맡았습니다. 느린 조회 API를 분석해 캐시를 도입했고, 응답 시간을 40% 줄였습니다. 이 과정에서 측정부터 하는 습관을 얻었습니다.",
-    "팀원과 기술 선택에서 의견이 갈렸을 때, 각자 근거를 표로 정리해 비교했고 작은 실험으로 결정했습니다. 결과적으로 일정 안에 기능을 완성했습니다.",
-    "대규모 사용자가 쓰는 서비스를 안정적으로 운영하는 개발자가 되고 싶습니다. 입사 후에는 장애 대응과 성능 개선에서 먼저 신뢰를 얻겠습니다.",
+    "캡스톤에서 Kotlin과 Spring으로 검색 API 서버를 만들었습니다. 느린 쿼리에 인덱스를 넣고 응답 캐시를 붙였고, 테스트를 먼저 써서 바꾼 뒤에도 결과가 같은지 확인했습니다.",
+    "실서비스 운영 경험은 없지만, 부하 테스트 도구로 초당 요청 수를 늘려 가며 병목을 찾았습니다. 캐시 적중률과 응답 시간을 보면서 설정을 조정해 목표 응답 시간 안에 들어오게 했습니다.",
 ]
+# 답변은 만든 질문 순서(자소서·공고 연결 → 자격 요건 → 우대 사항)에 맞춘다
 
 
 def clear(api: Api) -> None:
@@ -114,6 +118,8 @@ def seed(api: Api) -> None:
         "mode": "free", "title": f"{SESSION_MARK} 네이버 1차 면접 대비", "application_id": naver["id"],
         "question_ids": [q["id"] for q in made][:3],
         "followups_enabled": False, "prep_sec": 0, "answer_sec": 90})
+    # History에 보이는 이름(없으면 지원 건 이름). title의 [데모] 표시는 다시 돌릴 때 지울 것을 찾는 데 쓴다
+    api("PATCH", f"/practice/sessions/{session['id']}", {"name": "네이버 1차 면접 대비"})
     for answer, text in zip(session["answers"], ANSWERS):
         api("PATCH", f"/practice/answers/{answer['id']}", {"input_mode": "text", "transcript": text, "self_rating": 4})
         api("POST", f"/practice/answers/{answer['id']}/coach")
