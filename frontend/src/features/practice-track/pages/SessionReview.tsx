@@ -8,6 +8,7 @@ import VoiceDelivery from "../components/VoiceReportCard";
 import CameraDelivery from "../components/VideoReportCard";
 import { clearSessionVoice, clearVoiceSegment } from "../delivery/voice";
 import Stars from "../components/Stars";
+import { IconButton } from "../components/IconButton";
 import CoachingPanel from "../components/CoachingPanel";
 import ConsentPanel from "../components/ConsentPanel";
 import InterviewContext from "../components/InterviewContext";
@@ -449,7 +450,7 @@ export default function SessionReview() {
       <div className="review-head">
         <h1 lang={langOf(sessionName(s))}>{sessionName(s)}</h1>
         {!s.finished_at && <Link className="btn" to={`/practice/sessions/${s.id}/run`}>{remaining > 0 ? `Continue Practice (${remaining} Left)` : "Finish Practice"}</Link>}
-        <button className="danger" onClick={removeSession}>Delete</button>
+        <IconButton icon="trash" label="Delete Practice" danger className="always" onClick={removeSession} />
       </div>
       <p className="muted review-meta">{sessionKind(s)} · <time dateTime={s.created_at}>{new Date(s.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></p>
       {err && <p className="err" role="alert">{err}</p>}

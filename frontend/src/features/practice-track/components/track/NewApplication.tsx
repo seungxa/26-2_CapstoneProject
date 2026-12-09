@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../../api";
 import { label } from "../../labels";
+import { LineIcon } from "../LineIcon";
 import { JOB_CATEGORIES, type ApplicationDetail, type Stage } from "../../types";
 
 const EMPTY = { company: "", position: "", job_category: "개발", url: "", applied_at: "" };
@@ -67,7 +68,7 @@ export function AddApplicationButton({ from = "/track" }: { from?: string }) {
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   return <>
-    <button className="primary" onClick={() => setOpen(true)}><span aria-hidden="true">+ </span>New Application</button>
+    <button className="primary" onClick={() => setOpen(true)}><LineIcon name="plus" />New Application</button>
     {open && <NewApplication onClose={() => setOpen(false)} onCreated={(a) => { setOpen(false); nav(`/track/${a.id}`, { state: { from } }); }} />}
   </>;
 }

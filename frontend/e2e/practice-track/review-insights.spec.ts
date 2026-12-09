@@ -26,10 +26,10 @@ test("review leads with one summary", async ({ page, request }) => {
   await request.post(`${API}/practice/answers/${a1.id}/coach`);
 
   await page.goto(`/practice/sessions/${s.id}`);
-  // Header: the session's name (no kind or date in it), the kind and date under it, and Delete
+  // Header: the session's name (no kind or date in it), the kind and date under it, and Delete Practice (trash icon)
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("General Questions");
   await expect(page.locator(".review-meta")).toHaveText(/^Practice · [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
-  await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete Practice", exact: true })).toBeVisible();
   // One Summary card holds the counts, the next step, the re-drill button and the limit line
   const cards = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Summary", exact: true }) });
   await expect(cards).toHaveCount(1);

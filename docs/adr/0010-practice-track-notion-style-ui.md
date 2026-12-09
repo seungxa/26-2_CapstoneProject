@@ -50,10 +50,11 @@
 - **상세 페이지는 노션 페이지처럼:** 제목(회사·직무)을 눌러 고치고(제목 `h1`의 이름은 `회사 · 직무`. 안의 `Edit …` 버튼 이름으로 읽히지 않게), 그 아래 속성 목록(Stage, Status, Job, Applied, Deadline, Next Step, Posting URL, Notes)을 그 자리에서 고친다. 편집 폼은 없다. 구역마다 무엇에 쓰는지 한 줄(`section-note`): Results(전형 결과. 결과를 더하면 Stage·Status가 따라 바뀌고, 손으로 바꾸면 그게 남는다: 마지막에 한 일이 이긴다. 예전 `Follow Results` 버튼은 2026-12-09 없앴고, 시작 상태를 모르는 옛 데이터일 때만 `Use Results`가 남는다), Job Description, Essays(Save Draft = 버전 저장, Save as Submitted = 낸 답 표시, 연습 질문이 씀; 지난 버전은 접힌 History). 추가 폼은 늘 펼쳐 두지 않고 `+ Add …` 한 줄로 둔다.
 - **검색·정렬·닫힌 지원은 세 보기 모두:** Applications·Board·Calendar 머리에 돋보기·정렬·눈 아이콘. 결정된 지원(합격·불합격)은 기본으로 숨기고, 숨김은 눈에 빗금, 보임은 그냥 눈.
 - **합격 축하:** 어느 보기에서든 Status를 Passed로 바꾸면 작은 축하 창(`components/track/Celebrate.tsx`, 네이티브 `dialog`, Esc로 닫힘, 움직임 줄이기 설정 존중).
+- **대비와 넘침 표시(2026-12-09 점검):** 빈 값 `Empty`는 `--placeholder`(흰 바탕 4.5:1), 꺼진 별은 `--graphic-off`(3:1). 좁은 화면에서 옆으로 넘치는 표(`.table-scroll`)는 넘친 쪽 가장자리에 옅은 그림자가 남아 더 있다는 것을 알린다.
 - **주 버튼 색:** 채운 초록은 팀 주 버튼과 같은 `--accent`(#08702a). 밝은 `--brand`로 채우지 않는다. 덜 중요한 주 동작은 옅은 초록(`button.soft`)이었다가 올리면 채워진다(Start Interview는 아이콘만 있다가 올리면 글자가 나온다).
 - **세션 이름에는 종류·날짜를 넣지 않는다:** 이름은 사용자가 준 것, 없으면 연결된 지원서(`회사 · 직무`, API `application_name`), 없으면 `General Questions`. 종류(Mock Interview·Practice·Practice Again)는 Type 열, 날짜는 Date 열(기본 최신순)에 따로. 상세 화면에서는 제목 아래 작은 한 줄. (이름을 고칠 수 있게 하자 종류가 이름에 섞여 보여서, 2026-12-09 사용자 지적으로 나눔)
 - **태그는 제목에 붙이지 않는다:** 상태는 자기 열에(History Status), 상세 페이지의 Stage·Status·출처(Extension)는 속성 목록에.
-- **아이콘:** 탭마다 선 아이콘(표·보드·달력·차트, 마이크·기록·설정). 편집·삭제는 아이콘 버튼 + 위 툴팁(`IconButton`). 상세 화면 위에는 작은 경로 표시(`Board / 카카오 · 서버 개발자`, `components/Crumbs.tsx`).
+- **아이콘:** 탭마다 선 아이콘(표·보드·달력·차트, 마이크·기록·설정). 편집·삭제는 아이콘 버튼 + 위 툴팁(`IconButton`). 연습 회고의 삭제도 같은 휴지통 버튼(`Delete Practice`)이고, 더하기는 글자 `+`가 아닌 선 아이콘이다(2026-12-09 통일성 점검). 상세 화면 위에는 작은 경로 표시(`Board / 카카오 · 서버 개발자`, `components/Crumbs.tsx`).
 - **질문 생성 문장:** 인용은 말줄임 없이 온전한 절 단위로 자른다(`backend/app/llm.py` `_quote`). 지원서 없이 시작한 면접은 지원서에 묶인 질문을 쓰지 않는다(`routers/practice.py` `create_session`).
 - 모의 면접은 지원서를 고르고 버튼 하나로 시작한다. 질문은 그 지원서의 자소서·Profile에서 만든 것을 먼저 쓴다(규칙 기반 `template_questions`, 외부 API 없음, ADR 0002·0007). 질문 목록은 접어 둔다.
 

@@ -21,6 +21,9 @@
   --warn-soft: #fff7ed;
   --warn-line: #fed7aa;
   --neutral-soft: #eef1ee;
+  /* 빈 값 "Empty" 글자(4.5:1)와 꺼진 별·표 끝 그림자 같은 그래픽(3:1) */
+  --placeholder: #6b7a71;
+  --graphic-off: #87928b;
   accent-color: var(--brand-ink, #08702a);
   color-scheme: light;
 }
@@ -144,7 +147,7 @@
 .practice-track.practice-track .level { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
 .practice-track.practice-track .level > div { height: 100%; background: var(--good); transition: width 80ms linear; }
 
-.practice-track.practice-track .stars button { border: 0; background: none; padding: 0 2px; font-size: 20px; color: var(--border); }
+.practice-track.practice-track .stars button { border: 0; background: none; padding: 0 2px; font-size: 20px; color: var(--graphic-off); }
 .practice-track.practice-track .stars button.on { color: var(--warn); }
 
 .practice-track.practice-track .diff { white-space: pre-wrap; font-size: 14px; line-height: 1.7; }
@@ -169,7 +172,10 @@
 .practice-track.practice-track .input-choice { margin-bottom: 18px; }
 .practice-track.practice-track .camera-live { align-items: flex-start; margin-top: 10px; }
 .practice-track.practice-track .camera-preview { width: 240px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #000; border-radius: var(--radius); transform: scaleX(-1); }
-.practice-track.practice-track .table-scroll { position: relative; overflow-x: auto; } /* 안쪽 sr-only 글자가 스크롤 상자 밖으로 새어 페이지를 옆으로 밀지 않게 */
+.practice-track.practice-track .table-scroll { position: relative; overflow-x: auto;
+  /* 옆으로 넘친 열이 있으면 그쪽 가장자리에 옅은 그림자가 남는다(끝까지 밀면 흰 덮개가 가린다) */
+  background: linear-gradient(to right, var(--surface) 30%, #fff0) left / 32px 100% no-repeat local, linear-gradient(to left, var(--surface) 30%, #fff0) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, #18251e38, #18251e00) left / 14px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, #18251e38, #18251e00) right / 14px 100% no-repeat scroll; } /* 안쪽 sr-only 글자가 스크롤 상자 밖으로 새어 페이지를 옆으로 밀지 않게 */
 .practice-track.practice-track .source-context { border-top: 3px solid var(--accent); }
 .practice-track.practice-track .source-detail { padding: 10px 0; border-top: 1px solid var(--border); }
 .practice-track.practice-track summary { cursor: pointer; list-style: none; }
@@ -219,7 +225,7 @@
 .practice-track.practice-track .st { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); white-space: nowrap; }
 .practice-track.practice-track .st-mark { font-style: normal; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; font-size: 11px; font-weight: 700; color: var(--surface); box-sizing: border-box; }
 .practice-track.practice-track .st-mark.good { background: var(--good); }
-.practice-track.practice-track .st-mark.warn { background: var(--warn); }
+.practice-track.practice-track .st-mark.warn { background: var(--warn-text); }
 .practice-track.practice-track .st-mark.neutral { background: var(--muted); }
 .practice-track.practice-track .st-mark.none { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
 .practice-track.practice-track .insights-sub { margin: 22px 0 4px; font-size: 16px; }
@@ -709,7 +715,7 @@
 /* 별점: 마우스를 올린 별까지 왼쪽 별이 함께 채워진다(고르기 전 미리 보기) */
 .practice-track.practice-track .stars button { transition: color .12s ease, transform .12s ease; cursor: pointer; }
 @media (hover: hover) {
-  .practice-track.practice-track .stars:hover button:not(:disabled) { color: var(--border); }
+  .practice-track.practice-track .stars:hover button:not(:disabled) { color: var(--graphic-off); }
   .practice-track.practice-track .stars:hover button:not(:disabled):is(:hover, :has(~ button:hover)) { color: var(--warn); }
   .practice-track.practice-track .stars button:not(:disabled):hover { transform: scale(1.15); }
 }
@@ -892,7 +898,7 @@
 .practice-track.practice-track .props dd .cell-open { align-items: center; padding-right: 6px; border-radius: 6px; }
 .practice-track.practice-track .props dd .prop-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
 .practice-track.practice-track .props .prop-static { display: block; padding: 6px 8px; }
-.practice-track.practice-track .props .empty, .practice-track.practice-track .title-part .empty { color: #a4afa8; }
+.practice-track.practice-track .props .empty, .practice-track.practice-track .title-part .empty { color: var(--placeholder); }
 @media (hover: hover) { .practice-track.practice-track .props dd:hover :is(> .cell-edit, > .cell-open) { background: #eef1ee; } }
 .practice-track.practice-track .props dd.picking > .cell-edit { background: #eef1ee; }
 .practice-track.practice-track .props dd:is(:hover, :focus-within) > .cell-open .open-mark { opacity: 1; }
