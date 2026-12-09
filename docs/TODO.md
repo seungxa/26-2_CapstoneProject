@@ -48,6 +48,7 @@
 - [ ] **서버에 질문 다듬기 켜기** (정우, 마이그레이션 적용 뒤 서버 업데이트할 때 같이): `api.env`에 `POLISH_MODEL=local`, `POLISH_PRELOAD=true`, `FOLLOWUP_THREADS=4` → 재시작 → check_server에서 question polish model PASS. 실제 자소서로 질문을 만들어 읽어 보고, 이상하면 `POLISH_MODEL=off`(ADR 0011).
 - [ ] **시선 방향 팀원 실측:** 팀원 1~2명이 각자 노트북으로 실험실 1회씩([guides/gaze-direction-protocol.md](guides/gaze-direction-protocol.md)). 크게 틀리면 `VITE_GAZE_DIRECTION=false`로 끈다(ADR 0006).
 - [ ] **합격 팝업 연결 제안** (팀원 담당 기능): Track의 `합격` 상태를 쓰면 진짜 데이터로 띄울 수 있다고 전한다(ADR 0008). Track 안에서 Passed로 바꿀 때 뜨는 작은 축하 창은 우리 쪽에 있다(ADR 0010): 팀원 팝업과 겹치지 않게 맞춘다.
+- [ ] **녹음 삭제 판정이 서버 시계에 기댄다 (알려진 한계):** 동의 철회·전체 삭제 뒤 업로드인지를 서버 시각으로 비교한다(`retention.cleared_since`). 시계가 뒤로 맞춰지면 새 녹음을 지운 것으로 볼 수 있다. WSL에서 e2e가 가끔 이것으로 실패해 해당 시험은 새 사용자로 돌게 고쳤다(2026-12-10). 운영 서버(NTP)는 보통 시계를 천천히 맞추므로 그대로 두고, 문제가 보이면 시각 대신 순번으로 비교한다.
 - [ ] **팀 Home 화면 차이 (알려진 이슈, 손대지 않음):** 팀원 파일 `frontend/src/pages/Dashboard.tsx`라 우리가 고치지 않는다(ADR 0001). (1) D-day 칩 색이 Track과 다르다(Home은 D-3 빨강·D-11 초록, Track·Stats는 회색). (2) Last practice 카드가 옛 이름(`모의 면접 12/09 08:18`, 지금 규칙은 ADR 0010 세션 이름)과 `2026-12-08` 날짜 형식(우리 화면은 `Dec 8, 2026`)을 쓴다. 팀원이 고친다고 하면 그때 맞춘다(2026-12-09 통일성 점검에서 찾음).
 
 ## 4. 발표 준비

@@ -3,9 +3,10 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { API, DEV_USER_ID, docScreenshotPath, recordingsDir } from "./env";
 
-async function seed(request: APIRequestContext, mode: "free" | "mock" = "free") {
-  // 녹음 동의가 없는 상태에서 시작한다(글 답변은 동의 없이, 녹음은 동의 패널을 거쳐야 한다)
-  await request.put(`${API}/practice/settings`, { data: { consent: false } });
+async function seed(request: APIRequestContext, mode: "free" | "mock" = "free", { revoke = true } = {}) {
+  // 녹음 동의가 없는 상태에서 시작한다(글 답변은 동의 없이, 녹음은 동의 패널을 거쳐야 한다).
+  // 새 사용자는 처음부터 동의가 없으니 철회하지 않는다(철회는 '지운 시각'을 남긴다)
+  if (revoke) await request.put(`${API}/practice/settings`, { data: { consent: false } });
   const suffix = `${Date.now()}-${Math.random()}`;
   const app = await (await request.post(`${API}/track/applications`, { data: {
     company: "검증용 소프트웨어", position: "백엔드 개발자", job_category: "개발",
@@ -174,8 +175,15 @@ test("permanent audio error can recover to text and unfinished last answer can r
   expect(saved.finished_at).toBeTruthy();
 });
 
-test("recorded answer can retry transcription and display returned Korean text", async ({ page, request }) => {
-  const { session } = await seed(request);
+test("recorded answer can retry transcription and display returned Korean text", async ({ page, playwright }) => {
+  // Its own user, never revoked: revoking consent deletes every recording made "before" that moment. When the WSL
+  // clock stepped back between a revoke and the upload, the server judged the new recording as made before the
+  // delete and dropped it (Retry Transcription never appeared). A fresh user starts without consent and has no
+  // earlier delete for the clock to collide with.
+  const user = { "X-User-Id": crypto.randomUUID() };
+  const request = await playwright.request.newContext({ extraHTTPHeaders: user });
+  await page.setExtraHTTPHeaders(user);
+  const { session } = await seed(request, "free", { revoke: false });
   const aid = session.answers[0].id;
   // The e2e server has transcription off, which hides Retry Transcription; this test needs it on
   await page.route(`**/health`, (route) => route.fulfill({ json: { ok: true, auth_disabled: true, stt: { provider: "local", available: true, model: null, state: "ready", error: null } } }));
@@ -194,6 +202,7 @@ test("recorded answer can retry transcription and display returned Korean text",
   await page.getByRole("button", { name: "Retry Transcription" }).click();
   await expect(page.getByLabel("Transcript (editable)", { exact: true })).toHaveValue(text);
   await expect(page.getByRole("button", { name: "Ask a Follow-up" })).toBeEnabled();
+  await request.dispose();
 });
 
 test('saving an edited answer holds End Practice until the real PATCH completes',async({page,request})=>{
