@@ -336,6 +336,10 @@ test("End Practice finishes the practice, after a confirm when questions are lef
   const row = page.getByRole("row").filter({ has: page.locator(`a[href="/practice/sessions/${session.id}"]`) });
   await expect(row).toHaveCount(1);
   await expect(row.getByText("In Progress", { exact: true })).toHaveCount(0);
+  // Practice days on top of History: today is filled and the streak is at least one day
+  const grass = page.getByTestId("practice-grass");
+  await expect(grass.locator(".grass-day.today.on")).toHaveCount(1);
+  await expect(grass.getByRole("img")).toHaveAttribute("aria-label", /\d+ days? in a row\./);
 });
 
 test("in a mock interview the answer clock keeps counting down while recording", async ({ page, request }) => {

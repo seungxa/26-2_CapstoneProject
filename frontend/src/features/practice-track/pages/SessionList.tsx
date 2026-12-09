@@ -7,6 +7,7 @@ import { langOf, sessionKind, sessionName } from "../labels";
 import { useContextMenu, type MenuItem } from "../components/ContextMenu";
 import { SearchToggle } from "../components/SearchToggle";
 import { SortButton } from "../components/SortButton";
+import { PracticeGrass } from "../components/PracticeGrass";
 import type { SessionSummary } from "../types";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -93,6 +94,7 @@ export default function SessionList() {
         {rows.length > 0 && <SearchToggle value={q} onChange={setQ} label="Search sessions" />}
         {rows.length > 0 && <SortButton cols={HEAD} sort={sort} onSort={setSort} openBelow={menu.openBelow} />}
       </div>
+      {rows.length > 0 && <PracticeGrass rows={rows} />}
       {menu.element}
       <div className="card table-scroll">
         {chips.length > 0 && (
