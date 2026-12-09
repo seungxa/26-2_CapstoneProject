@@ -997,3 +997,15 @@
 .practice-track.practice-track .grass-day.today { box-shadow: 0 0 0 1px var(--surface), 0 0 0 2.5px var(--text); }
 .practice-track.practice-track .grass-day.future { visibility: hidden; }
 .practice-track.practice-track .grass-note { flex-basis: 100%; margin: 0; }
+
+/* 면접 명찰(ADR 0010): 위에 클립, 초록 띠, 이름. 처음 나올 때만 살짝 떨어지며 흔들리고, 움직임 줄이기면 그대로 놓인다 */
+.practice-track.practice-track .badge-wrap { position: relative; width: fit-content; max-width: min(320px, 100%); margin: 4px 0 16px; padding-top: 7px; transform-origin: 50% 0; }
+.practice-track.practice-track .badge-clip { position: absolute; top: 0; left: 50%; width: 34px; height: 13px; margin-left: -17px; border: 1px solid #b4bcb6; border-radius: 4px; background: linear-gradient(#f4f6f4, #cfd6d1); z-index: 1; }
+.practice-track.practice-track .badge { display: grid; gap: 2px; min-width: 200px; padding: 18px 20px 12px; border: 1px solid var(--border); border-top: 6px solid var(--accent); border-radius: 10px; background: var(--surface); box-shadow: 0 1px 2px #18251e14, 0 4px 12px #18251e0f; text-align: center; }
+.practice-track.practice-track .badge-role { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.practice-track.practice-track .badge-name { font-size: 17px; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.practice-track.practice-track .badge-no { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .practice-track.practice-track .badge-wrap { animation: badge-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes badge-in { from { opacity: 0; transform: translateY(-14px) rotate(-5deg); } 55% { opacity: 1; transform: translateY(0) rotate(2deg); } 80% { transform: rotate(-.8deg); } to { opacity: 1; transform: none; } }

@@ -187,8 +187,9 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
     await page.getByRole("button", { name: "Start (1)", exact: true }).click();
     await expect(page).toHaveURL(/\/practice\/sessions\/[\w-]+\/run$/);
     sessionId = new URL(page.url()).pathname.split("/")[3];
-    // The runner shows the linked application in one line, with no materials card
+    // The runner shows the linked application on a name badge (first practice for it), with no materials card
     await expect(page.getByTestId("runner-application")).toHaveText(`${company} · ${position}`);
+    await expect(page.getByTestId("interview-badge")).toContainText("Practice #1");
     await expect(page.getByRole("heading", { name: "Practice Materials", exact: true })).toHaveCount(0);
     const response = await request.get(`${API}/practice/sessions/${sessionId}`);
     expect(response.ok()).toBeTruthy();

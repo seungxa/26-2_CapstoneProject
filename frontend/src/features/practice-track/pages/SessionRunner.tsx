@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, api } from "../api";
+import { InterviewBadge } from "../components/InterviewBadge";
 import { FrozenClassification } from "../components/ClassificationControls";
 import { saveVoiceSegment, clearVoiceSegment, type DeliverySummary } from "../delivery/voice";
 import CameraPanel from "../components/CameraPanel";
@@ -325,7 +326,7 @@ export default function SessionRunner() {
       <h1>Question {idx + 1} of {session.answers.length}</h1>
       <button disabled={busy || phase === "answer" || phase === "uploading"} onClick={() => void endPractice()}>End Practice</button>
     </header>
-    {application && <p className="runner-app small muted" data-testid="runner-application" lang="ko">{application}</p>}
+    {application && <InterviewBadge name={application} session={session} />}
     {focus && <p className="runner-focus small muted" data-testid="runner-focus">Work on: <span lang={/[가-힣]/.test(focus) ? "ko" : undefined}>{focus}</span></p>}
     <section className="card runner-card">
       <div className="row small">
