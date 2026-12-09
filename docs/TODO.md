@@ -23,7 +23,7 @@
   - [x] 연습 잔디(2026-12-09): History 위 연속 일수 + 12주 칸(ADR 0010).
   - [x] 면접 명찰(2026-12-09): 러너 위 클립 명찰, 회사 · 직무 + 연습 회차, 움직임 줄이기 존중(ADR 0010). 지연 불러오기 문구도 영어로.
   - [x] Apple HIG 점검 1차(2026-12-10): 폰 표 칸 누를 곳 44px, Start Interview 글자 늘 보임, 회고 Summary 중복 개수 뺌.
-  - [ ] Apple HIG 점검 남은 것(고를 것): 면접 중 하위 탭 숨기기, 폰 Short/Full 칸 줄바꿈 맞추기, 폰 아이콘 버튼 30→44px, 초록 큰 숫자를 History 연속 일수 한 곳으로.
+  - [x] Apple HIG 점검 2차(2026-12-10): 면접 중 하위 탭 숨김, 폰 Short/Full 줄 맞춤, 폰 아이콘 버튼 40px, 초록 큰 숫자는 History 연속 일수 한 곳(ADR 0010).
   - **배포 전 필수:** 팀 Supabase에 `supabase/migrations/20261209_application_job_description.sql`과 `20261209_session_name.sql`을 먼저 적용(`guides/supabase-apply.md`). 안 하면 서버가 시작을 거부한다.
   - [x] Stats 숫자 칸 → 걸러진 Applications 표로(2026-12-09).
   - [x] Settings > Interview: 생각 시간·답변 시간·기본 길이·꼬리질문(브라우저 저장, `practice/prefs.ts`, 2026-12-09).

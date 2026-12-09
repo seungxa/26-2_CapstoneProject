@@ -29,12 +29,14 @@ export default function FeatureBoundary({section,children}:{section:Section;chil
  useEffect(()=>{const root=document.documentElement;const before=root.style.scrollbarGutter;root.style.scrollbarGutter='stable';return()=>{root.style.scrollbarGutter=before;};},[]);
  // A detail page (an application, a session review) keeps the tab it was opened from marked
  const entry=(location.state as {from?:string}|null)?.from??detailHome(location.pathname);
+ // During an interview the sub-menu steps aside so the question is the first thing on the page (Apple HIG 점검, ADR 0010)
+ const interviewing=/^\/practice\/sessions\/[^/]+\/run$/.test(location.pathname);
  if(!session.ready)return <p role="status">Checking your sign-in…</p>;
  if(!session.userId)return <Navigate to="/login" state={{from:location}} replace/>;
  return <div className="practice-track" lang="en" key={session.revision}>
-  <nav className="pt-nav" aria-label={section==='practice'?'Practice menu':'Track menu'}>
+  {!interviewing&&<nav className="pt-nav" aria-label={section==='practice'?'Practice menu':'Track menu'}>
    {MENU[section].map(item=><NavLink key={item.to} to={item.to} end={item.end} className={({isActive})=>isActive||entry===item.to?'active':''}><LineIcon name={item.icon} size={16}/>{item.label}</NavLink>)}
-  </nav>
+  </nav>}
   <ServerDown/><div className="pt-content">{children}</div>
  </div>;
 }

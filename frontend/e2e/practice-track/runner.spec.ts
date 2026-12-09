@@ -61,6 +61,8 @@ test("the runner shows one question, a timer and one primary action, then the ne
     const header = await box(page.locator(".runner-head"));
     expect(Math.abs(e.x + e.width - (header.x + header.width))).toBeLessThan(2);
   }
+  // During the interview the Practice sub-menu is hidden so the question comes first
+  await expect(page.getByRole("navigation", { name: "Practice menu" })).toHaveCount(0);
   // The linked application is one line under the header. The materials card is gone
   const linked = page.getByTestId("runner-application");
   await expect(linked).toHaveText("진행 회사 · 백엔드 개발자");
@@ -215,7 +217,7 @@ test("transcription off shows an inline notice", async ({ page, request }) => {
   const [button, line] = [await box(startAnswer(page)), await box(notice)];
   expect(line.y).toBeGreaterThanOrEqual(button.y + button.height - 1);
   expect(line.y - (button.y + button.height)).toBeLessThan(48);
-  await expect(page.locator(".practice-track > *")).toHaveCount(2); // the menu and the page, nothing above the page
+  await expect(page.locator(".practice-track > *")).toHaveCount(1); // only the page: the sub-menu is hidden during an interview, and nothing sits above the page
   expect(line.y).toBeGreaterThan((await box(heading(page, "Question 1 of 1"))).y);
   // It is about recording: choosing Type removes it
   await page.getByRole("radio", { name: "Type", exact: true }).check();
