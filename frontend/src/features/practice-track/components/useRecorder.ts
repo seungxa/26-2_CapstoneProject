@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { byteTimeDomainEnergy, createVoiceSampler, summarizeVoice, type DeliverySummary } from "../delivery/voice";
+import { speechRuns, type SpeechRun } from "./pauseNotes";
 
 /** 브라우저 마이크 녹음(MediaRecorder). 입력 레벨도 함께 계산해 마이크가 잡히는지 보여준다.
  *  권한 요청은 한 번에 하나만 보낸다. 권한 응답이 화면을 떠난 뒤에 오면 그 스트림을 바로 닫는다. */
@@ -82,7 +83,7 @@ export function useRecorder() {
   /** 녹음을 끝내고 결과(Blob, 길이 초)를 돌려준다. */
   const stop = useCallback(
     () =>
-      new Promise<{ blob: Blob; durationSec: number; delivery?: DeliverySummary } | null>((resolve) => {
+      new Promise<{ blob: Blob; durationSec: number; delivery?: DeliverySummary; runs?: SpeechRun[] } | null>((resolve) => {
         const rec = recRef.current;
         if (!rec || rec.state === "inactive") return resolve(null);
         rec.onstop = () => {
@@ -90,9 +91,13 @@ export function useRecorder() {
           setRecording(false);
           const durationSec = (performance.now() - startedAt.current) / 1000;
           let delivery: DeliverySummary | undefined;
-          try { delivery = summarizeVoice(voice.current?.snapshot() ?? [], durationSec); } catch { /* optional */ }
+          let runs: SpeechRun[] | undefined;
+          const samples = voice.current?.snapshot() ?? [];
+          try { delivery = summarizeVoice(samples, durationSec); } catch { /* optional */ }
+          // Only for the notes drawn while the answer is transcribed; never stored or sent
+          try { runs = speechRuns(samples, durationSec); } catch { /* optional */ }
           voice.current = null;
-          resolve({ blob, durationSec, delivery });
+          resolve({ blob, durationSec, delivery, runs });
         };
         rec.stop();
       }),

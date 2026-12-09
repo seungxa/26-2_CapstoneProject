@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, api } from "../api";
 import IntegratedCoaching, { AnswerGuidance, CompetencyPanel } from "../components/IntegratedCoaching";
 import { FrozenClassification } from "../components/ClassificationControls";
+import { Crumbs } from "../components/Crumbs";
 import VoiceDelivery from "../components/VoiceReportCard";
 import CameraDelivery from "../components/VideoReportCard";
 import { clearSessionVoice, clearVoiceSegment } from "../delivery/voice";
@@ -11,7 +12,7 @@ import CoachingPanel from "../components/CoachingPanel";
 import ConsentPanel from "../components/ConsentPanel";
 import InterviewContext from "../components/InterviewContext";
 import ReviewInsights from "../components/ReviewInsights";
-import { label, langOf, needsWorkReason, reasonLabel } from "../labels";
+import { label, langOf, needsWorkReason, reasonLabel, sessionKind, sessionName } from "../labels";
 import { integratedCoaching, localDeliveryFacts } from "../review/coaching";
 import { answerVerdict, sessionInsights, stateName, type AnswerMetrics } from "../review/insights";
 import type { CoachingRubric, InterviewContext as Context, PracticeAnswer, PracticeSession, PracticeSettings } from "../types";
@@ -19,8 +20,6 @@ import { clearSessionVideo, clearVideoSegment } from "../video/metrics";
 
 const POLL_MS = 2500;
 const POLL_GIVE_UP_MS = 120_000;
-/** Said once, in the Summary (design 4.2 rule 7) */
-const LIMIT_LINE = "Rule-based checks, not a hiring assessment.";
 
 /** 자동 삭제까지 남은 날짜(올림) */
 const daysLeft = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
@@ -169,8 +168,8 @@ function AnswerCard({ a, verdict, context, rubric, onChange, onReload, sessionId
         <div className="row small answer-tags">
           <span className="chip">{label("category", a.question.category)}</span>
           {a.parent_answer_id && a.question_classification?.question_role !== "followup" && <span className="chip accent">Follow-up</span>}
+          <FrozenClassification snapshot={a.question_classification}/>
         </div>
-        <FrozenClassification snapshot={a.question_classification}/>
 
         <section className="answer-section">
           <h3 id={`${ids}-transcript`}>Transcript</h3>
@@ -446,12 +445,13 @@ export default function SessionReview() {
 
   return (
     <div className="review" onClickCapture={openLinkedAnswer}>
+      <Crumbs fallback="/practice/history" current={sessionName(s)} />
       <div className="review-head">
-        <h1>Practice · {when(s.created_at)}</h1>
+        <h1 lang={langOf(sessionName(s))}>{sessionName(s)}</h1>
         {!s.finished_at && <Link className="btn" to={`/practice/sessions/${s.id}/run`}>{remaining > 0 ? `Continue Practice (${remaining} Left)` : "Finish Practice"}</Link>}
         <button className="danger" onClick={removeSession}>Delete</button>
       </div>
-      {s.mode === "mock" && <p className="small muted review-mode">Mock interview · {s.prep_sec}s to prepare · {s.answer_sec}s per answer</p>}
+      <p className="muted review-meta">{sessionKind(s)} · <time dateTime={s.created_at}>{new Date(s.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></p>
       {err && <p className="err" role="alert">{err}</p>}
       {refreshError && <div data-testid="review-refresh-error" className="err row" role="alert"><span className="grow">Couldn't reload the review. {refreshError}</span><button disabled={refreshBusy} onClick={reload}>Reload Review</button></div>}
 
@@ -479,7 +479,6 @@ export default function SessionReview() {
           {!weak && answered > 0 && !paused && <span className="small muted">Nothing to practice again yet.</span>}
         </div>
         {redrillErr && <p className="err" role="alert">{redrillErr}</p>}
-        <p className="small muted summary-limit">{LIMIT_LINE}</p>
         {lesson && (
           <p className="summary-lesson" data-testid="summary-lesson">
             Earlier AI review: <span lang={langOf(lesson)}>“{lesson}”</span>

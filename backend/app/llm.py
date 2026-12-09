@@ -49,9 +49,102 @@ def _profile_question(item: dict, position: str) -> tuple[str, str, str, list[st
 _PROFILE_ORDER = {"experience": 0, "activity": 1, "award": 2, "license": 3, "education": 4}
 
 
-def template_questions(company: str, position: str, essay: str, count: int, profile_items=()) -> list[dict]:
-    """규칙 기반 맞춤 질문. 순서: 자소서의 경험 문장 인용 → 팀 Profile 항목(경력·활동·수상·자격·전공) → 회사·직무 템플릿.
-    자소서와 프로필이 둘 다 있으면 각각 절반까지만 쓰고 나머지는 회사·직무 템플릿으로 채운다."""
+# 자소서 문장에서 면접관이 파고드는 근거: 수치(측정), 결정(선택 이유), 본인 역할
+_MEASURE = re.compile(r"\d+(?:\.\d+)?\s*(?:%|퍼센트|배|건|명|시간|초|분|일|주|개월|만|억|원|점|위|ms)|절반|두 배|세 배")
+_DECISION = re.compile(r"(선택|결정|판단|도입|전환|바꾸|바꿨|제안)")
+_ROLE = re.compile(r"(담당|맡아|맡았|맡은|주도|이끌|이끌었|리드|직접)")
+# 공고 머리말은 회사마다 다르다(자격 요건 / 이런 분을 찾아요 / Requirements …). 머리말 줄을 만나면 그 아래 줄의 종류가 바뀐다.
+# 복리후생·채용 절차·근무 조건 같은 구역은 질문 근거가 아니라 건너뛴다. 자격 요건 → 주요 업무 → 우대 사항 순으로 쓴다
+_POSTING_HEAD = [
+    ("preferred", re.compile(r"(우대|더\s*좋아요|있으면\s*좋|플러스|preferred|nice to have|bonus)", re.I)),
+    ("requirement", re.compile(r"(자격|필수|요건|필요\s*역량|지원\s*조건|이런\s*분|찾고\s*있어요|찾아요|requirements?|qualifications?|who you are|must have)", re.I)),
+    ("task", re.compile(r"(주요\s*업무|담당\s*업무|하는\s*일|업무\s*내용|함께\s*할\s*일|이런\s*일|합류하면|맡게\s*될|responsibilit|what you.ll do|role|job description)", re.I)),
+    ("skip", re.compile(r"(복리\s*후생|혜택|채용\s*(절차|과정|전형)|전형\s*절차|근무\s*(조건|지|시간|형태)|접수|마감|제출\s*서류|고용\s*형태|급여|연봉|문의|benefits?|perks|hiring process|location)", re.I)),
+]
+_BULLET = re.compile(r"^[\s\-*•·●○▪■□◦‣>✓✔]+|^\s*\d+[.)]\s*")
+_JOSA = re.compile(r"(으로|에서|에게|까지|부터|이나|이며|하고|하여|해서|했고|했던|하는|하며|을|를|이|가|은|는|에|와|과|의|도|로|만)$")
+_STOP = {"경험", "있습니다", "했습니다", "위해", "통해", "대한", "관련", "업무", "직무", "능력", "이해", "사용", "활용", "개발", "경력", "이상", "가능", "우대"}
+
+
+# 절이 끝나는 어절: 쉼표, 연결 어미(-고·-며·-서·-려·-지만·-는데). '프로젝트에서'의 '에서'는 조사라 뺀다
+_CLAUSE_END = re.compile(r"(?:,|고|며|(?<!에)서|려|지만|는데)$")
+
+
+def _quote(text: str, limit: int, keep: re.Pattern | None = None) -> str:
+    """인용은 말줄임 없이 온전한 절 단위로. 길면 근거(keep)가 든 절만, 맞는 절이 없으면 문장 전체."""
+    text = text.strip().rstrip(".")
+    if len(text) <= limit:
+        return text
+    clauses, cur = [], []
+    for word in text.split():
+        cur.append(word)
+        if _CLAUSE_END.search(word):
+            clauses.append(" ".join(cur).rstrip(","))
+            cur = []
+    if cur:
+        clauses.append(" ".join(cur))
+    best = ""
+    for i in range(len(clauses)):
+        for j in range(i, len(clauses)):
+            span = " ".join(clauses[i : j + 1])
+            if len(span) > limit:
+                break
+            if (keep is None or keep.search(span)) and len(span) > len(best):
+                best = span
+    return best or text
+
+
+_EVIDENCE = re.compile(f"{_MEASURE.pattern}|{_DECISION.pattern}|{_ROLE.pattern}")
+
+
+def _essay_evidence(essay: str) -> list[tuple[str, str]]:
+    """(문장, 근거 종류) 점수 높은 순. 자소서 문항 줄("Q. …")은 인용하지 않는다."""
+    lines = [re.sub(r"^A\.\s*", "", line) for line in (essay or "").splitlines() if not line.strip().startswith("Q.")]
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?。])\s+|\n+", "\n".join(lines)) if len(s.strip()) >= 15]
+    scored = []
+    for i, s in enumerate(sentences):
+        measure, decision, role = bool(_MEASURE.search(s)), bool(_DECISION.search(s)), bool(_ROLE.search(s))
+        score = 3 * measure + 2 * decision + 2 * role + bool(_EXPERIENCE_HINT.search(s))
+        if score:
+            kind = "measure" if measure else "decision" if decision else "role"
+            scored.append((-score, i, s, kind))
+    return [(s, kind) for _, _, s, kind in sorted(scored)]
+
+
+def _posting_lines(posting: str) -> list[tuple[str, str]]:
+    """공고 본문의 줄을 (줄, 종류)로. 머리말 아래 줄은 그 머리말의 종류, 머리말이 없으면 주요 업무로 본다.
+    줄바꿈 없이 한 덩어리로 붙여 넣은 공고는 문장 단위로 나눠 본다."""
+    text = posting or ""
+    if text.count("\n") < 2:
+        text = re.sub(r"(?<=[.!?。])\s+|\s*[•·●▪■]\s*", "\n", text)
+    kind, out = "task", []
+    for raw in text.splitlines():
+        line = _BULLET.sub("", raw).strip().strip("[]<>【】#*: ")
+        if not line:
+            continue
+        head = next((k for k, pattern in _POSTING_HEAD if pattern.search(line)), None)
+        if head and (len(line) <= 25 or raw.strip().endswith(":") or raw.strip().startswith(("[", "<", "【", "#", "■"))):
+            kind = head
+            continue
+        if kind != "skip" and 6 <= len(line) <= 120:
+            out.append((line, kind))
+    order = {"requirement": 0, "task": 1, "preferred": 2}
+    return sorted(out, key=lambda x: order[x[1]])
+
+
+def _words(text: str) -> set[str]:
+    words = set()
+    for w in re.findall(r"[가-힣]{2,}|[A-Za-z][A-Za-z0-9+#.]*", text):
+        w = w.lower() if w.isascii() else _JOSA.sub("", w)
+        if len(w) >= 2 and w not in _STOP:
+            words.add(w)
+    return words
+
+
+def template_questions(company: str, position: str, essay: str, count: int, profile_items=(), job_description: str = "") -> list[dict]:
+    """규칙 기반 맞춤 질문(외부 서비스 없음). 순서: 자소서와 공고를 잇는 질문 → 자소서 근거(수치·결정·역할) 질문과
+    공고(자격 요건·주요 업무·우대) 질문 번갈아 → 팀 Profile 항목 → 회사·직무 템플릿.
+    Profile 항목이 있으면 지원서 자료 질문은 절반 남짓까지만 쓰고 나머지 자리를 Profile에 준다."""
     company = company or "저희 회사"
     position = position or "해당 직무"
     qs: list[dict] = []
@@ -60,17 +153,47 @@ def template_questions(company: str, position: str, essay: str, count: int, prof
         if settings.practice_insights_enabled:
             item.update(question_type=question_type,competency_keys=keys,tagging_source="rule")
         return item
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?。])\s+|\n+", essay or "") if len(s.strip()) >= 15]
-    for s in sentences:
-        if _EXPERIENCE_HINT.search(s):
-            quote = s if len(s) <= 60 else s[:57] + "…"
-            qs.append(template("직무", f"자기소개서에 \"{quote}\"라고 쓰셨는데, 그때 본인의 역할과 결과를 구체적으로 설명해 주세요.", "behavioral", []))
-        if len(qs) >= max(1, count // 2):
-            break
+
+    def from_essay(sentence: str, kind: str) -> dict:
+        q = _quote(sentence, 60, _EVIDENCE)
+        if kind == "measure":
+            return template("직무", f"자기소개서에 \"{q}\"라고 쓰셨는데, 그 결과는 어떻게 측정했고 그중 본인이 직접 한 일은 무엇인가요?", "project_deep_dive", ["problem_solving"])
+        if kind == "decision":
+            return template("직무", f"자기소개서에 \"{q}\"라고 쓰셨는데, 그때 왜 그 방법을 골랐고 다른 선택지와는 무엇을 비교했나요?", "project_deep_dive", ["analytical_thinking"])
+        return template("직무", f"자기소개서에 \"{q}\"라고 쓰셨는데, 그때 본인의 역할과 결과를 구체적으로 설명해 주세요.", "behavioral", [])
+
+    def from_posting(line: str, kind: str) -> dict:
+        q = _quote(line, 50)
+        if kind == "requirement":
+            return template("직무", f"공고의 자격 요건에 \"{q}\"라고 되어 있습니다. 이와 관련해 직접 해 본 경험을 구체적으로 말씀해 주세요.", "behavioral", ["technical_expertise"])
+        if kind == "preferred":
+            return template("직무", f"공고의 우대 사항에 \"{q}\"라고 되어 있습니다. 이와 관련해 준비하거나 해 본 것이 있다면 말씀해 주세요.", "self_description", ["technical_expertise"])
+        return template("직무", f"입사하면 \"{q}\" 업무를 맡게 됩니다. 비슷한 일을 해 본 경험이 있다면 어떻게 접근했고 결과는 어땠는지 말씀해 주세요.", "behavioral", ["problem_solving"])
+
+    evidence = _essay_evidence(essay)
+    posting = _posting_lines(job_description)
+    material_cap = count - (count // 2 if profile_items else 0)
+    if not posting:
+        # 공고가 없으면 예전처럼 자소서 질문은 절반까지만, 나머지는 Profile·템플릿으로 고르게
+        material_cap = min(material_cap, max(1, count // 2))
+    used_e, used_p = set(), set()
+    # 자소서 문장과 공고 줄에 같은 낱말이 있으면 둘을 잇는 질문을 맨 앞에
+    best = max(((len(_words(s) & _words(l)), ei, pi) for ei, (s, _) in enumerate(evidence) for pi, (l, _) in enumerate(posting)), default=(0, 0, 0))
+    if best[0] >= 1 and material_cap >= 1:
+        (s, _), (l, lk) = evidence[best[1]], posting[best[2]]
+        what = "요건과" if lk in ("requirement", "preferred") else "업무와"
+        qs.append(template("직무", f"자기소개서에 \"{_quote(s, 50, _EVIDENCE)}\"라고 쓰셨는데, 이 경험이 공고의 \"{_quote(l, 40)}\" {what} 어떻게 이어지는지 그때 한 일을 근거로 말씀해 주세요.", "behavioral", ["problem_solving"]))
+        used_e.add(best[1]); used_p.add(best[2])
+    e_left = [x for i, x in enumerate(evidence) if i not in used_e]
+    p_left = [x for i, x in enumerate(posting) if i not in used_p]
+    while len(qs) < material_cap and (e_left or p_left):
+        if e_left:
+            qs.append(from_essay(*e_left.pop(0)))
+        if p_left and len(qs) < material_cap:
+            qs.append(from_posting(*p_left.pop(0)))
     items = sorted((dict(i) for i in profile_items), key=lambda i: _PROFILE_ORDER.get(i["kind"], 9))
-    limit = len(qs) + (max(1, count // 2) if sentences else count)
     for item in items:
-        if len(qs) >= min(limit, count):
+        if len(qs) >= count:
             break
         qs.append(template(*_profile_question(item, position)))
     base = [

@@ -87,6 +87,7 @@ class GenerateIn(ClassificationIn):
     job_category: str | None = None
     essay_text: str | None = Field(default=None, description="비우면 선택한 지원 건의 제출본 우선 사용")
     essay_basis: Literal["submitted", "latest"] = "submitted"
+    job_description: str | None = Field(default=None, max_length=12000, description="비우면 선택한 지원 건의 공고 본문")
     count: int = Field(default=5, ge=1, le=10)
 
 
@@ -212,7 +213,9 @@ class SessionOut(ORM):
     id: str
     mode: str
     title: str
+    name: str | None = None
     application_id: str | None
+    application_name: str | None = Field(default=None, description="연결된 지원서의 '회사 · 직무'. 이름이 없을 때 기본 이름")
     prep_sec: int
     answer_sec: int
     created_at: datetime
@@ -232,11 +235,18 @@ class SessionSummary(ORM):
     id: str
     mode: str
     title: str
+    name: str | None = None
+    application_name: str | None = None
     created_at: datetime
     finished_at: datetime | None
     answer_count: int
     recorded_count: int
     avg_rating: float | None
+
+
+class SessionPatch(BaseModel):
+    """세션 이름 바꾸기. 비우면 기본 이름(지원서 이름, 없으면 General Questions)으로 돌아간다"""
+    name: str | None = Field(default=None, max_length=120)
 
 
 class ReflectionIn(BaseModel):
@@ -366,6 +376,7 @@ class ApplicationIn(BaseModel):
     deadline: date | None = None
     next_step_on: date | None = None
     next_step: NextStep = None
+    job_description: str | None = Field(default=None, max_length=12000)
 
 
 class ApplicationPatch(BaseModel):
@@ -382,6 +393,7 @@ class ApplicationPatch(BaseModel):
     deadline: date | None = None
     next_step_on: date | None = None
     next_step: NextStep = None
+    job_description: str | None = Field(default=None, max_length=12000)
 
     @model_validator(mode="after")
     def _required_not_null(self):
@@ -414,6 +426,7 @@ class ApplicationOut(ORM):
 
 
 class ApplicationDetail(ApplicationOut):
+    job_description: str | None = None
     events: list[StageEventOut]
     essay_items: list[EssayItemOut]
 

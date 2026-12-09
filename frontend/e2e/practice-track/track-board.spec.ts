@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { API } from "./env";
+import { pick } from "./pickers";
 
 // Stage board: one column per stage; cards move by buttons or by dragging, and a failed move puts the card back.
 
@@ -11,16 +12,20 @@ async function newApp(request: APIRequestContext, company: string, stage = "서�
 
 const column = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const card = (page: Page, company: string) => page.getByRole("article", { name: new RegExp(`^${company}`) });
+/** Alt+→ on a focused card moves it to the next stage (the board has no move buttons; drag or keys) */
+async function moveNext(page: Page, company: string) {
+  await card(page, company).focus();
+  await page.keyboard.press("Alt+ArrowRight");
+}
 
-test("buttons move a card to the next stage and it stays there", async ({ page, request }, testInfo) => {
+test("Alt+Right moves a card to the next stage and it stays there", async ({ page, request }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "flow check");
   const company = `보드${Date.now()}`;
   const app = await newApp(request, company);
   await page.goto("/track/board");
   await expect(page.getByRole("heading", { level: 1, name: "Board" })).toBeVisible();
   await expect(column(page, "Application").getByRole("article", { name: new RegExp(`^${company}`) })).toBeVisible();
-  await expect(card(page, company).getByRole("button", { name: "Move to previous stage" })).toHaveCount(0);
-  await card(page, company).getByRole("button", { name: "Move to next stage" }).click();
+  await moveNext(page, company);
   await expect(column(page, "Aptitude Test").getByRole("article", { name: new RegExp(`^${company}`) })).toBeVisible();
   await page.reload();
   await expect(column(page, "Aptitude Test").getByRole("article", { name: new RegExp(`^${company}`) })).toBeVisible();
@@ -38,14 +43,16 @@ test("dragging a card onto a column moves it", async ({ page, request }, testInf
   await expect.poll(async () => (await (await request.get(`${API}/track/applications/${app.id}`)).json()).stage).toBe("2차면접");
 });
 
-test("a passed card is hidden until Show closed", async ({ page, request }, testInfo) => {
+test("a passed card is hidden until Show Closed", async ({ page, request }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "flow check");
   const company = `합격${Date.now()}`;
   await newApp(request, company, "최종");
   await page.goto("/track/board");
-  await card(page, company).getByRole("combobox", { name: "Status" }).selectOption("합격");
+  await pick(page, card(page, company).getByRole("button", { name: `Edit Status: ${company}` }), "Status", "Passed");
+  await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(card(page, company)).toHaveCount(0);
-  await page.getByRole("button", { name: /^Show closed \(\d+\)$/ }).click();
+  await page.getByRole("button", { name: /^Show Closed \(\d+\)$/ }).click();
   await expect(column(page, "Final").getByRole("article", { name: new RegExp(`^${company}`) })).toBeVisible();
 });
 
@@ -57,7 +64,7 @@ test("board move failure restores the card", async ({ page, request }, testInfo)
   await page.route("**/track/applications/*", (route) => route.request().method() === "PATCH"
     ? route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Server unavailable." }) })
     : route.fallback());
-  await card(page, company).getByRole("button", { name: "Move to next stage" }).click();
+  await moveNext(page, company);
   await expect(page.getByRole("alert")).toContainText("Server unavailable.");
   await expect(column(page, "Application").getByRole("article", { name: new RegExp(`^${company}`) })).toBeVisible();
   await expect(column(page, "Aptitude Test").getByRole("article", { name: new RegExp(`^${company}`) })).toHaveCount(0);
@@ -88,15 +95,13 @@ test("a keyboard move keeps focus on the card and announces it", async ({ page, 
   const company = `키보드${Date.now()}`;
   await newApp(request, company);
   await page.goto("/track/board");
-  await card(page, company).getByRole("button", { name: "Move to next stage" }).focus();
-  await page.keyboard.press("Enter");
+  await moveNext(page, company);
   await expect(column(page, "Aptitude Test").getByRole("article", { name: new RegExp(`^${company}`) })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText(`Moved ${company} to Aptitude Test`);
-  const focused = card(page, company).getByRole("button", { name: "Move to next stage" });
-  await expect(focused).toBeFocused();
-  await page.keyboard.press("Enter");
+  await expect(card(page, company)).toBeFocused();
+  await page.keyboard.press("Alt+ArrowRight");
   await expect(column(page, "1st Interview").getByRole("article", { name: new RegExp(`^${company}`) })).toBeVisible();
-  await expect(card(page, company).getByRole("button", { name: "Move to next stage" })).toBeFocused();
+  await expect(card(page, company)).toBeFocused();
 });
 
 test("a card deleted elsewhere leaves the board instead of coming back", async ({ page, request }, testInfo) => {
@@ -106,12 +111,12 @@ test("a card deleted elsewhere leaves the board instead of coming back", async (
   await page.goto("/track/board");
   await expect(card(page, company)).toBeVisible();
   await request.delete(`${API}/track/applications/${app.id}`);
-  await card(page, company).getByRole("button", { name: "Move to next stage" }).click();
+  await moveNext(page, company);
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(card(page, company)).toHaveCount(0);
 });
 
-test("Show closed turns itself off when nothing closed is left", async ({ page, request }, testInfo) => {
+test("Show Closed turns itself off when nothing closed is left", async ({ page, request }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "flow check");
   await page.route("**/track/applications", (route) => route.request().method() === "GET"
     ? route.fulfill({ json: [{ id: "x1", company: "닫힘회사", position: "백엔드", job_category: "개발", url: null, applied_at: null, stage: "최종", status: "합격",
@@ -119,10 +124,11 @@ test("Show closed turns itself off when nothing closed is left", async ({ page, 
     : route.fallback());
   await page.route("**/track/applications/x1", (route) => route.fulfill({ json: { id: "x1", status: route.request().postDataJSON().status } }));
   await page.goto("/track/board");
-  await page.getByRole("button", { name: "Show closed (1)" }).click();
-  await card(page, "닫힘회사").getByRole("combobox", { name: "Status" }).selectOption("진행중");
-  await expect(page.getByRole("button", { name: /closed/ })).toHaveCount(0);
-  await card(page, "닫힘회사").getByRole("combobox", { name: "Status" }).selectOption("불합격");
+  await page.getByRole("button", { name: "Show Closed (1)" }).click();
+  const status = card(page, "닫힘회사").getByRole("button", { name: "Edit Status: 닫힘회사" });
+  await pick(page, status, "Status", "In Progress");
+  await expect(page.getByRole("button", { name: /Closed/ })).toHaveCount(0);
+  await pick(page, status, "Status", "Rejected");
   await expect(card(page, "닫힘회사")).toHaveCount(0); // hidden again, the toggle starts from "Show"
-  await expect(page.getByRole("button", { name: "Show closed (1)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show Closed (1)" })).toBeVisible();
 });

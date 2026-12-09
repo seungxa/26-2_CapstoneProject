@@ -19,7 +19,6 @@ export function CompetencyPanel({s}:{s:PracticeSession}) {
  const {missing,untagged,extraObservations,rows}=competencyCoverage(s.answers);
  if(!rows.length&&!s.answers.some(a=>a.question_classification)) return null;
  return <div className="competency-review"><h3>Skills Practiced</h3>
-  <p className="small muted">Question counts show what you practiced. A quote links part of an answer to a skill; it isn't a skill rating. A question with several skills counts for each one.</p>
   {missing>0&&<p className="small muted">{plural(missing,'answer')} started without tags, so {missing===1?"it isn't":"they aren't"} counted.</p>}
   {untagged>0&&<p className="small muted">{plural(untagged,'answer')} {untagged===1?'has':'have'} tags but no skills.</p>}
   {rows.map((r,i)=><div key={i} className="competency-row"><h4>{label('competency',r.key)}</h4><p>{plural(r.questionCount,'question')} · {plural(r.observedCount,'quote')}</p><p className="small muted">Assigned {r.questionCount} · Answered {r.answeredCount} · Transcribed {r.transcribedCount} · Analyzed {r.analyzedCount} · Quoted {r.observedCount} · Main {r.primaryCount} / Follow-up {r.followupCount}</p>{r.observations.length?<ul className="plain">{r.observations.map((o,j)=><li key={j}><a href={`#answer-${o.answerId}`}>Q{o.order}</a> <span className="chip">{BASIS[o.basis]??o.basis}</span><blockquote className="quote" lang="ko">“{o.quote}”</blockquote><p className="small" lang={langOf(o.reason)}>{o.reason}</p></li>)}</ul>:<p className="small muted">No quoted evidence yet. Tags alone don't count as evidence.</p>}</div>)}
@@ -34,6 +33,6 @@ export function AnswerGuidance({a,children}:{a:PracticeSession['answers'][number
   {coaching.priority&&<p className="answer-next" data-testid="answer-next"><b>Next:</b> <span lang={langOf(coaching.priority)}>{coaching.priority}</span></p>}
   {children}
   {(coaching.script||comments.length>0)&&<details className="fold"><summary>Coaching Notes</summary>{coaching.script&&<p><Quoted text={coaching.script}/></p>}{comments.map((c,i)=><div key={i} className="comment"><p className="small muted">{c.source} · {label('verdict',c.status)}</p><blockquote className="quote" lang="ko">“{c.quote}”</blockquote><p lang={langOf(c.text)}>{c.text}</p></div>)}</details>}
-  {outline.length>0&&<details className="fold"><summary>Answer Outline</summary><p className="small muted">Built from your transcript. Fill the brackets with what really happened; don't add new experiences or results.</p><ol>{outline.map((line,i)=><li key={i} style={{whiteSpace:'pre-wrap'}}><Quoted text={line}/></li>)}</ol></details>}
+  {outline.length>0&&<details className="fold"><summary>Answer Outline</summary><ol>{outline.map((line,i)=><li key={i} style={{whiteSpace:'pre-wrap'}}><Quoted text={line}/></li>)}</ol></details>}
  </>;
 }

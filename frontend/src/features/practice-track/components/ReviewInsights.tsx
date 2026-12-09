@@ -170,7 +170,7 @@ export default function ReviewInsights({ s, ins }: { s: PracticeSession; ins: In
 
       <h3 className="insights-sub">What to Work On</h3>
       {ins.points.length === 0 ? (
-        <p className="muted small" data-testid="insight-points">Nothing came up from the rules. Each answer shows its own checks.</p>
+        <p className="muted small" data-testid="insight-points">Nothing to flag.</p>
       ) : (
         <div data-testid="insight-points">
           <ol className="plain insight-points">{shown.map((p) => <PointItem key={p.key} p={p} />)}</ol>
@@ -183,7 +183,7 @@ export default function ReviewInsights({ s, ins }: { s: PracticeSession; ins: In
         </div>
       )}
       {ins.untranscribed > 0 && (
-        <p className="muted small">{ins.untranscribed === 1 ? "1 recorded answer has" : `${ins.untranscribed} recorded answers have`} no transcript, so {ins.untranscribed === 1 ? "it wasn't" : "they weren't"} checked. Type a transcript or retry transcription to check {ins.untranscribed === 1 ? "it" : "them"}.</p>
+        <p className="muted small">{ins.untranscribed === 1 ? "1 answer has" : `${ins.untranscribed} answers have`} no transcript yet.</p>
       )}
     </div>
   );

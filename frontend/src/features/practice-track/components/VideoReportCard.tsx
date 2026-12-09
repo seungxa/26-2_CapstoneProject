@@ -33,7 +33,6 @@ function GazeDirection({ g }: { g: GazeSummary }) {
         <dt>Direction changes</dt><dd data-metric="gaze-switches">{g.switches}</dd>
       </dl>
       {down >= 0.15 && <p className="small">Down {Math.round(down * 100)}%: this may be time spent reading notes or the keyboard.</p>}
-      <p className="small muted">Screen and camera aren't told apart. This isn't a score.</p>
     </div>
   );
 }

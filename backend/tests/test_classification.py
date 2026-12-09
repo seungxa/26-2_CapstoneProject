@@ -262,7 +262,7 @@ def test_generation_preferences_are_goals_and_invalid_metadata_stays_unclassifie
     r = client.post('/practice/questions/generate', headers=h, json={'company': '회사', 'competency_keys': ['problem_solving']})
     assert r.status_code == 201, r.text
     # Preferences are accepted but the templates do not use them.
-    assert calls == [(('회사', '', '', 5), {'profile_items': []})]
+    assert calls == [(('회사', '', '', 5), {'profile_items': [], 'job_description': ''})]
     assert len(r.json()) == 3
     assert all((q['taxonomy_version'] is None and (not q['competency_keys']) for q in r.json()[:2]))
     assert r.json()[2]['competency_keys'] == ['analytical_thinking']

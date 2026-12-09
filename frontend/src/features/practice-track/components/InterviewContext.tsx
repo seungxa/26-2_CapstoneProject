@@ -13,7 +13,6 @@ export default function InterviewContext({ context }: { context: Context | null 
     <details className="fold source-context">
       <summary>Practice Materials</summary>
       {context.company && <p><span className="chip" lang="ko">{context.company} · {context.position}</span></p>}
-      <p className="small muted">Saved when you started, so later essay edits don't change it.</p>
       {essays.length === 0 && <p className="small muted">No essays linked.</p>}
       {essays.map((e) => (
         <details key={e.version_id} className="source-detail">

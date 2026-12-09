@@ -148,6 +148,7 @@ return {
   }) => req<PracticeSession>("POST", "/practice/sessions", b),
   sessions: () => req<SessionSummary[]>("GET", "/practice/sessions"),
   session: (id: string) => req<PracticeSession>("GET", `/practice/sessions/${id}`),
+  renameSession: (id: string, name: string | null) => req<PracticeSession>("PATCH", `/practice/sessions/${id}`, { name }),
   finishSession: (id: string) => req<PracticeSession>("POST", `/practice/sessions/${id}/finish`),
   deleteSession: (id: string) => req<void>("DELETE", `/practice/sessions/${id}`),
   uploadAudio: (answerId: string, blob: Blob, durationSec: number) => {

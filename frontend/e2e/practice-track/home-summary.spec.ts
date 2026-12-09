@@ -8,13 +8,14 @@ const iso = (offset: number) => {
 
 test("home shows upcoming deadlines, application counts and the last practice", async ({ page, request }) => {
   const company = `홈요약회사${Date.now() % 100000}`;
-  const app = await (await request.post(`${API}/track/applications`, { data: { company, position: "백엔드", deadline: iso(2) } })).json();
+  const app = await (await request.post(`${API}/track/applications`, { data: { company, position: "백엔드", deadline: iso(0) } })).json();
   await request.post(`${API}/practice/sessions`, { data: { mode: "free", count: 1 } });
   await page.goto("/");
   const summary = page.getByRole("region", { name: "Your progress" });
   await expect(summary.getByRole("heading", { name: "Coming up" })).toBeVisible();
   const row = summary.getByRole("listitem").filter({ hasText: company });
-  await expect(row).toContainText("D-2");
+  // Due today, so it is among the nearest few even when other runs left deadlines in the shared database
+  await expect(row).toContainText("D-day");
   await expect(row).toContainText("Deadline");
   await expect(summary.getByRole("heading", { name: "Applications" })).toBeVisible();
   await expect(summary.getByRole("heading", { name: "Last practice" })).toBeVisible();

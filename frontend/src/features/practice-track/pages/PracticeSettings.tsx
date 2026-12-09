@@ -3,6 +3,7 @@ import { api } from "../api";
 import { clearAllVoice } from "../delivery/voice";
 import { clearAllVideo } from "../video/metrics";
 import ConsentPanel from "../components/ConsentPanel";
+import { ANSWER_CHOICES, loadPrefs, PREP_CHOICES, savePrefs, type InterviewPrefs } from "../practice/prefs";
 import type { DeleteResult, PracticeSettings as Settings } from "../types";
 
 const recordings = (n: number) => `${n} recording${n === 1 ? "" : "s"}`;
@@ -20,6 +21,8 @@ const agreedOn = (iso: string) => new Date(iso).toLocaleDateString("en-US", { ye
 
 /** Recording consent, keeping original audio, and deleting it */
 export default function PracticeSettings() {
+  const [prefs, setPrefs] = useState(loadPrefs);
+  const setPref = (change: Partial<InterviewPrefs>) => { const next = { ...prefs, ...change }; setPrefs(next); savePrefs(next); };
   const [st, setSt] = useState<Settings | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; warn: boolean } | null>(null);
@@ -92,6 +95,27 @@ export default function PracticeSettings() {
           }}
         />
       )}
+
+      <section className="card prefs">
+        <h2>Interview</h2>
+        <div className="start-form">
+          <span id="pref-prep">Thinking Time</span>
+          <div role="radiogroup" aria-labelledby="pref-prep" className="seg">
+            {PREP_CHOICES.map((v) => <label key={v}><input type="radio" name="prep" checked={prefs.prep_sec === v} onChange={() => setPref({ prep_sec: v })} />{v}s</label>)}
+          </div>
+          <span id="pref-answer">Answer Time</span>
+          <div role="radiogroup" aria-labelledby="pref-answer" className="seg">
+            {ANSWER_CHOICES.map((v) => <label key={v}><input type="radio" name="answer" checked={prefs.answer_sec === v} onChange={() => setPref({ answer_sec: v })} />{v}s</label>)}
+          </div>
+          <span id="pref-length">Default Length</span>
+          <div role="radiogroup" aria-labelledby="pref-length" className="seg">
+            <label><input type="radio" name="pref-length" checked={prefs.length === "short"} onChange={() => setPref({ length: "short" })} />Short<span className="seg-sub">3 questions</span></label>
+            <label><input type="radio" name="pref-length" checked={prefs.length === "full"} onChange={() => setPref({ length: "full" })} />Full<span className="seg-sub">5 questions</span></label>
+          </div>
+          <span>Follow-ups</span>
+          <label className="check"><input type="checkbox" checked={prefs.followups} onChange={(e) => setPref({ followups: e.target.checked })} />Ask follow-up questions</label>
+        </div>
+      </section>
 
       <section className="card">
         <h2>Recordings</h2>

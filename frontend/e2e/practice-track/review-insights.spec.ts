@@ -5,7 +5,6 @@ import { API } from "./env";
 // Everything is computed from the session detail. No outside service is called
 const LONG_Q = "지금까지 경험한 프로젝트 가운데 가장 어려웠던 순간을 하나 고르고, 그때 팀과 본인이 각각 어떤 판단을 했으며 결과가 어땠는지 아주 자세하게 설명해 주세요".repeat(2);
 const TEAM = "우리 팀은 서비스 응답 속도를 개선하기 위해 캐시 구조를 바꾸고 배포 과정을 다시 설계해서 결과적으로 사용자 불만을 크게 줄였습니다";
-const LIMIT = "Rule-based checks, not a hiring assessment.";
 const NOT_JUDGED = "Not judged by the basic check. Open Details for what to check.";
 
 async function session(request: APIRequestContext, texts: string[]) {
@@ -27,8 +26,9 @@ test("review leads with one summary", async ({ page, request }) => {
   await request.post(`${API}/practice/answers/${a1.id}/coach`);
 
   await page.goto(`/practice/sessions/${s.id}`);
-  // Header: Practice · date, and Delete
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Practice · [A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
+  // Header: the session's name (no kind or date in it), the kind and date under it, and Delete
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("General Questions");
+  await expect(page.locator(".review-meta")).toHaveText(/^Practice · [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
   await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeVisible();
   // One Summary card holds the counts, the next step, the re-drill button and the limit line
   const cards = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Summary", exact: true }) });
@@ -38,10 +38,6 @@ test("review leads with one summary", async ({ page, request }) => {
   await expect(summary.getByTestId("summary-counts")).toHaveText("2 answers · 0 need work · Avg. self-rating 3.5");
   await expect(summary.getByTestId("summary-next")).toContainText("Next: Q1");
   await expect(summary.getByRole("button", { name: "Practice Weak Answers Again", exact: true })).toBeEnabled();
-  await expect(summary.getByText(LIMIT, { exact: true })).toBeVisible();
-  // The limit sentence is said once on the whole page
-  const text = (await page.locator(".practice-track").textContent()) ?? "";
-  expect(text.split(LIMIT).length - 1).toBe(1);
   // The rest is folded: charts and coaching notes under Details, materials under their own fold
   await expect(summary.locator(".summary-details")).not.toHaveAttribute("open");
   // Answer cards start folded. Each summary line is Qn, the Korean question, the verdict and the stars

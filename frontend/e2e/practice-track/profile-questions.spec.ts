@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openGenerate } from "./pickers";
 
 const archive = {
   schemaVersion: "1",
@@ -13,11 +14,8 @@ test("generates questions from the team Profile and never sends personal details
   await page.route("**/rest/v1/profiles**", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ archive }) }));
   await page.goto("/practice");
-  await page.getByText("Generate Questions from an Essay", { exact: true }).click();
-  const generate = page.locator("details").filter({ has: page.getByText("Generate Questions from an Essay", { exact: true }) });
-  await expect(generate.getByRole("checkbox", { name: "Also ask about my Profile (2 items)" })).toBeChecked();
+  const generate = await openGenerate(page);
   await generate.getByRole("textbox", { name: "Role" }).fill("백엔드 개발자");
-  await generate.getByRole("spinbutton").fill("3");
   const sent = page.waitForRequest((r) => r.url().endsWith("/practice/questions/generate") && r.method() === "POST");
   await generate.getByRole("button", { name: "Generate Questions", exact: true }).click();
   const body = (await sent).postDataJSON();
@@ -30,9 +28,12 @@ test("generates questions from the team Profile and never sends personal details
   expect(errors).toEqual([]);
 });
 
-test("without a readable Profile the option stays hidden", async ({ page }) => {
+test("without a readable Profile no profile items are sent", async ({ page }) => {
   await page.route("**/rest/v1/profiles**", (route) => route.fulfill({ status: 500, body: "{}" }));
   await page.goto("/practice");
-  await page.getByText("Generate Questions from an Essay", { exact: true }).click();
-  await expect(page.getByRole("checkbox", { name: /Also ask about my Profile/ })).toHaveCount(0);
+  const generate = await openGenerate(page);
+  await generate.getByRole("textbox", { name: "Role" }).fill("백엔드 개발자");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/practice/questions/generate") && r.method() === "POST");
+  await generate.getByRole("button", { name: "Generate Questions", exact: true }).click();
+  expect((await sent).postDataJSON()).not.toHaveProperty("profile_items");
 });

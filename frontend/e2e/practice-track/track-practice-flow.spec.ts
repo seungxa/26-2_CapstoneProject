@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { API } from "./env";
+import { openQuestions, pick, pickDate, typeInto } from "./pickers";
 import type { ApplicationDetail, InterviewContext, Stats } from "../../src/features/practice-track/types";
 
 // All application, essay, version, confirmation and event writes below use the real UI.
@@ -12,6 +13,7 @@ async function readStats(request: APIRequestContext): Promise<Stats> {
 
 // Stored values (Korean) → the English names the screen shows
 const STAGE: Record<string, string> = { 서류: "Application", 인적성: "Aptitude Test", "1차면접": "1st Interview", "2차면접": "2nd Interview", 최종: "Final" };
+const RESULT: Record<string, string> = { 대기: "Pending", 합격: "Passed", 불합격: "Rejected" };
 const STATUS: Record<string, string> = { 진행중: "In Progress", 합격: "Passed", 불합격: "Rejected", 보류: "On Hold" };
 const details = (page: Page) => page.getByRole("region", { name: "Details", exact: true });
 
@@ -20,16 +22,13 @@ async function state(page: Page, stage: string, status: string) {
   await expect(page.getByTestId("application-status")).toHaveText(STATUS[status]);
 }
 
-/** The Details form keeps the stored values as select values and shows English names */
+/** The Stage and Status pickers mark the stored value as the selected option */
 async function storedState(page: Page, stage: string, status: string) {
-  await details(page).getByRole("button", { name: "Edit", exact: true }).click();
-  const stageSelect = details(page).getByRole("combobox", { name: "Stage", exact: true });
-  const statusSelect = details(page).getByRole("combobox", { name: "Status", exact: true });
-  await expect(stageSelect).toHaveValue(stage);
-  await expect(statusSelect).toHaveValue(status);
-  await expect(stageSelect.locator("option:checked")).toHaveText(STAGE[stage]);
-  await expect(statusSelect.locator("option:checked")).toHaveText(STATUS[status]);
-  await details(page).getByRole("button", { name: "Cancel", exact: true }).click();
+  for (const [name, value] of [["Stage", STAGE[stage]], ["Status", STATUS[status]]]) {
+    await details(page).getByRole("button", { name: `Edit ${name}`, exact: true }).click();
+    await expect(page.getByRole("listbox", { name, exact: true }).getByRole("option", { selected: true })).toHaveText(new RegExp(value));
+    await page.keyboard.press("Escape");
+  }
 }
 
 test("UI-created Track history and confirmed essays remain frozen in linked Practice", async ({ page, request }, testInfo) => {
@@ -48,7 +47,7 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
 
   await test.step("A: create a complete application and refresh persisted fields", async () => {
     await page.goto("/track");
-    await page.getByRole("button", { name: "Add Application", exact: true }).click();
+    await page.getByRole("button", { name: "New Application", exact: true }).click();
     await page.getByLabel("Company", { exact: true }).fill(company);
     await page.getByLabel("Role", { exact: true }).fill(position);
     await page.getByLabel("Date applied", { exact: true }).fill(applied);
@@ -58,25 +57,24 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
     await page.reload();
     await expect(page.getByRole("heading", { name: `${company} · ${position}`, exact: true })).toBeVisible();
     await expect(details(page)).toContainText("Nov 1, 2026");
-    await expect(details(page).getByRole("link", { name: "Open Posting", exact: true })).toHaveAttribute("href", jobUrl);
-    await details(page).getByRole("button", { name: "Edit", exact: true }).click();
-    await expect(page.getByLabel("Company", { exact: true })).toHaveValue(company);
-    await expect(page.getByLabel("Role", { exact: true })).toHaveValue(position);
-    await expect(page.getByLabel("Date applied", { exact: true })).toHaveValue(applied);
-    await expect(page.getByLabel("Job posting URL", { exact: true })).toHaveValue(jobUrl);
-    await details(page).getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(details(page).getByRole("link", { name: /^Open Posting/ })).toHaveAttribute("href", jobUrl);
+    await expect(page.getByRole("button", { name: "Edit Company", exact: true })).toHaveText(company);
+    await expect(page.getByRole("button", { name: "Edit Role", exact: true })).toHaveText(position);
+    await expect(details(page).getByRole("button", { name: "Edit Applied", exact: true })).toHaveText("Nov 1, 2026");
+    await expect(details(page).getByRole("button", { name: "Edit Posting URL", exact: true })).toHaveText(jobUrl);
   });
   const applicationId = new URL(page.url()).pathname.split("/").pop()!;
   const applicationPath = `/track/${applicationId}`;
 
   await test.step("B: add three questions and save each answer through the UI", async () => {
     for (const essay of essays) {
+      await page.getByRole("button", { name: "Add Essay Question", exact: true }).click();
       await page.getByRole("textbox", { name: "New question", exact: true }).fill(essay.question);
       await page.getByRole("button", { name: "Add Question", exact: true }).click();
       const card = page.getByRole("region", { name: essay.question, exact: true });
       await expect(card.getByRole("heading", { level: 3 })).toHaveAttribute("lang", "ko");
       await card.getByRole("textbox", { name: `Answer to ${essay.question}`, exact: true }).fill(essay.answer);
-      await card.getByRole("button", { name: "Save Version", exact: true }).click();
+      await card.getByRole("button", { name: "Save Draft", exact: true }).click();
       await expect(card.locator(".version-list button")).toHaveCount(1);
     }
     await page.reload();
@@ -85,9 +83,11 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
 
   await test.step("C: diff, append-only restoration, old-version confirmation and a newer draft", async () => {
     await first.getByRole("textbox").fill("작은 도구를 만들어 반복 작업을 크게 개선했습니다.");
-    await first.getByRole("button", { name: "Save Version", exact: true }).click();
+    await first.getByRole("button", { name: "Save Draft", exact: true }).click();
     await expect(first.locator(".version-list button")).toHaveCount(2);
-    await first.getByText("Changes from v1", { exact: true }).click();
+    await first.locator("details.essay-history > summary").click();
+    // The latest version shows what changed from the one before it
+    await expect(first.getByText("Changes from v1", { exact: true })).toBeVisible();
     await expect(first.locator("del")).toContainText("줄였습니다.");
     await expect(first.locator("ins")).toContainText("크게 개선했습니다.");
     await version(1).click();
@@ -98,27 +98,28 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
     await expect(first.locator(".diff")).toHaveText("작은 도구를 만들어 반복 작업을 크게 개선했습니다.");
     await version(1).click();
     await first.getByRole("button", { name: "Mark as Submitted", exact: true }).click();
-    await expect(first.getByText("Submitted: v1", { exact: true })).toBeVisible();
+    await expect(first.getByText("Submitted · v1", { exact: true })).toBeVisible();
     await expect(version(1)).toContainText("Submitted");
     await version(3).click();
     await first.getByRole("textbox").fill("새 초안에서는 검토 방법을 덧붙였습니다.");
-    await first.getByRole("button", { name: "Save Version", exact: true }).click();
+    await first.getByRole("button", { name: "Save Draft", exact: true }).click();
     await expect(first.locator(".version-list button")).toHaveCount(4);
-    await expect(first.getByText("Submitted: v1", { exact: true })).toBeVisible();
+    await expect(first.getByText("Submitted · v1", { exact: true })).toBeVisible();
     await page.reload();
     await expect(first.getByRole("textbox")).toHaveValue("새 초안에서는 검토 방법을 덧붙였습니다.");
-    await expect(first.getByText("Submitted: v1", { exact: true })).toBeVisible();
+    await expect(first.getByText("Submitted · v1", { exact: true })).toBeVisible();
   });
 
   // A result's note shows under its stage name
   const note = (text: string) => page.locator(".event-note").getByText(text, { exact: true });
 
   async function addEvent(stage: string, result: string, date: string, memo: string) {
-    await page.getByRole("combobox", { name: "New result stage", exact: true }).selectOption(stage);
-    await page.getByRole("combobox", { name: "New result", exact: true }).selectOption(result);
-    await page.getByLabel("New result date", { exact: true }).fill(date);
-    await page.getByRole("textbox", { name: "New result note", exact: true }).fill(memo);
     await page.getByRole("button", { name: "Add Result", exact: true }).click();
+    await pick(page, page.getByRole("button", { name: "New result Stage", exact: true }), "Stage", STAGE[stage]);
+    await pick(page, page.getByRole("button", { name: "New result Result", exact: true }), "Result", RESULT[result]);
+    await pickDate(page, page.getByRole("button", { name: "New result Date", exact: true }), "Date", date);
+    await page.getByRole("textbox", { name: "New result note", exact: true }).fill(memo);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(note(memo)).toBeVisible();
     await expect(note(memo)).toHaveAttribute("lang", "ko");
   }
@@ -156,31 +157,22 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
     await state(page, "1차면접", "불합격");
     await statsMatch("불합격", "1차면접");
     await page.getByRole("row").filter({ hasText: "면접 확인" }).getByRole("button", { name: "Edit result: 1st Interview Nov 4, 2026", exact: true }).click();
-    const edit = page.getByRole("group", { name: "Edit Result", exact: true });
-    await expect(edit).toBeVisible();
-    await edit.getByRole("combobox", { name: "Result", exact: true }).selectOption("대기");
-    await expect(edit.getByRole("combobox", { name: "Result", exact: true }).locator("option:checked")).toHaveText("Pending");
-    await edit.getByLabel("Note", { exact: true }).fill("면접 결과 정정");
-    await edit.getByRole("button", { name: "Save", exact: true }).click();
+    await pick(page, page.getByRole("button", { name: "Edit result Result", exact: true }), "Result", "Pending");
+    await page.getByRole("textbox", { name: "Edit result note", exact: true }).fill("면접 결과 정정");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await state(page, "1차면접", "진행중");
     await expect(note("면접 결과 정정")).toBeVisible();
     await expect(page.getByRole("row").filter({ hasText: "면접 결과 정정" }).locator(".chip")).toHaveText("Pending");
-    await expect(page.getByRole("button", { name: "Follow Results", exact: true })).toHaveCount(0);
-    await details(page).getByRole("button", { name: "Edit", exact: true }).click();
-    await details(page).getByRole("combobox", { name: "Stage", exact: true }).selectOption("2차면접");
-    await details(page).getByRole("combobox", { name: "Status", exact: true }).selectOption("보류");
-    await details(page).getByRole("button", { name: "Save", exact: true }).click();
+    // Set by hand: that wins until a result changes again
+    await pick(page, details(page).getByRole("button", { name: "Edit Stage", exact: true }), "Stage", "2nd Interview");
+    await pick(page, details(page).getByRole("button", { name: "Edit Status", exact: true }), "Status", "On Hold");
     await state(page, "2차면접", "보류");
     await storedState(page, "2차면접", "보류");
-    await expect(page.getByText("Set by hand.", { exact: false })).toBeVisible();
+    await statsMatch("보류", "2차면접");
     await page.getByRole("button", { name: "Delete result: 1st Interview Nov 4, 2026", exact: true }).click();
     await expect(note("면접 결과 정정")).toHaveCount(0);
-    await state(page, "2차면접", "보류");
-    await statsMatch("보류", "2차면접");
-    await page.getByRole("button", { name: "Follow Results", exact: true }).click();
     await state(page, "1차면접", "진행중");
-    await expect(page.getByText("Set by hand.", { exact: false })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Follow Results", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Follow Results|Use Results/ })).toHaveCount(0);
     await storedState(page, "1차면접", "진행중");
     await statsMatch("진행중", "1차면접");
   });
@@ -190,11 +182,9 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
   await test.step("E: link from Track, choose confirmed basis and start free practice", async () => {
     await page.getByRole("button", { name: "Practice for This Application", exact: true }).click();
     await expect(page.getByRole("combobox", { name: "Application", exact: true })).toHaveValue(applicationId);
-    await page.getByText("More Options", { exact: true }).click();
-    await page.getByRole("combobox", { name: "Essay version", exact: true }).selectOption("submitted");
-    await expect(page.getByTestId("practice-context-preview")).toContainText("지원 동기 · v1 · Submitted");
+    await openQuestions(page);
     await page.getByRole("checkbox", { name: /^Select question:/ }).first().check();
-    await page.getByRole("button", { name: "Start Practice (1)", exact: true }).click();
+    await page.getByRole("button", { name: "Start (1)", exact: true }).click();
     await expect(page).toHaveURL(/\/practice\/sessions\/[\w-]+\/run$/);
     sessionId = new URL(page.url()).pathname.split("/")[3];
     // The runner shows the linked application in one line, with no materials card
@@ -215,10 +205,8 @@ test("UI-created Track history and confirmed essays remain frozen in linked Prac
     await first.getByRole("textbox").fill("연습 시작 뒤 수정한 별도의 내용입니다.");
     await first.getByRole("button", { name: "Save as Submitted", exact: true }).click();
     await expect(first.locator(".version-list button")).toHaveCount(5);
-    await expect(first.getByText("Submitted: v5", { exact: true })).toBeVisible();
-    await details(page).getByRole("button", { name: "Edit", exact: true }).click();
-    await page.getByLabel("Company", { exact: true }).fill(`${company} 수정`);
-    await details(page).getByRole("button", { name: "Save", exact: true }).click();
+    await expect(first.getByText("Submitted · v5", { exact: true })).toBeVisible();
+    await typeInto(page, page.getByRole("button", { name: "Edit Company", exact: true }), "Company", `${company} 수정`);
     await expect(page.getByRole("heading", { name: `${company} 수정 · ${position}`, exact: true })).toBeVisible();
     const applicationResponse = await request.get(`${API}/track/applications/${applicationId}`);
     expect(applicationResponse.ok()).toBeTruthy();

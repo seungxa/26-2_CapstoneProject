@@ -136,3 +136,79 @@ def test_profile_question_particles():
     assert "토스에서 서버 엔지니어로" in q("experience", title="토스", role="서버 엔지니어")
     assert "라인에서 기획 담당으로" in q("experience", title="라인", role="기획 담당")
     assert "컴퓨터공학을 전공하며" in q("education", title="컴퓨터공학")
+
+
+POSTING = """[주요 업무]
+- 대규모 트래픽 검색 API 서버 개발과 성능 최적화
+- 장애 대응과 모니터링 체계 개선
+[자격 요건]
+- Java 또는 Kotlin으로 서버를 개발해 본 경험
+[우대 사항]
+- Redis 캐시 운영 경험"""
+ESSAY = ("Q. 협업 경험을 말씀해 주세요.\n"
+         "A. 캡스톤 프로젝트에서 백엔드를 맡아 검색 API 응답 속도를 40% 줄였습니다. "
+         "캐시를 Redis로 바꾸기로 결정한 것도 제가 제안했습니다. 팀원과 매주 회의했습니다.")
+
+
+def test_application_questions_link_essay_and_posting():
+    """지원서 자료로 만든 질문: 자소서와 공고를 잇는 질문이 먼저, 그다음 자소서 근거·공고 줄이 번갈아 온다."""
+    from app import llm
+    qs = [q["text"] for q in llm.template_questions("네이버", "백엔드 개발자", ESSAY, 5, job_description=POSTING)]
+    assert len(qs) == 5
+    assert qs[0].startswith("자기소개서에 \"") and "공고의" in qs[0]           # 연결
+    assert any("측정" in q and "40%" in q for q in qs)                          # 수치 문장은 측정 방법을 묻는다
+    assert any("자격 요건" in q and "Java 또는 Kotlin" in q for q in qs)         # 자격 요건이 공고 질문의 첫째
+    assert not any("협업 경험을 말씀해 주세요" in q for q in qs)               # 자소서 문항 줄은 인용하지 않는다
+    assert len(set(qs)) == 5
+    assert not any("…" in q or "..." in q for q in qs)                       # 인용은 말줄임 없이 온전한 절로
+
+
+def test_generate_uses_the_application_job_description(client):
+    h = {"X-User-Id": "user-posting"}
+    app = client.post("/track/applications", headers=h,
+                      json={"company": "네이버", "position": "백엔드 개발자", "job_description": POSTING}).json()
+    assert client.get(f"/track/applications/{app['id']}", headers=h).json()["job_description"] == POSTING
+    got = client.post("/practice/questions/generate", headers=h, json={"application_id": app["id"], "count": 3})
+    assert got.status_code == 201, got.text
+    assert any("자격 요건" in q["text"] for q in got.json())
+    # 세션도 같은 공고를 본다(꼬리질문·코칭의 근거)
+    s = client.post("/practice/sessions", headers=h, json={"mode": "mock", "count": 3, "application_id": app["id"]}).json()
+    from app.db import SessionLocal
+    from app.models import PracticeContext
+    with SessionLocal() as db:
+        ctx = db.query(PracticeContext).filter_by(session_id=s["id"]).one()
+        assert ctx.snapshot["job_description"] == POSTING
+    # 비울 수 있다
+    cleared = client.patch(f"/track/applications/{app['id']}", headers=h, json={"job_description": None}).json()
+    assert cleared["job_description"] is None
+
+
+def test_a_session_without_an_application_leaves_out_application_questions(client):
+    h = {"X-User-Id": "user-general"}
+    app = client.post("/track/applications", headers=h, json={"company": "네이버", "position": "백엔드 개발자"}).json()
+    client.post("/practice/questions/generate", headers=h, json={"application_id": app["id"], "count": 3})
+    s = client.post("/practice/sessions", headers=h, json={"mode": "mock", "count": 5}).json()
+    assert not any("네이버" in a["question"]["text"] for a in s["answers"])
+
+
+def test_a_session_can_be_renamed_and_the_name_cleared(client):
+    h = {"X-User-Id": "user-rename"}
+    s = client.post("/practice/sessions", headers=h, json={"mode": "mock", "count": 1}).json()
+    assert s["name"] is None
+    r = client.patch(f"/practice/sessions/{s['id']}", headers=h, json={"name": "  네이버 대비  "})
+    assert r.status_code == 200 and r.json()["name"] == "네이버 대비"
+    assert r.json()["title"] == s["title"]  # the kind still comes from the stored title
+    assert client.get("/practice/sessions", headers=h).json()[0]["name"] == "네이버 대비"
+    assert client.patch(f"/practice/sessions/{s['id']}", headers=h, json={"name": "   "}).json()["name"] is None
+    assert client.patch(f"/practice/sessions/{s['id']}", headers={"X-User-Id": "someone-else"}, json={"name": "x"}).status_code == 404
+    assert client.patch(f"/practice/sessions/{s['id']}", headers=h, json={"name": "x" * 121}).status_code == 422
+
+
+def test_a_session_without_a_name_is_named_after_its_application(client):
+    h = {"X-User-Id": "user-appname"}
+    app = client.post("/track/applications", headers=h, json={"company": "카카오", "position": "백엔드"}).json()
+    s = client.post("/practice/sessions", headers=h, json={"mode": "free", "count": 1, "application_id": app["id"]}).json()
+    assert s["application_name"] == "카카오 · 백엔드"
+    assert client.get("/practice/sessions", headers=h).json()[0]["application_name"] == "카카오 · 백엔드"
+    general = client.post("/practice/sessions", headers=h, json={"mode": "free", "count": 1}).json()
+    assert general["application_name"] is None

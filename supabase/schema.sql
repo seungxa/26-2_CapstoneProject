@@ -24,6 +24,7 @@ create table if not exists practice_sessions (
   user_id         uuid not null references auth.users(id) on delete cascade,
   mode            text not null check (mode in ('free','mock')),
   title           text not null,
+  name            text check (char_length(name) <= 120),  -- 사용자가 붙인 이름(없으면 종류 · 시각)
   application_id  uuid,
   prep_sec        int  not null default 30,  -- 모의시험: 답변 준비 시간
   answer_sec      int  not null default 90,  -- 모의시험: 답변 제한 시간
@@ -373,3 +374,5 @@ create trigger answer_versions_history_guard before update or delete on answer_v
 alter table applications add column if not exists deadline date;
 alter table applications add column if not exists next_step_on date;
 alter table applications add column if not exists next_step text;
+-- Job description pasted on an application (migrations/20261209_application_job_description.sql)
+alter table applications add column if not exists job_description text;

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { API } from './env';
+import { openQuestions } from './pickers';
 
 test('one shared application source previews the context for both modes and names question selection', async ({page,request})=>{
  const app=await (await request.post(`${API}/track/applications`,{data:{company:'공통 기준 회사',position:'제품 개발'}})).json();
@@ -9,11 +10,9 @@ test('one shared application source previews the context for both modes and name
  const source=page.getByRole('combobox',{name:'Application',exact:true});
  await source.selectOption(app.id);
  await expect(source.locator('option:checked')).toHaveText('공통 기준 회사 · 제품 개발');
- await page.getByText('More Options',{exact:true}).click();
- await expect(page.getByTestId('practice-context-preview')).toContainText('협업 경험 · v1 · Latest');
- await expect(page.getByTestId('practice-context-preview').locator('[lang="ko"]')).toHaveText('협업 경험');
+ await openQuestions(page);
  await page.getByRole('checkbox',{name:`Select question: ${q.text}`,exact:true}).check();
- await page.getByRole('button',{name:'Start Practice (1)',exact:true}).click();
+ await page.getByRole('button',{name:'Start (1)',exact:true}).click();
  await expect(page.getByTestId('runner-application')).toHaveText('공통 기준 회사 · 제품 개발');
  const sid=page.url().split('/').at(-2);
  const session=await (await request.get(`${API}/practice/sessions/${sid}`)).json();

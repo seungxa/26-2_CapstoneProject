@@ -12,14 +12,15 @@
   background: var(--surface);
 }
 .home-summary-card h2 { margin: 0 0 10px; font-size: 15px; }
-.home-summary-card h2 a { color: var(--brand-ink); text-decoration: none; }
-.home-summary-card h2 a:hover { text-decoration: underline; }
+/* Links take the team's brand ink, not the browser's blue; underline only on hover (better-ui: hover gated) */
+.home-summary-card a { color: var(--brand-ink); font-weight: 600; text-decoration: none; text-underline-offset: 3px; }
+@media (hover: hover) { .home-summary-card a:hover { text-decoration: underline; } }
 .home-summary-card p { margin: 4px 0; }
 .home-summary-card .muted { color: var(--muted); font-size: 14px; }
 .home-summary-card .big { font-size: 28px; font-weight: 700; margin: 0; }
 .home-summary-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .home-summary-card li { display: flex; gap: 10px; align-items: baseline; }
-.home-summary-card li a { color: var(--ink); font-weight: 600; }
+.home-summary-card li a { color: var(--ink); }
 .home-summary-card .dday {
   min-width: 52px;
   padding: 1px 8px;
