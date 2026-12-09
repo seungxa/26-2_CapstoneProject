@@ -19,6 +19,7 @@
   - 다음 단계(선택): 질문마다 근거 문장·자소서 버전 저장.
   - [x] 셀 편집 통일: 목록·달력 팝업, 글 상자, Board 칩, History 이름·상태, 상세 페이지 속성·Results 줄·Essays 단순화, 합격 축하, 결과를 더하면 Stage·Status 자동 반영, History 이름·Type·Date 열 분리(2026-12-09).
   - [x] 통일성 점검 1차(2026-12-09): 좁은 화면 표 넘침 그림자, `Empty`·꺼진 별 대비, 회고 삭제를 휴지통 버튼으로, `+ New Application` 선 아이콘. 팀 화면(Home의 D-day 색, Last practice 카드 이름·날짜)은 우리 파일이 아니라 손대지 않음.
+  - [x] 회고 면접관 메모(2026-12-09): 큰 숫자 + 한 줄, 사실 도장 3종, 숫자 문장 펜 동그라미(ADR 0010).
   - **배포 전 필수:** 팀 Supabase에 `supabase/migrations/20261209_application_job_description.sql`과 `20261209_session_name.sql`을 먼저 적용(`guides/supabase-apply.md`). 안 하면 서버가 시작을 거부한다.
   - [x] Stats 숫자 칸 → 걸러진 Applications 표로(2026-12-09).
   - [x] Settings > Interview: 생각 시간·답변 시간·기본 길이·꼬리질문(브라우저 저장, `practice/prefs.ts`, 2026-12-09).

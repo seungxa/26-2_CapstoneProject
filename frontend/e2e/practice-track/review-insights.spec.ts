@@ -36,6 +36,8 @@ test("review leads with one summary", async ({ page, request }) => {
   await expect(page.locator(".practice-track").getByRole("heading", { level: 2 })).toHaveText(["Summary"]); // no other open cards
   const summary = cards.first();
   await expect(summary.getByTestId("summary-counts")).toHaveText("2 answers · 0 need work · Avg. self-rating 3.5");
+  // One big number on top: answered out of all questions, with one line under it
+  await expect(summary.getByTestId("summary-score")).toContainText(/^\d+\/\d+ answered/);
   await expect(summary.getByTestId("summary-next")).toContainText("Next: Q1");
   await expect(summary.getByRole("button", { name: "Practice Weak Answers Again", exact: true })).toBeEnabled();
   // The rest is folded: charts and coaching notes under Details, materials under their own fold
