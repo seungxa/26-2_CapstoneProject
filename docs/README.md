@@ -14,7 +14,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 |---|---|---|
 | [0001](adr/0001-team-repo-integration.md) | 팀 저장소에 기능 폴더로 들어간다 | 채택 |
 | [0002](adr/0002-local-ai-only.md) | 유료 AI API 없이 로컬 모델만 쓴다 | 채택 |
-| [0003](adr/0003-deploy-azure-vm.md) | 연습 API는 Azure for Students VM에 둔다 | 채택 |
+| [0003](adr/0003-deploy-azure-vm.md) | 연습 API는 Azure VM에 둔다 | 채택 |
 | [0004](adr/0004-team-supabase.md) | 로그인·DB는 팀 Supabase를 쓴다 | 채택 |
 | [0005](adr/0005-extension-stays-0.7.0.md) | 크롬 확장은 seungxa 0.7.0 원본을 쓴다 | 채택 |
 | [0006](adr/0006-gaze-direction-head-and-eyes.md) | 시선 방향은 고개 각도·눈 점수로 4방향만 본다 | 채택 |

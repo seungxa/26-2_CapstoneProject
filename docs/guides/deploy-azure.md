@@ -1,8 +1,8 @@
 # Azure 서버에 연습 API 배포하기
 
-연습 API(녹음 전사, 꼬리질문, 연습 기록)를 **Azure for Students** 크레딧으로 만든 Ubuntu 서버에 올리는 순서다. 다 하면 팀 웹이 `https://team-api.duckdns.org`로 API를 부른다.
+연습 API(녹음 전사, 꼬리질문, 질문 다듬기, 연습 기록)를 Azure 크레딧으로 만든 Ubuntu 서버에 올리는 순서다. 지금 서버는 **Azure 무료 평가판**(`Azure subscription 1`, 2026-12-29 만료) 구독에 있다. 다 하면 팀 웹이 `https://team-api.duckdns.org`로 API를 부른다.
 
-- 전사와 꼬리질문은 이 서버의 CPU에서 돈다. 녹음이나 답변을 외부 AI 서비스로 보내지 않는다.
+- 전사·꼬리질문·질문 다듬기는 이 서버의 CPU에서 돈다. 녹음이나 답변을 외부 AI 서비스로 보내지 않는다.
 - 설치는 스크립트 하나(`scripts/practice-track/deploy/install.sh`)가 한다. 사람이 할 일은 구독 만들기, VM 만들기, 설정값 채우기, 점검이다.
 - 시연할 때만 쓰고 끝나면 지운다(11절). 연습 기록과 녹음은 Supabase에 있어서 서버를 지워도 남는다.
 - 처음 계획은 Oracle 무료 서버였지만 가입이 되지 않아 Azure로 바꿨다([ADR 0003](../adr/0003-deploy-azure-vm.md)). 설치 스크립트는 그대로 쓴다.
@@ -31,20 +31,20 @@
 **기본 사항 탭**
 | 항목 | 값 |
 |---|---|
-| 구독 | Azure for Students |
+| 구독 | 가진 구독(지금 서버는 평가판 `Azure subscription 1`) |
 | 리소스 그룹 | 새로 만들기 → `jobseeker` (나중에 이 그룹째 지우면 깔끔하다) |
 | 가상 머신 이름 | `jobseeker-api` |
 | 지역 | **(Asia Pacific) Korea Central**. "이 지역은 허용되지 않음" 오류가 나면 오류에 나온 허용 목록에서 가까운 곳(Japan East, East Asia 등)을 고른다 |
 | 가용성 옵션 | 인프라 중복 필요 없음 |
 | 보안 유형 | 표준 |
 | 이미지 | **Ubuntu Server 24.04 LTS - x64 Gen2** |
-| 크기 | **Standard_B2ls_v2 (2 vCPU, 4 GiB, 월 약 $38)**. 평가판 구독의 Korea Central에서는 `B2s`·`B2als_v2`가 막혀 있었다(2026-11-30). `B2ls_v2`도 없으면 지역을 바꾼다 |
+| 크기 | 질문 다듬기를 켜면 **Standard_D4as_v5 (4 vCPU, 16 GiB, 월 $154.76)**, 끄면 **Standard_B2ls_v2 (2 vCPU, 4 GiB, 월 약 $38)**. 평가판은 지역당 4코어가 상한이다. 처음엔 B2ls_v2로 만들었고 2026-12-09에 D4as_v5로 바꿨다(ADR 0011). 크기는 VM의 **크기** 메뉴에서 바꾸고, 1~3분 재시작된다(고정 IP라 주소는 그대로) |
 | 인증 형식 | SSH 공개 키 |
 | 사용자 이름 | `azureuser` |
 | SSH 공개 키 원본 | 새 키 쌍 생성, 키 쌍 이름 `jobseeker-key` |
 | 공용 인바운드 포트 | 선택한 포트 허용 → **SSH (22), HTTP (80), HTTPS (443)** |
 
-- 메모리 4 GiB가 필요한 이유: 두 모델을 올린 API가 약 1.2 GB, OS까지 약 1.6 GB를 쓴다. 2 GiB(B1ms 등)는 빠듯하다.
+- 메모리: 전사·꼬리질문 모델을 올린 API가 약 2 GB를 쓴다(4 GiB면 된다). 질문 다듬기 모델은 약 10.4 GB를 더 써서 16 GiB가 필요하다. 디스크도 모델 파일로 약 12 GB를 쓴다.
 
 **디스크 탭**
 - OS 디스크 유형: **표준 SSD**(프리미엄보다 싸다). 크기는 기본값(30 GiB)이면 된다.
@@ -134,7 +134,8 @@ PASS  CORS: https://jobseeker-topaz-three.vercel.app may call the API
 PASS  sign-in: required
 PASS  speech model: loaded (small)
 PASS  follow-up model: loaded (LGAI-EXAONE/EXAONE-4.0-1.2B-GGUF/EXAONE-4.0-1.2B-Q4_K_M.gguf)
-PASS  memory: 40% of 3.8 GB in use
+PASS  question polish model: loaded (mradermacher/kanana-1.5-15.7b-a3b-instruct-GGUF/kanana-1.5-15.7b-a3b-instruct.Q4_K_M.gguf)
+PASS  memory: 80% of 15.6 GB in use
 ```
 
 - 서비스를 막 시작했으면 모델 줄이 `WARN … still loading`일 수 있다. 1분 뒤 다시 돌린다.
@@ -158,7 +159,7 @@ PASS  memory: 40% of 3.8 GB in use
 
 ## 10. 서버에서 꼬리질문 속도 다시 재기
 
-이 PC(Intel i7, 2스레드)에서 잰 값은 평균 약 6초, 최대 19초였다. 서버에서도 한 번 잰다. 예시 답변 10개로 2~3분 걸린다.
+서버에서 잰 값: B2ls_v2(2스레드) 평균 7.3초·최대 21.6초, D4as_v5(4스레드) 평균 3.7초·최대 11.6초(2026-12-09). 서버 크기를 바꾸면 다시 잰다. 예시 답변 10개로 1~3분 걸린다. 4코어면 `--threads 4`로 잰다.
 
 ```bash
 cd /opt/jobseeker/backend
@@ -168,7 +169,7 @@ grep -A6 "### 요약" /tmp/probe.md
 ```
 
 - 요약은 PR이나 커밋 메시지에 남기고, 결론이 바뀌면 [ADR 0002](../adr/0002-local-ai-only.md)를 고친다.
-- API 서비스가 도는 동안 재면, 모델이 메모리에 두 번 올라와 약 1 GB를 더 쓴다. 4 GiB 서버에서는 견딜 만하다.
+- API 서비스가 도는 동안 재면, 모델이 메모리에 두 번 올라와 약 1 GB를 더 쓴다. 다른 큰 모델을 시험으로 받으면 디스크(30 GiB)가 금방 찬다: 끝나면 지운다.
 - 평균이 20초를 넘거나 최대가 45초(꼬리질문 시간 상한)에 가까우면 알려 준다. 그때는 상한이나 모델을 다시 정한다.
 
 ## 11. 코드 업데이트
@@ -186,13 +187,14 @@ sudo /opt/jobseeker/scripts/practice-track/deploy/install.sh team-api.duckdns.or
 - **며칠 안 쓸 때:** VM 화면의 **중지**를 누른다. "할당 취소됨"이 되면 VM 요금은 멈추고, 디스크·공용 IP 요금만 조금 나간다. 다시 **시작**하면 같은 IP로 돌아온다(서비스도 자동으로 뜬다).
 - **시연이 끝나면:** 리소스 그룹 `jobseeker`를 통째로 **삭제**한다. VM, 디스크, IP가 함께 지워져 더는 크레딧이 나가지 않는다.
 - **다시 만들 때:** 3절부터 다시 하고, DuckDNS IP를 새 공용 IP로 바꾸고, `~/jobseeker-team.env` 값으로 6절을 채운다.
-- 크레딧($100)을 다 쓰면 구독이 멈춘다. 카드를 등록하지 않았으므로 자동으로 청구되지 않는다.
+- 크레딧(학생 $100, 평가판 약 ₩26만)을 다 쓰거나 기간이 끝나면 구독이 멈춘다. 카드를 등록했어도 종량제로 올리지 않았으면 청구되지 않는다. 남은 크레딧은 포털 홈에서 본다(2026-12-09: ₩250,935 남음, 그때까지 ₩15,194 씀).
 
 ## 13. 동시 사용
 
 - 전사와 꼬리질문은 각각 한 번에 하나씩 처리한다. 다른 요청은 차례를 기다린다. 전사는 60초, 꼬리질문은 45초를 넘게 기다리면 실패로 답하거나 고정 문장을 쓴다.
-- 전사와 꼬리질문이 겹치면 2코어를 나눠 써서 둘 다 느려진다.
-- B 시리즈 VM은 평소 CPU를 덜 쓰다가 몰릴 때 크레딧을 꺼내 쓰는 방식이다. 시연 정도의 사용에는 문제가 없다.
+- 질문 다듬기도 한 번에 하나씩이고 60초를 넘으면 남은 질문은 규칙 질문 그대로 저장한다.
+- 전사·꼬리질문·다듬기가 겹치면 4코어를 나눠 써서 모두 느려진다.
+- D 시리즈는 B 시리즈처럼 CPU 크레딧이 떨어져 느려지는 일이 없다(그래서 B4s_v2 대신 골랐다).
 - 동시 사용자 부하 시험은 하지 않았다. 많은 사람이 동시에 쓰는 서비스로는 맞지 않는다(설계에서 받아들인 한계).
 
 ## 14. 문제 해결
