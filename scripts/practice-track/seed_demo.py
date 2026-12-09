@@ -9,6 +9,9 @@
 
 비밀번호는 --password가 없으면 물어본다. 다시 돌리면 이 스크립트가 만든 것([demo] 표시)만 지우고 새로 만든다.
 날짜는 오늘 기준으로 잡으므로 시연 하루 이틀 전에 돌린다.
+
+연습 날짜는 서버가 정한다(지난 날짜로 만들 수 없다). History의 연속 일수와 러너 명찰의 Practice #N을 보이려면
+시연 전 며칠 동안 하루 한 번 --add-practice로 돌린다: 지우지 않고 네이버 연습을 하나 더한다.
 """
 from __future__ import annotations
 
@@ -114,9 +117,28 @@ def seed(api: Api) -> None:
             api("POST", f"/track/versions/{item['versions'][0]['id']}/submit")
     naver = apps["네이버"]
     made = api("POST", "/practice/questions/generate", {"application_id": naver["id"], "count": 3})
+    practice(api, naver, [q["id"] for q in made][:3])
+    print(f"지원 건 {len(apps)}개, 연습 1회를 만들었습니다.")
+
+
+def add_practice(api: Api) -> None:
+    """지우지 않고 시연 네이버 지원 건으로 끝낸 연습을 하나 더한다(하루 한 번 돌리면 연속 일수가 쌓인다)."""
+    naver = next((a for a in api("GET", "/track/applications") or []
+                  if a["company"] == "네이버" and (a.get("notes") or "").startswith(MARK)), None)
+    if not naver:
+        sys.exit("시연 네이버 지원 건이 없습니다. 먼저 --add-practice 없이 한 번 돌리세요.")
+    ids = [q["id"] for q in api("GET", "/practice/questions?source=generated") or [] if q.get("application_id") == naver["id"]][:3]
+    if not ids:
+        sys.exit("시연 네이버 지원 건에 만든 질문이 없습니다. 먼저 --add-practice 없이 한 번 돌리세요.")
+    practice(api, naver, ids)
+    n = sum(1 for s in api("GET", "/practice/sessions") or [] if (s.get("title") or "").startswith(SESSION_MARK))
+    print(f"연습을 하나 더했습니다(시연 연습 {n}회).")
+
+
+def practice(api: Api, naver: dict, question_ids: list[str]) -> None:
     session = api("POST", "/practice/sessions", {
         "mode": "free", "title": f"{SESSION_MARK} 네이버 1차 면접 대비", "application_id": naver["id"],
-        "question_ids": [q["id"] for q in made][:3],
+        "question_ids": question_ids,
         "followups_enabled": False, "prep_sec": 0, "answer_sec": 90})
     # History에 보이는 이름(없으면 지원 건 이름). title의 [데모] 표시는 다시 돌릴 때 지울 것을 찾는 데 쓴다
     api("PATCH", f"/practice/sessions/{session['id']}", {"name": "네이버 1차 면접 대비"})
@@ -124,7 +146,6 @@ def seed(api: Api) -> None:
         api("PATCH", f"/practice/answers/{answer['id']}", {"input_mode": "text", "transcript": text, "self_rating": 4})
         api("POST", f"/practice/answers/{answer['id']}/coach")
     api("POST", f"/practice/sessions/{session['id']}/finish")
-    print(f"지원 건 {len(apps)}개, 연습 1회({len(session['answers'])}문항)를 만들었습니다.")
 
 
 def main() -> None:
@@ -135,6 +156,7 @@ def main() -> None:
     p.add_argument("--password")
     p.add_argument("--dev-user", help="AUTH_DISABLED 개발 서버에서 쓸 사용자 UUID")
     p.add_argument("--clear", action="store_true", help="[demo] 표시가 붙은 것만 지우고 끝낸다")
+    p.add_argument("--add-practice", action="store_true", help="지우지 않고 네이버 연습을 하나 더한다(시연 전 하루 한 번)")
     a = p.parse_args()
     if a.dev_user:
         headers = {"X-User-Id": a.dev_user}
@@ -149,6 +171,8 @@ def main() -> None:
     if a.clear:
         clear(api)
         print("[demo] 표시가 붙은 지원 건과 연습 기록을 지웠습니다.")
+    elif a.add_practice:
+        add_practice(api)
     else:
         seed(api)
 

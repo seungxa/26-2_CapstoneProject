@@ -52,6 +52,7 @@
 - [ ] **시연 계정 만들고 데이터 채우기** (시연 1~2일 전):
   `python3 scripts/practice-track/seed_demo.py --api https://team-api.duckdns.org --env-file ~/jobseeker-team.env --email <시연 계정>`
   Profile에 경력·활동도 몇 개 넣어 두면 Profile 질문(0007)을 보여 줄 수 있다.
+  그 뒤 시연 날까지 **하루 한 번** 같은 명령에 `--add-practice`를 붙여 돌린다. 연습 날짜는 서버가 정하므로, 이렇게 해야 History 연속 일수와 러너 명찰 `Practice #N`이 쌓인다(ADR 0008). 도장 `In Time`·`Steady Pace`는 녹음 답변에서만 나오므로 시연 때 모의 면접을 녹음해 보여 준다.
 - [ ] **우리 파트 시연 대본:** Profile 질문 생성 → 답변 1~2개(녹음) → 꼬리질문 → 리포트(시선·말 속도·코칭) → Track D-day·통계 → 홈 요약.
 - [ ] **백업 녹화 영상:** 카메라·서버·와이파이 문제에 대비해 위 대본을 한 번 녹화해 둔다.
 - [ ] **발표 자료에 EXAONE 표기(라이선스 의무):** "꼬리질문 생성: EXAONE 4.0 1.2B (LG AI Research), EXAONE AI Model License Agreement 1.2 - NC" (ADR 0002).
