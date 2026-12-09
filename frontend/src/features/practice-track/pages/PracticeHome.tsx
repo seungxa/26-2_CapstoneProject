@@ -40,6 +40,8 @@ export default function PracticeHome() {
   useEffect(() => { setSelected([]); }, [applicationId]);
   const [err, setErr] = useState<{ at: ErrorPlace; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Which action is running: writing questions can take up to a minute on the server (ADR 0011), so say so
+  const [doing, setDoing] = useState<ErrorPlace | null>(null);
   const running = useRef(false);
   // Only show or hide the two forms under the question list
   const [adding, setAdding] = useState(false);
@@ -80,6 +82,7 @@ export default function PracticeHome() {
     if (running.current) return;
     running.current = true;
     setBusy(true);
+    setDoing(at);
     setErr(null);
     try {
       await fn();
@@ -88,6 +91,7 @@ export default function PracticeHome() {
     } finally {
       running.current = false;
       setBusy(false);
+      setDoing(null);
     }
   };
   const errorAt = (at: ErrorPlace) => err?.at === at ? <p className="err" role="alert">{err.text}</p> : null;
@@ -169,6 +173,7 @@ export default function PracticeHome() {
           </div>
           <button className="primary start-go" aria-label="Start Interview" disabled={busy} onClick={startInterview}><LineIcon name="mic" /><span className="go-label" aria-hidden="true">Start Interview</span></button>
         </div>
+        {doing === "start" && applicationId && <p className="small muted" role="status">Writing questions for this application… This can take up to a minute.</p>}
         {errorAt("start")}
       </section>
 
@@ -239,9 +244,10 @@ export default function PracticeHome() {
             )}
             {profile && !profile.length && <p className="small muted">Add experience or activities to your <Link to="/profile">Profile</Link> to get questions about them too.</p>}
             <div className="row">
-              <button disabled={busy} onClick={generate}>Generate Questions</button>
+              <button disabled={busy} onClick={generate}>{doing === "generate" ? "Writing Questions…" : "Generate Questions"}</button>
               <button onClick={() => setFromEssay(false)}>Cancel</button>
             </div>
+            {doing === "generate" && <p className="small muted" role="status">This can take up to a minute.</p>}
             {errorAt("generate")}
           </fieldset>
         )}

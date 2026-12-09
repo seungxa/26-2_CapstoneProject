@@ -86,6 +86,9 @@ test('the shared application source cannot change while question generation is s
   await pending;
   try {
     await expect(source).toBeDisabled();
+    // Writing questions can take up to a minute on the server: the wait is said, not just a grey button
+    await expect(page.getByRole('status').filter({ hasText: 'This can take up to a minute.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Writing Questions…', exact: true })).toBeDisabled();
     const deletion = page.waitForResponse(result => result.request().method() === 'DELETE' && result.url().endsWith(`/practice/questions/${question.id}`), { timeout: 750 }).catch(() => null);
     // Native click must not start a second writer while generation owns the source.
     await remove.evaluate(element => (element as HTMLButtonElement).click());
@@ -96,6 +99,7 @@ test('the shared application source cannot change while question generation is s
     release();
   }
   await expect(generate).toHaveCount(0); // the form closes once the questions are added and selected
+  await expect(page.getByRole('status').filter({ hasText: 'up to a minute' })).toHaveCount(0);
   await expect(source).toBeEnabled();
   await expect(source).toHaveValue(application.id);
   const questions = await (await request.get(`${API}/practice/questions`)).json();
