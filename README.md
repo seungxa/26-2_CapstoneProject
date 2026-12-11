@@ -1,10 +1,19 @@
-# JobSeeker
+<h1 align="center">JobSeeker</h1>
 
-An all-in-one job-hunting web app: auto-fill application forms, practice interviews, and track every application in one place.
-Capstone Design Project, Fall 2026.
+<p align="center">
+  An all-in-one job-hunting web app: auto-fill application forms, practice interviews, and track every application in one place.<br/>
+  Capstone Design Project, Fall 2026
+</p>
 
-- Web: https://jobseeker-topaz-three.vercel.app
-- API: https://team-api.duckdns.org
+<p align="center">
+  <a href="https://jobseeker-topaz-three.vercel.app">
+    <img src="https://img.shields.io/badge/Try_JobSeeker-Open_Web_App-2E7D32?style=for-the-badge&logo=vercel&logoColor=white" alt="Open JobSeeker web app"/>
+  </a>
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/home.png" alt="JobSeeker home screen" width="85%"/>
+</p>
 
 # Features
 
@@ -15,6 +24,8 @@ Capstone Design Project, Fall 2026.
   - Handles custom dropdowns, search pop-ups, iframes, and Shadow DOM
   - Never clicks Next, Save, or Submit
 
+<img src="assets/screenshots/apply.png" alt="Apply: extension filling a form" width="85%"/>
+
 ## Practice
 - **Objective:** Run mock interviews with questions tailored to the user.
 - **Key Features:**
@@ -22,12 +33,20 @@ Capstone Design Project, Fall 2026.
   - Speech-to-text with `faster-whisper`, and follow-up questions from a local LLM (EXAONE 4.0 1.2B)
   - Answer coaching, plus voice and gaze reports (MediaPipe runs in the browser; video never leaves it)
 
+| Mock interview | Review report |
+|---|---|
+| <img src="assets/screenshots/practice-interview.png" alt="Mock interview"/> | <img src="assets/screenshots/practice-review.png" alt="Review report"/> |
+
 ## Track
 - **Objective:** Manage applications from submission to final result.
 - **Key Features:**
   - Board, list, and calendar views with drag-and-drop stage changes
   - Interview schedule and results, and version history for each cover-letter answer
   - Application statistics
+
+| Board | Calendar |
+|---|---|
+| <img src="assets/screenshots/track-board.png" alt="Track board"/> | <img src="assets/screenshots/track-calendar.png" alt="Track calendar"/> |
 
 # Tech Stack
 
