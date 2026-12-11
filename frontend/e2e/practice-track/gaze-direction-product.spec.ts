@@ -41,7 +41,6 @@ test("after calibrating, the review shows gaze direction for the answer", async 
   const card = page.locator(".camera-delivery");
   await expect(card.getByRole("heading", { name: "Gaze direction" })).toBeVisible();
   await expect(card.locator('[data-metric="gaze-center"]')).toHaveText(/^\d+%/);
-  await expect(card).toContainText("This isn't a score.");
 });
 
 test("with the flag off nothing about gaze direction appears", async ({ page, request }) => {

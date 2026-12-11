@@ -9,7 +9,7 @@ On a PC with the backend set up: cd backend && .venv/bin/python ../scripts/pract
 Checks the settings, the database connection, the app's tables and columns, the app's own startup checks, row level
 security, the private recordings bucket, and how sign-in tokens are verified. Every line starts with PASS, WARN, FAIL
 or SKIP; the exit code is 1 when any line is FAIL. Keys and passwords are never printed.
-Guide: docs/practice-track/supabase-apply.md
+Guide: docs/guides/supabase-apply.md
 """
 import argparse
 import os

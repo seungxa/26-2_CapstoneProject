@@ -1,0 +1,68 @@
+# 앞으로 할 일
+
+마지막 갱신: 2026-12-09. 팀 목표: **다음 주 금요일까지 기능 마무리 → 그 뒤 발표 준비.** Azure 서버는 **2026-12-29**에 끝난다(ADR 0003).
+
+일을 끝내면 `[x]`로 바꾸고 날짜·커밋을 붙인다. 다 끝난 절은 다음 정리 때 지운다(이력은 git에 있다).
+
+## 1. 지금 (이번 주)
+
+- [ ] **PR #5 리뷰·머지** (정우 → 팀원 리뷰). 시선 방향 기본 켬, Profile 질문, 홈 요약, 시연 스크립트, 문서 정리가 들어 있다. 머지 뒤 팀 웹에서 연습·리포트·홈 화면을 눈으로 확인한다(초록 테마 적용).
+- [ ] **팀 웹이 우리 서버를 보게 하기** (프런트 담당). Vercel 환경변수 `VITE_API_URL=https://team-api.duckdns.org` 넣고 Redeploy.
+- [ ] **Supabase 로그인 주소 확인** (Supabase 담당). Site URL·Redirect URLs에 `https://jobseeker-topaz-three.vercel.app` 있는지.
+- [x] **서버를 최신 브랜치로** (2026-12-09, 서버 `0748f77`). `git pull` + `install.sh`, check_server 전부 PASS.
+
+- [ ] **화면 정리 마무리** (정우, ADR 0010). 화면 정리는 `3586df0`로 커밋·푸시했다.
+  - [x] 여는 방식 통일: 모두 상세 페이지로(2026-12-09, ADR 0010). 색·폭·탭 바 팀과 통일, 우클릭 메뉴, 고정 칸 `…`.
+  - [x] 지원서 기반 질문(규칙): 공고 본문 칸, 자소서·공고 근거 뽑기, 연결 질문, 인용은 말줄임 없이(2026-12-09).
+  - [x] 보기 통일: 목록·달력도 끌어 옮기기, 달력 우클릭, 노션식 표(열 머리 메뉴·검색 아이콘·묶음 토글·옅은 줄), 탭 아이콘, 경로 표시(2026-12-09).
+  - [x] 지원서 기반 질문 말투 다듬기(2026-12-09, ADR 0011): 템플릿 조사·한 문장·인원수 수정, 서버 Kanana 15.7B-A3B가 인용 든 질문만 다듬고 검사 못 넘으면 규칙 질문. 서버는 D4as_v5(4코어 16 GB)로 키움.
+  - 다음 단계(선택): 질문마다 근거 문장·자소서 버전 저장.
+  - [x] 셀 편집 통일: 목록·달력 팝업, 글 상자, Board 칩, History 이름·상태, 상세 페이지 속성·Results 줄·Essays 단순화, 합격 축하, 결과를 더하면 Stage·Status 자동 반영, History 이름·Type·Date 열 분리(2026-12-09).
+  - [x] 통일성 점검 1차(2026-12-09): 좁은 화면 표 넘침 그림자, `Empty`·꺼진 별 대비, 회고 삭제를 휴지통 버튼으로, `+ New Application` 선 아이콘. 팀 화면(Home의 D-day 색, Last practice 카드 이름·날짜)은 우리 파일이 아니라 손대지 않음.
+  - [x] 회고 면접관 메모(2026-12-09): 큰 숫자 + 한 줄, 사실 도장 3종, 숫자 문장 펜 동그라미(ADR 0010).
+  - [x] 연습 잔디(2026-12-09): History 위 연속 일수 + 12주 칸(ADR 0010).
+  - [x] 면접 명찰(2026-12-09): 러너 위 클립 명찰, 회사 · 직무 + 연습 회차, 움직임 줄이기 존중(ADR 0010). 지연 불러오기 문구도 영어로.
+  - [x] Apple HIG 점검 1차(2026-12-10): 폰 표 칸 누를 곳 44px, Start Interview 글자 늘 보임, 회고 Summary 중복 개수 뺌.
+  - [x] Apple HIG 점검 2차(2026-12-10): 면접 중 하위 탭 숨김, 폰 Short/Full 줄 맞춤, 폰 아이콘 버튼 40px, 초록 큰 숫자는 History 연속 일수 한 곳(ADR 0010).
+  - **배포 전 필수:** 팀 Supabase에 `supabase/migrations/20261209_application_job_description.sql`과 `20261209_session_name.sql`을 먼저 적용(`guides/supabase-apply.md`). 안 하면 서버가 시작을 거부한다.
+  - [x] Stats 숫자 칸 → 걸러진 Applications 표로(2026-12-09).
+  - [x] Settings > Interview: 생각 시간·답변 시간·기본 길이·꼬리질문(브라우저 저장, `practice/prefs.ts`, 2026-12-09).
+  - Settings 다음 단계(서버 코드 필요): 카메라·음성 리포트 켜기·끄기를 서버 설정(`PRACTICE_INSIGHTS_ENABLED`)이 아니라 사용자별 설정으로(`user_settings` 열 추가 + Supabase 마이그레이션). Interview 설정도 서버에 저장하면 기기가 바뀌어도 유지된다.
+  - [x] e2e 고치기(2026-12-09, `3586df0`): 데스크톱·모바일 전체 통과.
+  - 보고 전 점검: 잘림 검사(4너비) 0건 + 바뀐 화면 스크린샷 + 상태별 확인.
+
+## 2. SSH 권한이 되면 (정우)
+
+- [x] **질문 유형·역량 태그 켜기** (2026-12-09). 서버 `PRACTICE_INSIGHTS_ENABLED=true`, check_server·check_supabase PASS. 원래 설정은 서버 `/etc/jobseeker/api.env.bak-20261209`.
+- [x] **전사 품질 측정** (2026-12-09, 서버에서 `evals/stt`, 2스레드, Zeroth 낭독 108개·29분). FLEURS는 HF API 422로 빠짐.
+  - 오류율(CER, 숫자 정규화): base 12.4% → small 6.5% (−5.8%p, 95% −6.9 ~ −4.8). 용어 재현율 48 → 64%. 무음 지어냄 3 → 0.
+  - 답변 1개 전사(중앙): 30초 3.1 → 7.6초, 60초 4.3 → 12.5초, 120초 10.1 → 29.4초.
+  - 메모리: small이 약 460MB 더 씀(최대 RSS 449 → 909MB), 서버 여유 충분. small 모델은 서버 캐시에 받아 둠.
+- [x] **STT 모델 결정** (2026-12-09): 서버를 `small`로 바꿈, check_server PASS(ADR 0009).
+- [ ] **시연 리허설에서 전사 대기 확인** (정우). 60초 답변에 12초쯤 걸린다. 너무 길게 느껴지면 `api.env`를 `base`로 되돌리고 재시작(ADR 0009).
+
+## 3. 기능 마무리 전 점검 (다음 주 금요일까지)
+
+- [ ] **팀 웹에서 처음부터 끝까지 써 보기:** 로그인 → Profile → 면접 연습(녹음·전사·꼬리질문·시선) → 리포트 → Track → 홈 요약. [guides/deploy-azure.md](guides/deploy-azure.md) 9절.
+- [x] **꼬리질문 속도 재기** (2026-12-09, `followup_probe`): 2코어 평균 7.3초·최대 21.6초, D4as_v5(4스레드) 평균 3.7초·최대 11.6초, 10/10 통과.
+- [ ] **서버에 질문 다듬기 켜기** (정우, 마이그레이션 적용 뒤 서버 업데이트할 때 같이): `api.env`에 `POLISH_MODEL=local`, `POLISH_PRELOAD=true`, `FOLLOWUP_THREADS=4` → 재시작 → check_server에서 question polish model PASS. 실제 자소서로 질문을 만들어 읽어 보고, 이상하면 `POLISH_MODEL=off`(ADR 0011).
+- [ ] **시선 방향 팀원 실측:** 팀원 1~2명이 각자 노트북으로 실험실 1회씩([guides/gaze-direction-protocol.md](guides/gaze-direction-protocol.md)). 크게 틀리면 `VITE_GAZE_DIRECTION=false`로 끈다(ADR 0006).
+- [ ] **합격 팝업 연결 제안** (팀원 담당 기능): Track의 `합격` 상태를 쓰면 진짜 데이터로 띄울 수 있다고 전한다(ADR 0008). Track 안에서 Passed로 바꿀 때 뜨는 작은 축하 창은 우리 쪽에 있다(ADR 0010): 팀원 팝업과 겹치지 않게 맞춘다.
+- [ ] **녹음 삭제 판정이 서버 시계에 기댄다 (알려진 한계):** 동의 철회·전체 삭제 뒤 업로드인지를 서버 시각으로 비교한다(`retention.cleared_since`). 시계가 뒤로 맞춰지면 새 녹음을 지운 것으로 볼 수 있다. WSL에서 e2e가 가끔 이것으로 실패해 해당 시험은 새 사용자로 돌게 고쳤다(2026-12-10). 운영 서버(NTP)는 보통 시계를 천천히 맞추므로 그대로 두고, 문제가 보이면 시각 대신 순번으로 비교한다.
+- [ ] **팀 Home 화면 차이 (알려진 이슈, 손대지 않음):** 팀원 파일 `frontend/src/pages/Dashboard.tsx`라 우리가 고치지 않는다(ADR 0001). (1) D-day 칩 색이 Track과 다르다(Home은 D-3 빨강·D-11 초록, Track·Stats는 회색). (2) Last practice 카드가 옛 이름(`모의 면접 12/09 08:18`, 지금 규칙은 ADR 0010 세션 이름)과 `2026-12-08` 날짜 형식(우리 화면은 `Dec 8, 2026`)을 쓴다. 팀원이 고친다고 하면 그때 맞춘다(2026-12-09 통일성 점검에서 찾음).
+
+## 4. 발표 준비
+
+- [ ] **시연 계정 만들고 데이터 채우기** (시연 1~2일 전):
+  `python3 scripts/practice-track/seed_demo.py --api https://team-api.duckdns.org --env-file ~/jobseeker-team.env --email <시연 계정>`
+  Profile에 경력·활동도 몇 개 넣어 두면 Profile 질문(0007)을 보여 줄 수 있다.
+  그 뒤 시연 날까지 **하루 한 번** 같은 명령에 `--add-practice`를 붙여 돌린다. 연습 날짜는 서버가 정하므로, 이렇게 해야 History 연속 일수와 러너 명찰 `Practice #N`이 쌓인다(ADR 0008). 도장 `In Time`·`Steady Pace`는 녹음 답변에서만 나오므로 시연 때 모의 면접을 녹음해 보여 준다.
+- [ ] **우리 파트 시연 대본:** Profile 질문 생성 → 답변 1~2개(녹음) → 꼬리질문 → 리포트(시선·말 속도·코칭) → Track D-day·통계 → 홈 요약.
+- [ ] **백업 녹화 영상:** 카메라·서버·와이파이 문제에 대비해 위 대본을 한 번 녹화해 둔다.
+- [ ] **발표 자료에 EXAONE 표기(라이선스 의무):** "꼬리질문 생성: EXAONE 4.0 1.2B (LG AI Research), EXAONE AI Model License Agreement 1.2 - NC" (ADR 0002).
+- [ ] **발표 자료에 Kanana 표기:** "질문 다듬기: Kanana 1.5 15.7B-A3B (Kakao), Kanana License Agreement" (ADR 0011).
+
+## 5. 시연이 끝나면
+
+- [ ] Azure 리소스 그룹 `jobseeker` 삭제(deploy-azure.md 12절).
+- [ ] Supabase secret key와 DB 비밀번호 바꾸기(대화에 노출된 적 있음, ADR 0004).

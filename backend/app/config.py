@@ -86,7 +86,7 @@ class Settings:
         # 꼬리질문 모델: local(llama.cpp로 이 서버 CPU에서 생성, 외부 전송 없음) | off(고정 문장만). 그 밖의 값은 off로 본다
         self.followup_model: str = (env.get("FOLLOWUP_MODEL") or "local").strip().lower()
         # 쓸 모델: Hugging Face 저장소와 그 안의 GGUF 파일. 기본값은 로컬 시험으로 정했다(비상업 라이선스):
-        # docs/practice-track/followup-model-check.md
+        # docs/adr/0002-local-ai-only.md
         self.followup_model_repo: str = env.get("FOLLOWUP_MODEL_REPO") or "LGAI-EXAONE/EXAONE-4.0-1.2B-GGUF"
         self.followup_model_file: str = env.get("FOLLOWUP_MODEL_FILE") or "EXAONE-4.0-1.2B-Q4_K_M.gguf"
         # 모델 캐시 폴더(비우면 Hugging Face 기본 캐시)
@@ -96,6 +96,15 @@ class Settings:
         self.followup_timeout_sec: float = _number(env, "FOLLOWUP_TIMEOUT_SEC", 45.0, float)
         self.followup_allow_download: bool = env.get("FOLLOWUP_ALLOW_DOWNLOAD", "true").lower() == "true"
         self.followup_preload: bool = env.get("FOLLOWUP_PRELOAD", "false").lower() == "true"
+        # 맞춤 질문 다듬기 모델: local(규칙 질문의 말투만 고친다, docs/adr/0011-question-polish-model.md) | off(규칙 질문 그대로).
+        # 기본은 off: 기본 모델은 메모리를 약 10.4 GB 쓴다(16 GB 서버에서만 켠다). 캐시 폴더·내려받기 허용은 꼬리질문 설정을 같이 쓴다
+        self.polish_model: str = (env.get("POLISH_MODEL") or "off").strip().lower()
+        self.polish_model_repo: str = env.get("POLISH_MODEL_REPO") or "mradermacher/kanana-1.5-15.7b-a3b-instruct-GGUF"
+        self.polish_model_file: str = env.get("POLISH_MODEL_FILE") or "kanana-1.5-15.7b-a3b-instruct.Q4_K_M.gguf"
+        self.polish_threads: int = _number(env, "POLISH_THREADS", min(4, os.cpu_count() or 1), int)
+        # 한 번의 질문 만들기에서 다듬기에 쓰는 시간 상한(초). 넘으면 남은 질문은 규칙 질문 그대로 저장한다
+        self.polish_timeout_sec: float = _number(env, "POLISH_TIMEOUT_SEC", 60.0, float)
+        self.polish_preload: bool = env.get("POLISH_PRELOAD", "false").lower() == "true"
         # 원본 녹음 보관 기간(일)과 만료 녹음 정리 주기(분)
         self.audio_retention_days: int = _number(env, "AUDIO_RETENTION_DAYS", 30, int)
         self.purge_interval_min: int = _number(env, "PURGE_INTERVAL_MIN", 60, int)
@@ -128,6 +137,10 @@ class Settings:
             raise ConfigError(f"APP_TIMEZONE must be a time zone name such as Asia/Seoul (now: {self.app_timezone!r})") from None
         if self.followup_threads < 1:
             raise ConfigError("FOLLOWUP_THREADS must be at least 1")
+        if self.polish_threads < 1:
+            raise ConfigError("POLISH_THREADS must be at least 1")
+        if not (0 < self.polish_timeout_sec < math.inf):
+            raise ConfigError("POLISH_TIMEOUT_SEC must be a number of seconds greater than 0")
         if self.auth_disabled and not self.database_url.startswith("sqlite"):
             log.warning("AUTH_DISABLED=true(개발 모드)로 Postgres에 연결합니다: X-User-Id 헤더를 그대로 믿어요. "
                         "배포 환경이라면 AUTH_DISABLED=false로 두세요")

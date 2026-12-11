@@ -1,6 +1,7 @@
 import {test,expect,type APIRequestContext,type Locator,type Page} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
 import {API,databasePath} from './env';
+import {openGenerate} from './pickers';
 
 async function reviewedSession(request:APIRequestContext) {
  const questions=[];
@@ -33,7 +34,7 @@ const openSummaryDetails=(page:Page)=>page.locator('.review-summary .summary-det
 test('Track source omits hidden direct inputs from question generation requests',async({page,request})=>{
  const app=await (await request.post(`${API}/track/applications`,{data:{company:'선택한 Track 회사',position:'선택한 직무'}})).json();
  await page.goto('/practice');
- await page.getByText('Generate Questions from an Essay',{exact:true}).click();
+ await openGenerate(page);
  await page.getByRole('textbox',{name:'Company',exact:true}).fill('숨겨질 직접 회사');
  await page.getByRole('textbox',{name:'Role',exact:true}).fill('숨겨질 직접 직무');
  await page.getByRole('textbox',{name:'Essay',exact:true}).fill('숨겨질 직접 자소서');

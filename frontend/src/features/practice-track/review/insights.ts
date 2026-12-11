@@ -1,5 +1,5 @@
 // 회고 요약(R1): 세션 상세에 이미 있는 값만으로 답변별 지표와 보완점을 계산한다.
-// LLM을 부르지 않으며 같은 입력이면 같은 결과가 나온다. 기준값은 잠정이다(docs/decisions.md D-22).
+// LLM을 부르지 않으며 같은 입력이면 같은 결과가 나온다. 기준값은 잠정이다(개인 저장소 leejw0010/Jobseeker의 docs/decisions.md D-22).
 import { label } from "../labels";
 import type { CoachingReport, PracticeAnswer, PracticeSession } from "../types";
 
@@ -182,4 +182,33 @@ export function sessionInsights(s: PracticeSession): Insights {
 /** 보완점은 VISIBLE_POINTS개까지 보이고 나머지는 접는다 */
 export function splitPoints(points: ImprovementPoint[]) {
   return { shown: points.slice(0, VISIBLE_POINTS), more: points.slice(VISIBLE_POINTS) };
+}
+
+/** 면접관 메모(ADR 0010). 규칙 코칭은 '충분'을 주지 않으므로 판정이 아니라 확인되는 사실만 도장으로 찍는다 */
+export type Stamp = "Numbers" | "In Time" | "Steady Pace";
+
+export function stamps(m: AnswerMetrics, transcript: string, avgSpm: number | null): Stamp[] {
+  const out: Stamp[] = [];
+  if (/\d/.test(transcript)) out.push("Numbers");
+  if (m.limitSec != null && m.durationSec != null && m.usage != null && m.durationSec < m.limitSec - OVER_MARGIN_SEC && m.usage >= SHORT_RATIO) out.push("In Time");
+  if (avgSpm != null && m.spm != null && Math.abs(m.spm - avgSpm) / avgSpm <= SPEED_DEVIATION) out.push("Steady Pace");
+  return out;
+}
+
+/** 펜으로 동그라미 칠 한 문장: 숫자가 든 첫 문장 */
+export function bestLine(transcript: string): string | null {
+  const line = transcript.split(/(?<=[.?!])\s+|\n+/).map((t) => t.trim()).find((t) => /\d/.test(t));
+  return line ? head(line) : null;
+}
+
+/** 맨 위 큰 숫자 하나(답한 질문 수)와 한 줄. 도장이 가장 많은 답변을 짚는다 */
+export function sessionScore(ins: Insights, transcripts: Map<string, string>): { answered: number; total: number; line: string } {
+  const done = ins.answers.filter((m) => m.recorded || m.hasTranscript);
+  let best: { order: number; n: number } | null = null;
+  for (const m of done) {
+    const n = stamps(m, transcripts.get(m.id) ?? "", ins.avgSpm).length;
+    if (n && (!best || n > best.n)) best = { order: m.order, n };
+  }
+  const line = best ? `Q${best.order} earned the most stamps.` : "Add one number to an answer to earn a stamp.";
+  return { answered: done.length, total: ins.answers.length, line };
 }

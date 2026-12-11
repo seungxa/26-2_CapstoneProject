@@ -25,3 +25,12 @@ export function byDate(items: CalendarItem[]): Map<string, CalendarItem[]> {
   for (const item of items) days.set(item.date, [...(days.get(item.date) ?? []), item]);
   return days;
 }
+
+/** Which application date a calendar item shows, so dragging it to another day changes that date. Results are
+ *  past records of a stage and stay where they are */
+export const DATE_FIELD: Partial<Record<CalendarItem["kind"], "applied_at" | "deadline" | "next_step_on">> = {
+  applied: "applied_at", deadline: "deadline", next_step: "next_step_on",
+};
+
+/** YYYY-MM-DD moved by n days (UTC, so no time zone shifts it) */
+export const addDays = (date: string, n: number) => iso(new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000));

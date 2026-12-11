@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DIRECTION } from "../video/gaze/constants";
 import {
-  CALIBRATION_TARGETS, calibrateDirections, featuresFromFrames,
+  CALIBRATION_TARGETS, calibrateDirections, inputFromFrame, isSignals,
   type CalibrationFailure, type CalibrationTarget, type Direction, type DirectionCalibration,
 } from "../video/gaze/direction";
-import { isFeatures, type GazeFeatures } from "../video/gaze/features";
+import type { GazeSignals } from "../video/gaze/signals";
 import { createCalibrationGuard, type CalibrationInvalid } from "../video/gaze/quality";
 import type { Frame } from "../video/gaze/sampler";
 
-/** 시선 방향 기준 잡기(약 10초) 진행 상태. 실험실(C5)과 면접 화면(C2)이 같이 쓴다.
+/** 시선 방향 기준 잡기(점 4개, 약 8초) 진행 상태. 실험실(C5)과 면접 화면(C2)이 같이 쓴다.
  *  프레임·특징은 이 탭 메모리에서만 쓰고, 끝나면 보정 결과(숫자)만 남긴다. */
 export type CalibrationRunState =
   | { phase: "idle" }
@@ -25,14 +25,18 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** 한 점에서 담는 프레임 상한(타이머가 멈춰도 원시 프레임이 쌓이지 않게) */
 const MAX_FRAMES = 600;
 
-export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz?: number } = {}) {
+export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz?: number; settleMs?: number;
+  /** 실험실 전용: 기준 잡기 표본을 넘겨받아 점마다의 대표값을 낸다(메모리에서만) */
+  onSamples?: (samples: Record<Direction, GazeSignals[]>) => void } = {}) {
   const [state, setState] = useState<CalibrationRunState>({ phase: "idle" });
   const camRef = useRef(cam);
   camRef.current = cam;
   /** 실행 세대. 취소·새 실행·unmount 때 올려서 늦게 깨어난 이전 실행이 상태를 바꾸지 못하게 한다 */
   const gen = useRef(0);
   const unsubscribe = useRef<(() => void) | null>(null);
-  const { timeScale = 1, hz = DIRECTION.calibrateHz } = opts;
+  const { timeScale = 1, hz = DIRECTION.calibrateHz, settleMs = DIRECTION.settleMs, onSamples } = opts;
+  const samplesRef = useRef(onSamples);
+  samplesRef.current = onSamples;
 
   const release = useCallback(() => {
     unsubscribe.current?.();
@@ -53,7 +57,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
     release();
     const live = () => id === gen.current;
     const guard = createCalibrationGuard(viewportGeometry());
-    const samples = {} as Record<Direction, GazeFeatures[]>;
+    const samples = {} as Record<Direction, GazeSignals[]>;
     const fail = (reason: CalibrationFailure | CalibrationInvalid, direction?: Direction) => {
       setState(direction ? { phase: "failed", reason, direction } : { phase: "failed", reason });
       return null;
@@ -63,7 +67,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
         const target = CALIBRATION_TARGETS[i];
         setState({ phase: "running", target, step: i + 1, total: CALIBRATION_TARGETS.length });
         camRef.current.setTargetHz(hz);
-        await sleep(DIRECTION.settleMs * timeScale);
+        await sleep(settleMs * timeScale);
         if (!live()) return null;
         const frames: Frame[] = [];
         const seen = { invalid: null as CalibrationInvalid | null };
@@ -76,8 +80,9 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
         if (!live()) return null;
         const invalid = seen.invalid ?? guard.check(viewportGeometry());
         if (invalid) return fail(invalid);
-        samples[target.direction] = featuresFromFrames(frames).filter(isFeatures);
+        samples[target.direction] = frames.map(inputFromFrame).filter(isSignals);
       }
+      samplesRef.current?.(samples);
       const calibration = calibrateDirections(samples);
       if (!calibration.quality.ok) return fail(calibration.quality.reason, calibration.quality.direction);
       setState({ phase: "done", calibration });
@@ -85,7 +90,7 @@ export function useDirectionCalibration(cam: Cam, opts: { timeScale?: number; hz
     } finally {
       if (live()) camRef.current.setTargetHz(4);
     }
-  }, [hz, release, timeScale]);
+  }, [hz, release, settleMs, timeScale]);
 
   return { state, start, cancel };
 }

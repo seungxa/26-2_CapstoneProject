@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, computed_field, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, computed_field, field_validator, model_validator
 
 Stage = Literal["서류", "인적성", "1차면접", "2차면접", "최종"]
 Status = Literal["진행중", "합격", "불합격", "보류"]
@@ -60,13 +60,34 @@ class QuestionOut(ORM):
     application_id: str | None
 
 
+class ProfileItem(BaseModel):
+    """팀 Profile에서 면접 질문에 쓸 항목만 골라 보낸 것. 이름·연락처 같은 개인 정보는 받지 않는다."""
+    kind: Literal["experience", "activity", "award", "license", "education"]
+    title: str = Field(min_length=1, max_length=100, description="회사명·활동명·수상명·자격증명·전공")
+    role: str = Field(default="", max_length=60, description="경력의 직무")
+    detail: str = Field(default="", max_length=300, description="활동 내용")
+
+    @field_validator("title", "role", "detail")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        return " ".join(v.split())
+
+    @model_validator(mode="after")
+    def _title_required(self):
+        if not self.title:
+            raise ValueError("Each profile item needs a title.")
+        return self
+
+
 class GenerateIn(ClassificationIn):
     application_id: str | None = None
+    profile_items: list[ProfileItem] = Field(default_factory=list, max_length=20)
     company: str | None = None
     position: str | None = None
     job_category: str | None = None
     essay_text: str | None = Field(default=None, description="비우면 선택한 지원 건의 제출본 우선 사용")
     essay_basis: Literal["submitted", "latest"] = "submitted"
+    job_description: str | None = Field(default=None, max_length=12000, description="비우면 선택한 지원 건의 공고 본문")
     count: int = Field(default=5, ge=1, le=10)
 
 
@@ -192,11 +213,13 @@ class SessionOut(ORM):
     id: str
     mode: str
     title: str
+    name: str | None = None
     application_id: str | None
+    application_name: str | None = Field(default=None, description="연결된 지원서의 '회사 · 직무'. 이름이 없을 때 기본 이름")
     prep_sec: int
     answer_sec: int
-    created_at: datetime
-    finished_at: datetime | None
+    created_at: UTCDatetime
+    finished_at: UTCDatetime | None
     answers: list[AnswerOut]
     context_snapshot: dict | None = None
     followups_enabled: bool = False
@@ -212,11 +235,18 @@ class SessionSummary(ORM):
     id: str
     mode: str
     title: str
-    created_at: datetime
-    finished_at: datetime | None
+    name: str | None = None
+    application_name: str | None = None
+    created_at: UTCDatetime
+    finished_at: UTCDatetime | None
     answer_count: int
     recorded_count: int
     avg_rating: float | None
+
+
+class SessionPatch(BaseModel):
+    """세션 이름 바꾸기. 비우면 기본 이름(지원서 이름, 없으면 General Questions)으로 돌아간다"""
+    name: str | None = Field(default=None, max_length=120)
 
 
 class ReflectionIn(BaseModel):
@@ -304,7 +334,7 @@ class VersionOut(ORM):
     char_count: int
     source: str
     is_submitted: bool
-    created_at: datetime
+    created_at: UTCDatetime
 
 
 class EssayItemIn(BaseModel):
@@ -346,6 +376,7 @@ class ApplicationIn(BaseModel):
     deadline: date | None = None
     next_step_on: date | None = None
     next_step: NextStep = None
+    job_description: str | None = Field(default=None, max_length=12000)
 
 
 class ApplicationPatch(BaseModel):
@@ -362,6 +393,7 @@ class ApplicationPatch(BaseModel):
     deadline: date | None = None
     next_step_on: date | None = None
     next_step: NextStep = None
+    job_description: str | None = Field(default=None, max_length=12000)
 
     @model_validator(mode="after")
     def _required_not_null(self):
@@ -386,14 +418,15 @@ class ApplicationOut(ORM):
     next_step_on: date | None = None
     next_step: str | None = None
     source: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDatetime
+    updated_at: UTCDatetime
     state_source: Literal["events", "manual", "legacy"] = "legacy"
     state_revision: int = 0
     state_requires_baseline: bool = True
 
 
 class ApplicationDetail(ApplicationOut):
+    job_description: str | None = None
     events: list[StageEventOut]
     essay_items: list[EssayItemOut]
 

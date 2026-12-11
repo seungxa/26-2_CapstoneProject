@@ -1,3 +1,4 @@
+import type { ProfileItem } from "./practice/profile";
 import type {
   CalendarItem,
   Application,
@@ -125,6 +126,7 @@ return {
     job_category?: string;
     essay_text?: string;
     essay_basis?: "submitted" | "latest";
+    profile_items?: ProfileItem[];
     count: number;
   }) => req<Question[]>("POST", "/practice/questions/generate", b),
   createSession: (b: {
@@ -146,6 +148,7 @@ return {
   }) => req<PracticeSession>("POST", "/practice/sessions", b),
   sessions: () => req<SessionSummary[]>("GET", "/practice/sessions"),
   session: (id: string) => req<PracticeSession>("GET", `/practice/sessions/${id}`),
+  renameSession: (id: string, name: string | null) => req<PracticeSession>("PATCH", `/practice/sessions/${id}`, { name }),
   finishSession: (id: string) => req<PracticeSession>("POST", `/practice/sessions/${id}/finish`),
   deleteSession: (id: string) => req<void>("DELETE", `/practice/sessions/${id}`),
   uploadAudio: (answerId: string, blob: Blob, durationSec: number) => {

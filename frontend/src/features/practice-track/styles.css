@@ -1,9 +1,10 @@
 .practice-track.practice-track {
-  --bg: #f5f7f5;
+  /* 색·반경은 팀 토큰(workspace.css)을 그대로 쓴다. 팀 화면과 같은 초록빛 회색 */
+  --bg: var(--canvas, #f5f7f5);
   --surface: #ffffff;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-2: #475569;
+  --border: var(--line, #dbe4dd);
+  --text: var(--ink, #18251e);
+  --text-2: #3d4d44;
   --muted: #526359;
   --accent: var(--brand-ink, #0b7a5e);
   --accent-soft: #e8f7ed;
@@ -14,11 +15,16 @@
   --good-text: #0a7a0a;
   --warn-text: #8a5a12;
   --bad-text: #b02a2a;
-  --radius: 12px;
+  --radius: 14px;
+  --hover: #f7f8f7;
   /* Soft backgrounds for deadline chips and result chips (derived from the warn and text tokens) */
   --warn-soft: #fff7ed;
   --warn-line: #fed7aa;
-  --neutral-soft: #f1f5f9;
+  --neutral-soft: #eef1ee;
+  /* 빈 값 "Empty" 글자(4.5:1)와 꺼진 별·표 끝 그림자 같은 그래픽(3:1) */
+  --placeholder: #6b7a71;
+  --graphic-off: #87928b;
+  accent-color: var(--brand-ink, #08702a);
   color-scheme: light;
 }
 .practice-track.practice-track * { box-sizing: border-box; }
@@ -31,7 +37,7 @@
   line-height: 1.55;
 }
 .practice-track.practice-track a { color: var(--accent); text-decoration: none; }
-.practice-track.practice-track a:hover { text-decoration: underline; }
+.practice-track.practice-track a:hover { color: var(--brand-hover, var(--accent)); }
 .practice-track.practice-track h1 { font-size: 30px; font-weight: 700; margin: 0 0 16px; }
 .practice-track.practice-track h2 { font-size: 20px; font-weight: 700; margin: 0 0 12px; }
 .practice-track.practice-track h3 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
@@ -65,28 +71,49 @@
   font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--text);
   padding: 7px 14px; border-radius: 8px; cursor: pointer;
 }
-.practice-track.practice-track button:hover:not(:disabled) { border-color: var(--accent); }
+/* 마우스 반응은 팀 화면(Profile·Dashboard)과 같은 값: 기본 버튼은 연초록, 주 버튼은 진초록, 누르면 살짝 눌림 */
+.practice-track.practice-track :is(button, .btn) { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
+.practice-track.practice-track :is(button, .btn):not(.ctx-item):active:not(:disabled) { transform: scale(.97); }
+.practice-track.practice-track button.link:active { transform: none; }
+.practice-track.practice-track a.btn { text-decoration: none; }
+@media (hover: hover) {
+  .practice-track.practice-track :is(button, .btn):not(.primary, .rec, .link, .danger, .ctx-item, .th-btn, .group-toggle, .view-chip, .cell-edit, .chip-edit, .dp-nav, .dp-day, .dp-link, .add-line, .opt-item, .soft, .field-btn):hover:not(:disabled) { border-color: #b8ddc4; background: var(--brand-soft, var(--accent-soft)); color: var(--brand-ink, var(--accent)); }
+  .practice-track.practice-track button.danger:not(.ctx-item):hover:not(:disabled) { border-color: currentColor; background: var(--bad-soft, #fdecec); }
+  .practice-track.practice-track button.primary:hover:not(:disabled) { background: var(--brand-hover, var(--accent)); border-color: var(--brand-hover, var(--accent)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-track.practice-track :is(button, .btn):active:not(:disabled) { transform: none; }
+}
 .practice-track.practice-track button:disabled { opacity: 0.5; cursor: default; }
 .practice-track.practice-track button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .practice-track.practice-track button.danger { color: var(--bad-text); }
 .practice-track.practice-track button.rec { background: var(--bad); border-color: var(--bad); color: #fff; }
 .practice-track.practice-track input, .practice-track.practice-track select, .practice-track.practice-track textarea {
-  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 10px;
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; transition: border-color .15s ease, box-shadow .15s ease;
 }
+/* 입력칸 포커스는 팀 Profile과 같은 값 */
+.practice-track.practice-track :is(input, select, textarea):focus-visible { outline: none; border-color: var(--brand-ink, var(--accent)); box-shadow: 0 0 0 3px var(--brand-soft, var(--accent-soft)); }
+/* 선택칸: 브라우저 기본 모양 대신 가는 화살표 하나 */
+.practice-track.practice-track select { appearance: none; padding-right: 30px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23526359' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; }
+@media (hover: hover) { .practice-track.practice-track :is(input, select, textarea):hover:not(:disabled, :focus) { border-color: #b8ddc4; } }
 .practice-track.practice-track textarea { width: 100%; min-height: 110px; resize: vertical; }
 .practice-track.practice-track label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
 
 .practice-track.practice-track table { width: 100%; border-collapse: collapse; }
-.practice-track.practice-track th, .practice-track.practice-track td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.practice-track.practice-track th, .practice-track.practice-track td { text-align: left; padding: 10px 8px; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .practice-track.practice-track th { font-size: 12px; color: var(--muted); font-weight: 600; }
 .practice-track.practice-track tr.click { cursor: pointer; }
-.practice-track.practice-track tr.click:hover td { background: var(--accent-soft); }
+.practice-track.practice-track tr.click td { transition: background-color .12s ease; }
+@media (hover: hover) { .practice-track.practice-track tr.click:hover td { background: var(--hover); } }
 
-.practice-track.practice-track .chip { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; border: 1px solid var(--border); color: var(--text-2); }
-.practice-track.practice-track .chip.good { color: var(--good-text); border-color: currentColor; }
-.practice-track.practice-track .chip.bad { color: var(--bad-text); border-color: currentColor; }
-.practice-track.practice-track .chip.accent { color: var(--accent); border-color: currentColor; }
+/* 태그: 테두리 없이 옅은 바탕 블록(Notion 태그처럼). 뜻은 글자와 바탕색 둘 다로 */
+.practice-track.practice-track .chip { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 12px; line-height: 1.6; border: 0; background: var(--neutral-soft); color: var(--text-2); white-space: nowrap; }
+.practice-track.practice-track .chip.good { color: var(--good-text); background: #e3f4e6; }
+.practice-track.practice-track .chip.bad { color: var(--bad-text); background: #fbe7e7; }
+.practice-track.practice-track .chip.accent { color: var(--accent); background: var(--accent-soft); }
 .practice-track.practice-track .err { color: var(--bad-text); font-size: 13px; }
 .practice-track.practice-track .warn-text { color: var(--warn-text); font-size: 13px; }
 .practice-track.practice-track .ok-text { color: var(--good-text); font-size: 13px; }
@@ -105,7 +132,7 @@
 .practice-track.practice-track .rubric-details > summary { color: var(--text-2); font-size: 13px; }
 .practice-track.practice-track .rubric-row { padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
 
-.practice-track.practice-track .qlist { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow: auto; }
+.practice-track.practice-track .qlist { list-style: none; margin: 0; padding: 0; }
 .practice-track.practice-track .qlist li { display: flex; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--border); align-items: flex-start; }
 
 .practice-track.practice-track .stage-track { display: flex; gap: 4px; }
@@ -120,7 +147,7 @@
 .practice-track.practice-track .level { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
 .practice-track.practice-track .level > div { height: 100%; background: var(--good); transition: width 80ms linear; }
 
-.practice-track.practice-track .stars button { border: 0; background: none; padding: 0 2px; font-size: 20px; color: var(--border); }
+.practice-track.practice-track .stars button { border: 0; background: none; padding: 0 2px; font-size: 20px; color: var(--graphic-off); }
 .practice-track.practice-track .stars button.on { color: var(--warn); }
 
 .practice-track.practice-track .diff { white-space: pre-wrap; font-size: 14px; line-height: 1.7; }
@@ -145,10 +172,20 @@
 .practice-track.practice-track .input-choice { margin-bottom: 18px; }
 .practice-track.practice-track .camera-live { align-items: flex-start; margin-top: 10px; }
 .practice-track.practice-track .camera-preview { width: 240px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #000; border-radius: var(--radius); transform: scaleX(-1); }
-.practice-track.practice-track .table-scroll { overflow-x: auto; }
+.practice-track.practice-track .table-scroll { position: relative; overflow-x: auto;
+  /* 옆으로 넘친 열이 있으면 그쪽 가장자리에 옅은 그림자가 남는다(끝까지 밀면 흰 덮개가 가린다) */
+  background-image: linear-gradient(to right, var(--surface) 30%, #fff0), linear-gradient(to left, var(--surface) 30%, #fff0),
+    radial-gradient(farthest-side at 0 50%, #18251e38, #18251e00), radial-gradient(farthest-side at 100% 50%, #18251e38, #18251e00);
+  background-position: left, right, left, right; background-size: 32px 100%, 32px 100%, 14px 100%, 14px 100%;
+  background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; } /* 안쪽 sr-only 글자가 스크롤 상자 밖으로 새어 페이지를 옆으로 밀지 않게 */
 .practice-track.practice-track .source-context { border-top: 3px solid var(--accent); }
 .practice-track.practice-track .source-detail { padding: 10px 0; border-top: 1px solid var(--border); }
-.practice-track.practice-track summary { cursor: pointer; }
+.practice-track.practice-track summary { cursor: pointer; list-style: none; }
+.practice-track.practice-track summary::-webkit-details-marker { display: none; }
+/* 토글: 작은 › 가 열리면 아래로 돈다(Notion 토글처럼) */
+.practice-track.practice-track summary::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 2px 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s ease; vertical-align: middle; opacity: .7; }
+.practice-track.practice-track details[open] > summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .practice-track.practice-track summary::before { transition: none; } }
 .practice-track.practice-track .source-detail summary, .practice-track.practice-track .criterion summary { font-weight: 600; }
 .practice-track.practice-track .evidence-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .practice-track.practice-track .followup-reason { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--accent-soft); font-size: 13px; }
@@ -160,7 +197,7 @@
 .practice-track.practice-track .criterion blockquote { margin: 10px 0; padding: 10px 14px; border-left: 3px solid var(--border); background: var(--bg); overflow-wrap: anywhere; }
 .practice-track.practice-track .criterion blockquote p { white-space: pre-wrap; margin: 5px 0 0; }
 .practice-track.practice-track .criterion .source-quote { border-color: var(--accent); }
-.practice-track.practice-track .chip.needs-work { color: var(--warn-text); border-color: currentColor; }
+.practice-track.practice-track .chip.needs-work { color: var(--warn-text); background: var(--warn-soft); }
 .practice-track.practice-track .practice-settings select, .practice-track.practice-track .source-context, .practice-track.practice-track .coaching-panel { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 540px) {
   .practice-track.practice-track .practice-settings select { width: 100%; }
@@ -174,8 +211,8 @@
 .practice-track.practice-track .viz-title { font-weight: 600; font-size: 14px; }
 .practice-track.practice-track .viz-key { display: inline-flex; align-items: center; gap: 5px; }
 .practice-track.practice-track .viz-ref-key { display: inline-block; height: 12px; border-left: 2px dashed var(--text-2); }
-.practice-track.practice-track .bars { display: grid; gap: 2px; }
-.practice-track.practice-track .bar-row { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) 3.4em; align-items: center; gap: 8px; }
+.practice-track.practice-track .viz .bars { display: grid; gap: 2px; }
+.practice-track.practice-track .viz .bar-row { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) 3.4em; align-items: center; gap: 8px; }
 .practice-track.practice-track .bar-label { font-size: 12px; color: var(--text-2); }
 .practice-track.practice-track .bar-track { position: relative; height: 22px; display: flex; align-items: center; border-left: 1px solid var(--border); }
 .practice-track.practice-track .bar-fill { display: block; height: 10px; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
@@ -190,7 +227,7 @@
 .practice-track.practice-track .st { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); white-space: nowrap; }
 .practice-track.practice-track .st-mark { font-style: normal; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; font-size: 11px; font-weight: 700; color: var(--surface); box-sizing: border-box; }
 .practice-track.practice-track .st-mark.good { background: var(--good); }
-.practice-track.practice-track .st-mark.warn { background: var(--warn); }
+.practice-track.practice-track .st-mark.warn { background: var(--warn-text); }
 .practice-track.practice-track .st-mark.neutral { background: var(--muted); }
 .practice-track.practice-track .st-mark.none { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
 .practice-track.practice-track .insights-sub { margin: 22px 0 4px; font-size: 16px; }
@@ -202,10 +239,13 @@
 /* Review notes, delivery numbers and table headings are readable content. */
 .practice-track.practice-track .review-summary .muted, .practice-track.practice-track .answer-card .muted, .practice-track.practice-track .review-summary th, .practice-track.practice-track .answer-card th { color: var(--text-2); }
 
-.practice-track.practice-track { min-width:0; width:100%; max-width:1000px; margin:0 auto; padding:0; border:0; border-radius:0; }
+.practice-track.practice-track { min-width:0; width:100%; max-width:1100px; margin:0 auto; padding:0; border:0; border-radius:0; }
 .practice-track.practice-track h1, .practice-track.practice-track h2, .practice-track.practice-track h3 { color:var(--text); }
-.practice-track.practice-track .pt-nav { display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border); }
-.practice-track.practice-track .pt-nav a.active { font-weight:700; text-decoration:underline; }
+/* 하위 메뉴: 밑줄 링크 대신 알약 모양 세그먼트. 지금 화면은 흰 칸이 떠 있고, 나머지는 회색 글자 */
+.practice-track.practice-track .pt-nav { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:24px; }
+.practice-track.practice-track .pt-nav a { padding:7px 14px; border-radius:8px; font-size:14px; font-weight:600; color:var(--text-2); text-decoration:none; transition:background-color .15s ease, color .15s ease; }
+.practice-track.practice-track .pt-nav a.active { background:var(--brand-soft, var(--accent-soft)); color:var(--brand-ink, var(--accent)); }
+@media (hover: hover) { .practice-track.practice-track .pt-nav a:not(.active):hover { color:var(--text); background:var(--neutral-soft); } }
 .practice-track.practice-track .pt-content { min-width:0; }
 
 .practice-track.practice-track .fold { margin: 12px 0; }
@@ -227,6 +267,13 @@
 .practice-track.practice-track .q-text { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
 .practice-track.practice-track .q-end { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
 .practice-track.practice-track .q-end button { padding: 2px 10px; font-size: 13px; }
+/* 질문 줄의 Edit Tags·Delete는 그 줄에 올리거나 초점이 있을 때만(Notion 줄 메뉴처럼). 터치 화면은 늘 보인다 */
+@media (hover: hover) {
+  .practice-track.practice-track .qlist li .q-end button { opacity: 0; transition: opacity .12s ease; }
+  .practice-track.practice-track .qlist li:is(:hover, :focus-within) .q-end button { opacity: 1; }
+  .practice-track.practice-track .qlist li { transition: background-color .12s ease; }
+  .practice-track.practice-track .qlist li:hover { background: var(--neutral-soft); }
+}
 .practice-track.practice-track .q-panel { flex-basis: 100%; min-width: 0; margin: 8px 0 0; }
 .practice-track.practice-track .q-panel > .row { margin-top: 10px; }
 .practice-track.practice-track .q-foot { margin-top: 10px; gap: 16px; }
@@ -234,7 +281,7 @@
 .practice-track.practice-track button.link:hover:not(:disabled) { text-decoration: underline; }
 .practice-track.practice-track .inline-field { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--text); }
 .practice-track.practice-track .start-app select { background: var(--surface); }
-.practice-track.practice-track .start-actions { margin: 12px 0 16px; }
+.practice-track.practice-track .start-actions { margin: 0 0 0 auto; }
 .practice-track.practice-track .start-fold { margin: 0 0 12px; padding: 14px 18px; }
 .practice-track.practice-track .start-fold > summary { margin: 0; }
 .practice-track.practice-track .start-fold[open] > summary { margin-bottom: 14px; }
@@ -283,6 +330,24 @@
 .practice-track.practice-track .review-mode { margin: -8px 0 16px; }
 .practice-track.practice-track .review-summary { min-width: 0; overflow-wrap: anywhere; }
 .practice-track.practice-track .summary-counts { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+/* 면접관 메모(ADR 0010): 큰 숫자 하나 + 한 줄 판정, 강점 도장, 가장 좋은 문장에 펜 동그라미. 움직임 없음 */
+.practice-track.practice-track .score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; }
+/* 큰 초록 숫자는 History 연속 일수 한 곳뿐(Apple HIG 점검): 회고 숫자는 검정 보통 크기 */
+.practice-track.practice-track .score-num { font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+.practice-track.practice-track .score-num > span { font-size: 18px; color: var(--muted); }
+.practice-track.practice-track .score-unit { margin-left: -6px; color: var(--muted); }
+.practice-track.practice-track .score-line { flex-basis: 100%; font-size: 16px; font-weight: 600; }
+.practice-track.practice-track .score + .summary-counts { font-size: 14px; font-weight: 400; color: var(--text-2); }
+.practice-track.practice-track .memo { margin: 4px 0 14px; padding-top: 4px; }
+.practice-track.practice-track .stamps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.practice-track.practice-track .stamp { padding: 2px 10px; border: 2px solid var(--accent); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--surface), inset 0 0 0 2px var(--accent);
+  color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; transform: rotate(-3deg); }
+.practice-track.practice-track .stamp:nth-child(even) { transform: rotate(2deg); }
+.practice-track.practice-track .best-line { display: grid; justify-items: start; gap: 6px; margin: 0; }
+.practice-track.practice-track .pen-circle { position: relative; display: inline-block; max-width: calc(100% - 12px); margin: 4px 6px; padding: 6px 14px; }
+.practice-track.practice-track .pen-circle::before, .practice-track.practice-track .pen-circle::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: 26px; pointer-events: none; transform: rotate(-.8deg); opacity: .85; }
+.practice-track.practice-track .pen-circle::after { inset: 2px -4px -2px 3px; transform: rotate(.6deg); opacity: .4; border-width: 1.5px; }
+.practice-track.practice-track .pen-circle::after { inset: -3px -11px -6px -6px; transform: rotate(1deg); opacity: .45; border-width: 1.5px; }
 .practice-track.practice-track .summary-next { margin: 0 0 14px; }
 .practice-track.practice-track .summary-actions { margin-top: 4px; }
 .practice-track.practice-track .summary-limit { margin: 12px 0 0; }
@@ -296,8 +361,7 @@
 .practice-track.practice-track .answer-card { padding: 0; min-width: 0; }
 .practice-track.practice-track .answer-card > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 14px 18px; cursor: pointer; list-style: none; }
 .practice-track.practice-track .answer-card > summary::-webkit-details-marker { display: none; }
-.practice-track.practice-track .answer-card > summary::before { content: "▸"; color: var(--text-2); flex: none; }
-.practice-track.practice-track .answer-card[open] > summary::before { content: "▾"; }
+.practice-track.practice-track .answer-card > summary::before { flex: none; align-self: center; margin-right: 2px; }
 .practice-track.practice-track .answer-q { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
 .practice-track.practice-track .answer-card:not([open]) .answer-q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .practice-track.practice-track .answer-meta { font-size: 13px; color: var(--text-2); white-space: nowrap; }
@@ -369,7 +433,19 @@
 .practice-track.practice-track .essay-edit { flex: 1 1 240px; min-width: 0; }
 .practice-track.practice-track .essay-edit .fold { margin: 0 0 10px; }
 .practice-track.practice-track .char-limit { width: 8em; }
-.practice-track.practice-track .stats-funnel .bar-row { grid-template-columns: minmax(6.5em, 8.5em) minmax(0, 1fr) auto; }
+/* 단계·직무 막대: 한 격자(subgrid)에 줄을 세워 이름·막대·숫자 칸이 모든 줄에서 같은 위치에 오게 한다 */
+.practice-track.practice-track :is(.stats-funnel, .job-pass) { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content max-content; column-gap: 12px; }
+.practice-track.practice-track :is(.stats-funnel, .job-pass) { row-gap: 14px; column-gap: 16px; margin-top: 16px; }
+.practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 16px; font-size: 14px; }
+/* 막대는 얇게, 뒤에 옅은 바탕(100%)을 깔아 비율이 한눈에 보이게 */
+.practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-bg { height: 10px; border-radius: 999px; background: var(--neutral-soft); overflow: hidden; }
+.practice-track.practice-track :is(.stats-funnel, .job-pass) .bar { border-radius: 999px; min-width: 0; }
+/* 둘째 숫자는 첫째 숫자 바로 뒤에 붙인다(왼쪽 정렬): 글자 길이가 달라도 둘 사이 간격이 같다 */
+.practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-v:last-child { text-align: left; margin-left: -4px; }
+/* 줄에 올리면 그 줄 전체가 연초록으로: 검은 말풍선 대신 */
+.practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row { margin: -6px -10px; padding: 6px 10px; border-radius: 8px; transition: background-color .15s ease; }
+@media (hover: hover) { .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row:hover { background: var(--hover); } }
+.practice-track.practice-track .bar-v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .practice-track.practice-track .stats-funnel { gap: 8px; }
 .practice-track.practice-track .event-main { width: 100%; min-width: 0; }
 .practice-track.practice-track .event-note { margin-top: 4px; color: var(--text-2); overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -382,19 +458,36 @@
 /* Text for screen readers only */
 .practice-track.practice-track .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .practice-track.practice-track .chip.due { font-variant-numeric: tabular-nums; }
-.practice-track.practice-track .chip.due.warn { background: var(--warn-soft); color: var(--warn-text); border-color: var(--warn-line); }
+.practice-track.practice-track .chip.due.warn { background: var(--warn-soft); color: var(--warn-text); }
 .practice-track.practice-track .chip.due.muted { color: var(--muted); }
 
-/* Stage board */
-.practice-track.practice-track .board { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
-.practice-track.practice-track .board-col { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; min-height: 160px; display: flex; flex-direction: column; gap: 8px; }
-.practice-track.practice-track .board-col.over { border-color: var(--accent); background: var(--accent-soft); }
-.practice-track.practice-track .board-col h2 { font-size: 14px; margin: 0 0 4px; }
-.practice-track.practice-track .board-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px; cursor: grab; }
-.practice-track.practice-track .board-card:active { cursor: grabbing; }
-.practice-track.practice-track .board-title { font-weight: 700; color: var(--text); }
-.practice-track.practice-track .board-chips, .practice-track.practice-track .board-actions { gap: 6px; flex-wrap: wrap; align-items: center; }
-.practice-track.practice-track .board-actions select { flex: 1; min-width: 0; }
+/* Stage board (Notion 보드처럼): 단계 칸은 옅은 회색 바탕, 카드는 흰 바탕에 그림자 테두리.
+   올리면 색만 바뀌고, 끌면 놓일 자리에 초록 줄이 생긴다 */
+.practice-track.practice-track .board { position: relative; display: grid; grid-template-columns: repeat(5, minmax(190px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+.practice-track.practice-track .board-col { background: var(--neutral-soft); border: 1px solid transparent; border-radius: var(--radius); padding: 10px 8px 12px; min-height: 180px; display: flex; flex-direction: column; gap: 6px; transition: background-color .15s ease; }
+.practice-track.practice-track .board-col.over { background: #e6efe8; }
+.practice-track.practice-track .board-col-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin: 0 2px 6px; }
+.practice-track.practice-track .board-stage { color: var(--text); }
+.practice-track.practice-track .board-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.practice-track.practice-track .board-slot { display: flex; flex-direction: column; gap: 6px; }
+.practice-track.practice-track .board-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+  transition: background-color .12s ease, opacity .12s ease; }
+.practice-track.practice-track .board-card:focus-visible { outline: 2px solid var(--brand-ink, var(--accent)); outline-offset: 2px; }
+.practice-track.practice-track .board-card.lifted { opacity: .45; }
+.practice-track.practice-track .board-card.busy { opacity: .7; }
+.practice-track.practice-track .board-title { font-weight: 600; color: var(--text); text-decoration: none; }
+.practice-track.practice-track .board-role { font-size: 13px; color: var(--text-2); }
+.practice-track.practice-track .board-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.practice-track.practice-track .board-slot { position: relative; }
+.practice-track.practice-track .board-drop-line { position: absolute; left: 2px; right: 2px; height: 3px; border-radius: 2px; background: var(--brand, var(--accent)); pointer-events: none; }
+.practice-track.practice-track .board-drop-line.before { top: -5px; }
+.practice-track.practice-track .board-drop-line.after { bottom: -5px; }
+.practice-track.practice-track .board-drop-line.empty { position: static; margin: 6px 2px; }
+.practice-track.practice-track .board-empty { margin: 4px 4px 0; font-size: 13px; color: var(--muted); }
+@media (hover: hover) {
+  .practice-track.practice-track .board-card:hover { background: var(--hover); }
+  .practice-track.practice-track .board-title:hover { text-decoration: none; color: var(--text); }
+}
 @media (max-width: 720px) {
   .practice-track.practice-track .board { grid-template-columns: 1fr; overflow-x: visible; }
   .practice-track.practice-track .board-col { min-height: 0; }
@@ -409,7 +502,7 @@
 .practice-track.practice-track table.calendar td.out { background: var(--bg); color: var(--muted); }
 .practice-track.practice-track table.calendar td[aria-current="date"] { outline: 2px solid var(--accent); outline-offset: -2px; }
 .practice-track.practice-track .cal-day { display: block; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
-.practice-track.practice-track .cal-chip { display: block; font-size: 12px; line-height: 1.35; padding: 1px 4px; margin-bottom: 2px; border-radius: 6px; background: var(--accent-soft); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.practice-track.practice-track .cal-chip { display: block; font-size: 12px; line-height: 1.35; padding: 1px 4px; margin-bottom: 2px; border-radius: 6px; background: var(--accent-soft); color: var(--text); overflow-wrap: anywhere; }
 .practice-track.practice-track .cal-chip.deadline { background: var(--warn-soft); }
 .practice-track.practice-track .cal-chip.result { background: var(--neutral-soft); }
 .practice-track.practice-track button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; }
@@ -444,3 +537,485 @@
 .practice-track.practice-track .gaze-step { border: 1px dashed var(--border); border-radius: var(--radius); padding: 10px; margin-top: 10px; }
 .practice-track.practice-track .gaze-row { display: contents; }
 .practice-track.practice-track .gaze-bar { display: inline-block; height: 6px; margin-left: 8px; background: var(--accent); border-radius: 3px; vertical-align: middle; max-width: 120px; }
+/* Practice 시작: 모의 면접 한 장이 먼저, 질문 고르기는 접어 둔다 */
+.practice-track.practice-track .start-interview { display: grid; gap: 14px; justify-items: start; }
+.practice-track.practice-track .start-interview h2, .practice-track.practice-track .start-interview > p { margin: 0; }
+
+
+/* 칸 아래 "+ New": 늘 보이고, 올리면 바탕만 옅게 */
+.practice-track.practice-track .board-new { align-self: stretch; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 6px; font-size: 13px; color: var(--muted); transition: opacity .12s ease, background-color .12s ease; }
+@media (hover: hover) {
+  .practice-track.practice-track .board-new:hover { background: oklch(0 0 0 / .05); color: var(--text); border: 0; }
+}
+/* 새 지원 대화상자 */
+.practice-track.practice-track dialog.new-app { width: min(560px, calc(100vw - 32px)); border: 0; border-radius: var(--radius); padding: 22px 24px; color: var(--text); box-shadow: 0 0 0 1px oklch(0 0 0 / .06), 0 24px 48px oklch(0 0 0 / .18); }
+.practice-track.practice-track dialog.new-app::backdrop { background: oklch(0 0 0 / .28); }
+.practice-track.practice-track dialog.new-app h2 { font-size: 18px; margin: 0 0 16px; }
+.practice-track.practice-track .new-app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.practice-track.practice-track .new-app-grid .wide { grid-column: 1 / -1; }
+.practice-track.practice-track .new-app-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+@media (max-width: 520px) { .practice-track.practice-track .new-app-grid { grid-template-columns: 1fr; } }
+/* 보조 버튼은 그 구역에 올리거나 초점이 올 때만(Notion처럼). 터치 화면은 늘 보인다 */
+@media (hover: hover) {
+  .practice-track.practice-track .card :is(.card-head > button, > .row > button.small, button.small.danger, .row-actions button) { opacity: 0; transition: opacity .12s ease; }
+  .practice-track.practice-track .card:is(:hover, :focus-within) :is(.card-head > button, > .row > button.small, button.small.danger) { opacity: 1; }
+  .practice-track.practice-track .card tr:is(:hover, :focus-within) .row-actions button { opacity: 1; }
+  .practice-track.practice-track .card :is(.card-head > button, > .row > button.small, button.small.danger, .row-actions button):focus-visible { opacity: 1; }
+}
+/* 기록 화면 맨 위 Delete: 테두리 없는 옅은 글자 버튼 */
+.practice-track.practice-track .review-head > button.danger { border-color: transparent; background: none; opacity: .75; }
+.practice-track.practice-track .review-head > button.danger:hover:not(:disabled) { opacity: 1; background: var(--bad-soft, #fdecec); }
+
+/* Stats 숫자 칸 아이콘: 팀 사이드바와 같은 테두리선 아이콘, 글자와 같은 옅은 색 */
+.practice-track.practice-track .tile .l { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.practice-track.practice-track .tile .line-icon { color: var(--muted); vertical-align: -3px; margin-right: 6px; }
+/* 표의 제목 칸(회사·세션): 글자는 진하게. 줄 전체가 눌리고, 올리면 줄 바탕만 바뀐다 */
+.practice-track.practice-track .row-title { color: var(--text); font-weight: 600; }
+
+/* 질문 줄: 체크 · 질문 · 분류 칩 · 버튼 자리를 칸으로 고정해, 버튼이 있는 줄과 없는 줄의 칩이 같은 세로줄에 선다 */
+.practice-track.practice-track .practice-start .qlist li { display: grid; grid-template-columns: auto minmax(0, 1fr) 7.5em 10.5em; column-gap: 12px; align-items: start; padding: 8px 6px; border-radius: 6px; }
+.practice-track.practice-track .practice-start .qlist li > input { margin-top: 5px; }
+.practice-track.practice-track .practice-start .q-chip { justify-self: end; padding-top: 1px; }
+.practice-track.practice-track .practice-start .qlist .q-end { justify-content: flex-end; margin-left: 0; flex-wrap: nowrap; }
+.practice-track.practice-track .practice-start .qlist .q-panel { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+  .practice-track.practice-track .practice-start .qlist li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .practice-track.practice-track .practice-start .qlist .q-end { grid-column: 2 / -1; justify-content: flex-start; }
+}
+.practice-track.practice-track .practice-start .qlist li.muted { display: block; }
+
+/* 크기가 정해진 자리(보드 카드, 달력 칸, 숫자 칸)는 넘치는 글자를 한 줄 "…"로 줄인다. 전체는 title과 상세 페이지에서 본다 */
+.practice-track.practice-track :is(.board-title, .board-role, table.calendar .cal-chip) { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.practice-track.practice-track .board-card { min-width: 0; }
+/* 목록 행(질문 목록)도 표·보드 카드와 같은 호버 */
+@media (hover: hover) { .practice-track.practice-track .qlist li:hover { background: var(--hover); } }
+/* 우클릭 메뉴: 팀 카드와 같은 흰 바탕·테두리, 행은 호버 색만 바뀐다 */
+.ctx-menu { position: fixed; z-index: 50; min-width: 200px; padding: 4px; background: #fff; border: 1px solid var(--line, #dbe4dd); border-radius: 10px;
+  box-shadow: 0 8px 24px oklch(0 0 0 / .12); font: 14px/1.4 var(--font, system-ui, "Malgun Gothic", sans-serif); color: var(--ink, #18251e); overscroll-behavior: contain; }
+.ctx-menu .ctx-item, .practice-track.practice-track .ctx-menu .ctx-item { display: block; box-shadow: none; transform: none; min-height: 0; font-weight: 400; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; border-radius: 6px; font: inherit; color: inherit; cursor: pointer; }
+.practice-track.practice-track .ctx-menu .ctx-item:is(:focus, :focus-visible), .ctx-menu .ctx-item:is(:focus, :focus-visible) { outline: none; background: #eef1ee; }
+@media (hover: hover) { .practice-track.practice-track .ctx-menu .ctx-item:hover, .ctx-menu .ctx-item:hover { background: #eef1ee; border-color: transparent; } }
+.practice-track.practice-track .ctx-menu .ctx-item[aria-disabled="true"], .ctx-menu .ctx-item[aria-disabled="true"] { color: #8a978f; cursor: default; background: none; }
+.practice-track.practice-track .ctx-menu .ctx-item.danger, .ctx-menu .ctx-item.danger { color: #b02a2a; }
+.ctx-menu .ctx-group { padding: 6px 10px 2px; font-size: 12px; font-weight: 600; color: var(--muted, #526359); }
+.ctx-menu .ctx-sep { height: 1px; margin: 4px 6px; background: var(--line, #dbe4dd); }
+/* 모의 면접 카드: 이름 칸과 입력 칸 두 열. 선택칸·고르기·버튼의 왼쪽 끝이 한 줄에 맞는다 */
+.practice-track.practice-track .start-form { display: grid; grid-template-columns: max-content minmax(0, 26rem); align-items: center; gap: 14px 20px; margin-top: 4px; }
+.practice-track.practice-track .start-form > :is(label, span) { font-size: 14px; color: var(--text-2); }
+.practice-track.practice-track .start-form > select { width: 100%; }
+.practice-track.practice-track .start-form .start-length { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.practice-track.practice-track .start-form .start-go { grid-column: 2; justify-self: start; padding-inline: 24px; }
+@media (max-width: 520px) {
+  .practice-track.practice-track .start-form { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .practice-track.practice-track .start-form .start-go { grid-column: 1; margin-top: 10px; }
+}
+/* 선택칸을 펼친 목록도 우클릭 메뉴와 같은 모양(흰 바탕, 가는 테두리, 옅은 초록 호버). 지원하는 브라우저(Chrome 135+)만 */
+@supports (appearance: base-select) {
+  .practice-track.practice-track select, .practice-track.practice-track select::picker(select) { appearance: base-select; }
+  .practice-track.practice-track select::picker-icon { display: none; }
+  .practice-track.practice-track select::picker(select) { margin-top: 4px; padding: 4px; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px oklch(0 0 0 / .12); overscroll-behavior: contain; }
+  .practice-track.practice-track option { padding: 6px 10px; border-radius: 6px; font-size: 14px; color: var(--text); }
+  .practice-track.practice-track option::checkmark { display: none; }
+  .practice-track.practice-track option:checked { color: var(--brand-ink, var(--accent)); font-weight: 600; background: none; }
+  .practice-track.practice-track option:is(:hover, :focus-visible) { background: var(--neutral-soft); outline: none; }
+}
+/* 표는 노션 표처럼 행 사이에 아주 옅은 줄(--neutral-soft), 올리면 옅은 바탕. 진한 회색 줄은 쓰지 않는다.
+   목록(li)과 카드 안 구역 사이는 줄 대신 여백. 달력은 칸이 보여야 해서 아주 옅은 줄 */
+.practice-track.practice-track :is(th, td) { border-bottom: 1px solid var(--neutral-soft); }
+.practice-track.practice-track thead th { padding-bottom: 6px; }
+.practice-track.practice-track table:not(.calendar) > tbody:last-child > tr:last-child > :is(th, td) { border-bottom: 0; }
+.practice-track.practice-track :is(.plain > li, .qlist li, ul.upcoming li, .cal-list li) { border: 0; border-radius: 8px; }
+.practice-track.practice-track ul.upcoming li { padding: 6px 8px; margin: 0 -8px; }
+@media (hover: hover) { .practice-track.practice-track ul.upcoming li:hover { background: var(--hover); } }
+.practice-track.practice-track :is(.rubric-row, .source-detail, .criterion, .state-mode, .delivery-block, .review-summary > .fold, .coaching-panel, .runner-tools, .answer-body) { border-top: 0; }
+.practice-track.practice-track :is(.coaching-panel, .state-mode) { margin-top: 20px; padding-top: 0; }
+.practice-track.practice-track .divider { border-top: 0; margin: 20px 0; }
+.practice-track.practice-track table.calendar td { border-color: #edf1ee; }
+/* 아이콘 버튼(노션 카드처럼): 글자 없이 작은 선 아이콘, 올리면 옅은 바탕, 이름은 위에 작은 말풍선으로 */
+.practice-track.practice-track button.icon-btn { position: relative; display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  border: 1px solid transparent; border-radius: 7px; background: none; color: var(--muted); }
+@media (hover: hover) {
+  .practice-track.practice-track button.icon-btn:hover:not(:disabled) { background: var(--neutral-soft); color: var(--text); border-color: transparent; }
+  .practice-track.practice-track button.icon-btn.danger:hover:not(:disabled) { background: var(--bad-soft, #fdecec); color: var(--bad-text); border-color: transparent; }
+}
+.practice-track.practice-track button.icon-btn[data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0;
+  padding: 3px 8px; border-radius: 6px; background: #18251e; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap;
+  pointer-events: none; opacity: 0; transition: opacity .12s ease; z-index: 5; }
+.practice-track.practice-track button.icon-btn[data-tip]:is(:hover, :focus-visible)::after { opacity: 1; transition-delay: .3s; }
+.practice-track.practice-track button.icon-btn[data-tip]:focus-visible::after { transition-delay: 0s; }
+/* 아이콘 버튼은 그 카드·행에 올리거나 초점이 갈 때만 보인다. 터치 화면은 늘 보인다 */
+@media (hover: hover) {
+  .practice-track.practice-track :is(.card, .qlist li, tr) button.icon-btn { opacity: 0; transition: opacity .12s ease, background-color .12s ease; }
+  .practice-track.practice-track :is(.card:hover, .card:focus-within, .qlist li:hover, .qlist li:focus-within, tr:hover, tr:focus-within) button.icon-btn { opacity: 1; }
+  .practice-track.practice-track :is(.qlist li, tr):not(:hover, :focus-within) button.icon-btn { opacity: 0; }
+}
+.practice-track.practice-track .card-head { gap: 2px; }
+/* 글자 버튼 앞의 작은 아이콘(Start Interview, Start Practice) */
+.practice-track.practice-track button:has(> .line-icon:first-child):not(.icon-btn) { display: inline-flex; align-items: center; gap: 7px; }
+.practice-track.practice-track .q-more { margin: 6px 6px 0; }
+/* 공고 본문: 붙여 넣은 줄바꿈 그대로, 길면 카드 안에서 접지 않고 다 보인다 */
+.practice-track.practice-track .posting-text { white-space: pre-wrap; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-2); overflow-wrap: anywhere; }
+.practice-track.practice-track .posting-card textarea { min-height: 160px; }
+/* 질문 고르기: 검색줄과 질문 줄이 같은 칸 틀을 쓴다. 질문 글은 검색칸 아래, 분류 태그는 카테고리 칸 왼쪽 끝, 버튼은 Start Practice 아래 */
+.practice-track.practice-track .practice-start :is(.q-head, .qlist li) { display: grid; grid-template-columns: 20px minmax(0, 1fr) 10rem 11rem; column-gap: 10px; align-items: center; }
+.practice-track.practice-track .practice-start .q-head { margin-bottom: 8px; }
+.practice-track.practice-track .practice-start .q-head .q-search { grid-column: 1 / 3; }
+.practice-track.practice-track .practice-start .q-head select { grid-column: 3; width: 100%; }
+.practice-track.practice-track .practice-start .q-head .start-actions { grid-column: 4; width: 100%; justify-content: center; margin: 0; }
+.practice-track.practice-track .practice-start .qlist li { margin: 0 -6px; padding: 7px 6px; align-items: start; }
+.practice-track.practice-track .practice-start .qlist li > input { margin-top: 5px; justify-self: center; }
+.practice-track.practice-track .practice-start .q-chip { grid-column: 3; justify-self: start; padding: 2px 0 0 0; }
+.practice-track.practice-track .practice-start .qlist .q-end { grid-column: 4; justify-self: end; display: flex; gap: 2px; margin: -3px 0; }
+.practice-track.practice-track .practice-start .qlist .q-panel { grid-column: 2 / -1; }
+.practice-track.practice-track .practice-start .qlist li.muted { display: block; }
+@media (max-width: 640px) {
+  .practice-track.practice-track .practice-start .q-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 8px; }
+  .practice-track.practice-track .practice-start .q-head .q-search { grid-column: 1 / -1; }
+  .practice-track.practice-track .practice-start .q-head select { grid-column: 1; }
+  .practice-track.practice-track .practice-start .q-head .start-actions { grid-column: 2; }
+  .practice-track.practice-track .practice-start .qlist li { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .practice-track.practice-track .practice-start .q-chip { grid-column: 2; grid-row: 2; }
+  .practice-track.practice-track .practice-start .qlist .q-end { grid-column: 3; grid-row: 1; }
+}
+.practice-track.practice-track .start-form .start-go { padding-inline: 16px; }
+.practice-track.practice-track .q-foot { gap: 8px; margin-top: 12px; }
+/* 카드 여백 규칙: 어느 카드든 글자가 테두리에서 20px. 일반 카드는 여백 20px, 표가 든 카드는 칸 여백(8px)을 빼고 12px.
+   카드 제목(h2)은 위 여백 없이 카드 위 20px에서 시작하고, 아래 내용과는 12px */
+.practice-track.practice-track .card { padding: 20px; }
+.practice-track.practice-track .card > h2:first-child, .practice-track.practice-track .card > .card-head:first-child h2 { margin-top: 0; }
+.practice-track.practice-track .card > h2:first-child { margin-bottom: 12px; }
+.practice-track.practice-track .card:has(> table:not(.calendar), > .table-scroll > table) { padding: 12px; }
+.practice-track.practice-track .card:has(> .table-scroll > table) > :not(.table-scroll) { margin-inline: 8px; }
+.practice-track.practice-track .card:has(> .table-scroll > table) > .row:first-child { margin-top: 8px; }
+.practice-track.practice-track .card > .table-scroll > table th { padding-top: 8px; }
+/* 길이 고르기: 둘 중 하나를 고르는 세그먼트(옅은 초록빛 회색 바탕 위에 고른 쪽만 흰 칸). 안에는 진짜 라디오가 있어 키보드·화면 읽기 그대로 */
+.practice-track.practice-track .start-form .seg { display: inline-flex; justify-self: start; gap: 2px; padding: 3px; border-radius: 10px; background: var(--neutral-soft); }
+.practice-track.practice-track .seg > label { position: relative; display: inline-flex; flex-direction: row; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; color: var(--text-2); cursor: pointer; transition: background-color .12s ease, color .12s ease; }
+.practice-track.practice-track .seg > label > input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.practice-track.practice-track .seg .seg-sub { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.practice-track.practice-track .seg > label:has(input:checked) { background: #fff; color: var(--brand-ink, var(--accent)); box-shadow: 0 0 0 1px var(--border), 0 1px 2px oklch(0 0 0 / .06); }
+.practice-track.practice-track .seg > label:has(input:focus-visible) { outline: 2px solid var(--brand-ink, var(--accent)); outline-offset: 1px; }
+@media (hover: hover) { .practice-track.practice-track .seg > label:not(:has(input:checked)):hover { color: var(--text); } }
+/* 보드도 다른 화면처럼 흰 카드 하나 안에: 칸은 페이지 바탕색, 카드는 흰색. 목록·Stats·상세와 같은 층 구조 */
+.practice-track.practice-track .board { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.practice-track.practice-track .board-col { background: var(--bg); }
+.practice-track.practice-track .board-col.over { background: #e9f1eb; }
+.practice-track.practice-track .board-col-head { font-size: 14px; }
+/* 한국어 글은 왼쪽 정렬, 어절 단위로 줄바꿈(글자 중간에서 끊지 않는다). 아주 긴 낱말만 넘칠 때 끊는다 */
+.practice-track.practice-track :lang(ko) { word-break: keep-all; overflow-wrap: anywhere; text-align: start; }
+/* 질문 고르기 칸 폭: 카테고리 칸은 "All Categories"가 들어갈 만큼, 시작 버튼은 "Start (12)"가 들어갈 만큼 */
+.practice-track.practice-track .practice-start :is(.q-head, .qlist li) { grid-template-columns: 20px minmax(0, 1fr) 9.5rem 7.5rem; }
+/* 분류 태그가 길면 두 줄로 넘어가지 않고 칸 폭에서 "…" (전체는 마우스를 올리면) */
+.practice-track.practice-track .practice-start .q-chip { min-width: 0; max-width: 100%; }
+.practice-track.practice-track .practice-start .q-chip .chip { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  .practice-track.practice-track .practice-start .q-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .practice-track.practice-track .practice-start .qlist li { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .practice-track.practice-track .practice-start .q-chip { grid-column: 2; grid-row: 2; }
+}
+/* 좁은 화면: 두 칸 모두 이름 아래에 문항 수(한 칸만 꺾이지 않게, Apple HIG 점검) */
+@media (max-width: 520px) { .practice-track.practice-track .start-form .seg { justify-self: stretch; } .practice-track.practice-track .seg > label { flex: 1; flex-direction: column; align-items: center; gap: 0; } }
+/* 보드는 두 겹만: 흰 카드(보기 전체) 위에 테두리 없는 옅은 회색 카드. 칸에는 바탕을 두지 않고 제목과 간격으로 나눈다.
+   끌어다 놓을 때만 놓일 칸을 옅게 칠한다 */
+.practice-track.practice-track .board-col { background: none; padding: 4px 2px 8px; min-height: 160px; }
+.practice-track.practice-track .board-col.over { background: var(--hover); }
+.practice-track.practice-track .board-card { background: var(--bg); border-color: transparent; }
+@media (hover: hover) { .practice-track.practice-track .board-card:hover { background: var(--neutral-soft); } }
+.practice-track.practice-track .board-col-head { margin: 2px 8px 8px; }
+.practice-track.practice-track .board-new { padding-inline: 10px; }
+@media (max-width: 640px) {
+  .practice-track.practice-track .practice-start :is(.q-head, .q-head) { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .practice-track.practice-track .practice-start :is(.qlist li, .qlist li) { grid-template-columns: 20px minmax(0, 1fr) auto; }
+}
+/* 접는 질문 카드는 접는 줄(summary)이 자기 여백을 가진다: 카드 여백은 0이라야 토글이 다른 카드 글자와 같은 20px에 선다 */
+.practice-track.practice-track .card.answer-card { padding: 0; }
+.practice-track.practice-track .answer-card > summary { padding: 16px 20px; }
+.practice-track.practice-track .answer-body { padding: 0 20px 20px; }
+.practice-track.practice-track .answer-tags { gap: 6px; flex-wrap: wrap; }
+/* 별점: 마우스를 올린 별까지 왼쪽 별이 함께 채워진다(고르기 전 미리 보기) */
+.practice-track.practice-track .stars button { transition: color .12s ease, transform .12s ease; cursor: pointer; }
+@media (hover: hover) {
+  .practice-track.practice-track .stars:hover button:not(:disabled) { color: var(--graphic-off); }
+  .practice-track.practice-track .stars:hover button:not(:disabled):is(:hover, :has(~ button:hover)) { color: var(--warn); }
+  .practice-track.practice-track .stars button:not(:disabled):hover { transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) { .practice-track.practice-track .stars button { transition: none; transform: none !important; } }
+@media (max-width: 640px) {
+  .practice-track.practice-track .practice-start :is(.q-head, .qlist li) { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .practice-track.practice-track .practice-start :is(.qlist li, .qlist li.x) { grid-template-columns: 20px minmax(0, 1fr) auto; }
+}
+
+/* 경로 표시: 상세 화면 제목 위에 작게, 어디서 왔는지 (ADR 0010) */
+.practice-track.practice-track .crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.practice-track.practice-track .crumbs a { color: var(--muted); text-decoration: none; flex: none; }
+.practice-track.practice-track .crumbs a:hover { color: var(--text); text-decoration: underline; }
+.practice-track.practice-track .crumbs-sep { flex: none; color: var(--muted); }
+.practice-track.practice-track .crumbs [aria-current] { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 목록 By Stage: 보드와 같은 순서·같은 옮기기. 단계 머리줄, 끌 때 들어갈 자리에 초록 줄 (ADR 0010) */
+.practice-track.practice-track .track-table .group-row th { padding: 14px 8px 4px; font-size: 13px; font-weight: 600; color: var(--text-2); background: none; }
+.practice-track.practice-track .track-table tbody:first-of-type .group-row th { padding-top: 4px; }
+.practice-track.practice-track .track-table .group-count { margin-left: 4px; font-weight: 400; color: var(--muted); }
+.practice-track.practice-track .track-table tr[draggable="true"] { cursor: grab; }
+.practice-track.practice-track .track-table tr.lifted { opacity: .45; }
+.practice-track.practice-track .track-table tr.drop-before td { box-shadow: inset 0 3px 0 var(--brand); }
+.practice-track.practice-track .track-table tr.drop-after td { box-shadow: inset 0 -3px 0 var(--brand); }
+.practice-track.practice-track .track-table tbody.over .group-row th { color: var(--brand-ink); }
+.practice-track.practice-track .track-table.dragging tr.click:hover td { background: none; }
+
+/* 캘린더 끌기: 옮길 수 있는 칩은 grab 커서, 놓을 칸은 연한 초록 (ADR 0010) */
+.practice-track.practice-track table.calendar .cal-chip[draggable="true"] { cursor: grab; }
+.practice-track.practice-track table.calendar td.over { background: var(--brand-soft); box-shadow: inset 0 0 0 2px var(--brand); }
+
+/* 노션식 표 머리: 열 이름이 곧 정렬·거르기 버튼. 검색은 작은 아이콘이 펼쳐지는 칸. 단계 묶음은 토글 (ADR 0010) */
+.practice-track.practice-track .th-btn { border: 0; background: none; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 0; box-shadow: none; }
+.practice-track.practice-track .th-btn:is(:hover, [aria-expanded="true"]) { background: var(--neutral-soft); color: var(--text); border: 0; }
+.practice-track.practice-track .th-btn.on { color: var(--brand-ink); }
+.practice-track.practice-track .search-toggle { width: 220px; height: 34px; padding: 4px 10px; font-size: 14px; }
+.practice-track.practice-track .view-chips { gap: 6px; margin: 0 8px 8px; flex-wrap: wrap; }
+.practice-track.practice-track .view-chip { border: 0; background: var(--brand-soft); color: var(--brand-ink); border-radius: 999px; padding: 2px 10px; font-size: 13px; min-height: 0; box-shadow: none; cursor: pointer; }
+.practice-track.practice-track .view-chip:hover { background: var(--brand-soft); color: var(--brand-ink); border: 0; text-decoration: line-through; }
+.ctx-menu .ctx-check { float: right; margin-left: 16px; color: var(--brand-ink); }
+.practice-track.practice-track .track-table .group-row th { padding: 12px 8px 6px; }
+.practice-track.practice-track .group-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 6px 2px 2px; margin-left: -2px; border-radius: 6px; font: inherit; min-height: 0; box-shadow: none; cursor: pointer; color: var(--text-2); }
+.practice-track.practice-track .group-toggle:hover { background: var(--neutral-soft); border: 0; color: var(--text); }
+.practice-track.practice-track .group-toggle .line-icon { width: 14px; height: 14px; transition: transform .15s ease; }
+.practice-track.practice-track .group-toggle[aria-expanded="true"] .line-icon { transform: rotate(90deg); }
+.practice-track.practice-track .group-toggle .chip { font-size: 12.5px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .practice-track.practice-track .group-toggle .line-icon { transition: none; } }
+.practice-track.practice-track table.track-table { table-layout: fixed; }
+.practice-track.practice-track table.track-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 탭: 노션 보기 탭처럼 작은 선 아이콘 + 이름. 아이콘은 글자보다 옅게, 선택되면 같은 초록 */
+.practice-track.practice-track .pt-nav a { display: inline-flex; align-items: center; gap: 6px; }
+.practice-track.practice-track .pt-nav a .line-icon { color: var(--muted); flex: none; }
+.practice-track.practice-track .pt-nav a.active .line-icon { color: currentColor; }
+
+/* Practice 질문 목록: Applications 표와 같은 꼴. 열 머리 줄(전체 선택·Question·Category 거르기), 행 사이 옅은 줄,
+   검색은 작은 아이콘, Start는 오른쪽 위 (ADR 0010) */
+.practice-track.practice-track .q-tools { justify-content: flex-end; gap: 8px; margin: 4px 0 6px; }
+.practice-track.practice-track .practice-start .qlist li { border-radius: 0; border-bottom: 1px solid var(--neutral-soft); }
+.practice-track.practice-track .practice-start .qlist li:last-child { border-bottom: 0; }
+.practice-track.practice-track .practice-start .qlist li.q-cols { padding-top: 4px; padding-bottom: 6px; background: none; }
+.practice-track.practice-track .q-col { font-size: 13px; font-weight: 600; color: var(--muted); }
+.practice-track.practice-track button.icon-btn.always.always { opacity: 1; }
+.practice-track.practice-track .practice-start .qlist li.q-cols { align-items: center; }
+.practice-track.practice-track .q-tools > :first-child { margin-left: auto; }
+.practice-track.practice-track .q-tools .start-actions { margin-left: 0; grid-column: auto; }
+/* 표 세로선: 본문 칸 사이에만 옅게(열 머리 줄·묶음 머리 줄은 빼고, 맨 왼쪽 칸도 빼고). 묶음 사이는 넓게 띄운다 */
+/* 우리 표 전부(목록·History·Stats 표): 본문 칸 사이 옅은 세로선. 머리 줄·묶음 줄·달력은 빼고 */
+.practice-track.practice-track table:not(.calendar) > tbody > tr:not(.group-row) > td + td { border-left: 1px solid var(--neutral-soft); }
+.practice-track.practice-track table.track-table tbody + tbody .group-row th { padding-top: 32px; }
+.practice-track.practice-track table.track-table tbody tr[data-row]:last-child > td { border-bottom: 1px solid var(--neutral-soft); }
+.practice-track.practice-track table.track-table > tbody:last-child > tr:last-child > td { border-bottom: 0; }
+/* 마우스를 올린 행·칸은 눈에 보이게 옅은 회녹색(표·질문 목록·Stats 숫자 칸 공통) */
+.practice-track.practice-track { --row-hover: #f0f3f0; }
+@media (hover: hover) {
+  .practice-track.practice-track tr.click:hover > td, .practice-track.practice-track .practice-start .qlist li:not(.q-cols):hover { background: var(--row-hover); }
+  .practice-track.practice-track a.tile-link:hover { background: var(--row-hover); }
+}
+.practice-track.practice-track a.tile-link { color: inherit; text-decoration: none; }
+/* 질문 목록도 표처럼: 본문 행의 Question | Category 사이 세로선(머리 줄은 빼고) */
+.practice-track.practice-track .practice-start .qlist li:not(.q-cols) > .q-chip { border-left: 1px solid var(--neutral-soft); align-self: stretch; padding-left: 10px; }
+.practice-track.practice-track .practice-start .qlist li.q-cols > .q-chip { padding-left: 10px; }
+@media (hover: hover) {
+  .practice-track.practice-track :is(tr.click:hover, .practice-start .qlist li:not(.q-cols):hover) .chip:not(.accent, .good, .bad) { background: #e2e7e3; }
+}
+/* 질문 목록: 검색·Start는 제목 줄 오른쪽으로 올려 빈 줄을 없애고, 아이콘 열은 아이콘 둘만큼만 */
+.practice-track.practice-track details.start-fold { position: relative; }
+.practice-track.practice-track details.start-fold[open] > .q-tools { position: absolute; top: 12px; right: 20px; margin: 0; }
+.practice-track.practice-track .practice-start :is(.q-head, .qlist li) { grid-template-columns: 20px minmax(0, 1fr) 8.5rem 4.5rem; }
+@media (max-width: 640px) {
+  .practice-track.practice-track details.start-fold[open] > .q-tools { position: static; margin: 0 0 6px; }
+  .practice-track.practice-track .practice-start .qlist li.q-cols { display: flex; gap: 10px; align-items: center; }
+  .practice-track.practice-track .practice-start .qlist li.q-cols > .q-col { flex: 1; }
+}
+.practice-track.practice-track table.track-table { min-width: 720px; }
+/* 열 머리: 칸 전체가 버튼. 올리면 칸에 옅은 회색이 차고 글자는 진해진다(노션 열 머리처럼) */
+.practice-track.practice-track :is(table.track-table, .practice-start) th:has(> .th-btn) { padding: 4px 2px; }
+.practice-track.practice-track table.track-table th > .th-btn { display: block; width: 100%; text-align: left; margin: 0; padding: 6px 6px; border-radius: 6px; }
+.practice-track.practice-track .q-cols .q-chip > .th-btn { margin: 0 0 0 -6px; padding: 6px; width: calc(100% + 6px); text-align: left; display: block; }
+@media (hover: hover) {
+  .practice-track.practice-track .th-btn.th-btn:hover { background: #e6ebe7; color: var(--text); }
+  .practice-track.practice-track .th-btn.th-btn.on:hover { color: var(--brand-ink); }
+  /* 탭: 올리면 바탕·글자·아이콘 모두 한 단계 진하게 */
+  .practice-track.practice-track .pt-nav a:not(.active):hover { background: #e6ebe7; color: var(--text); }
+  .practice-track.practice-track .pt-nav a:not(.active):hover .line-icon { color: var(--text); }
+  .practice-track.practice-track .pt-nav a.active:hover { background: #d7f0df; }
+}
+.practice-track.practice-track button.icon-btn.on { color: var(--brand-ink); background: var(--brand-soft); }
+.practice-track.practice-track .page-head { gap: 6px; }
+
+/* 표 칸 바로 고치기(노션처럼): Company는 여는 칸(올리면 Open 표시), 나머지는 누르면 그 자리 편집 */
+.practice-track.practice-track table.track-table tr.click { cursor: default; }
+.practice-track.practice-track .cell-edit { display: block; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.practice-track.practice-track .cell-edit:is(:hover, :focus-visible) { background: none; border: 0; color: inherit; }
+.practice-track.practice-track .cell-open { display: flex; align-items: center; gap: 8px; min-width: 0; color: inherit; text-decoration: none; }
+.practice-track.practice-track .cell-open-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.practice-track.practice-track .open-mark { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; flex: none; padding: 1px 6px; border-radius: 5px; font-size: 12px; font-weight: 500; color: var(--text-2); background: #fff; box-shadow: 0 0 0 1px var(--line); opacity: 0; transition: opacity .12s ease; }
+.practice-track.practice-track td:is(:hover, :focus-within) > .cell-open .open-mark { opacity: 1; }
+.practice-track.practice-track .cell-open .open-mark:hover { text-decoration: none; background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 0 0 1px #b8ddc4; }
+@media (hover: hover) {
+  .practice-track.practice-track table.track-table tr.click:hover > td:has(> .cell-edit:hover) { background: #e6ebe7; }
+}
+/* Text being edited floats over its cell in a white box with a soft shadow, like Notion; the cell keeps its size */
+.practice-track.practice-track table.track-table td.editing { position: relative; overflow: visible; }
+.practice-track.practice-track table.track-table td.editing .cell-input { position: absolute; z-index: 5; top: 0; left: 0; width: calc(100% + 24px); min-height: 100%; height: auto;
+  padding: 10px 12px; border: 0; border-radius: 6px; outline: none; background: #fff; font: inherit; font-size: 14px;
+  box-shadow: 0 0 0 1px rgba(15, 30, 20, .06), 0 3px 6px rgba(15, 30, 20, .1), 0 9px 24px rgba(15, 30, 20, .16); }
+@media (prefers-reduced-motion: reduce) { .practice-track.practice-track .open-mark { transition: none; } }
+.practice-track.practice-track .prefs label.check { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--text); }
+.practice-track.practice-track .prefs label.check input { margin: 0; }
+
+/* Option picker: Notion's select-cell list, opened over the cell and dropping below it */
+.opt-picker { position: fixed; z-index: 50; padding: 4px; background: #fff; border: 1px solid var(--line, #dbe4dd); border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 28, .12); overscroll-behavior: contain; }
+.practice-track.practice-track .opt-picker .opt-search { width: 100%; height: 32px; margin-bottom: 2px; padding: 4px 8px; border: 0; border-bottom: 1px solid var(--neutral-soft, #eef1ee); border-radius: 6px 6px 0 0; background: #f7f8f7; font: inherit; font-size: 14px; outline: none; box-shadow: none; }
+.opt-picker .opt-item { display: flex; align-items: center; min-height: 30px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+.opt-picker .opt-item.active { background: #eef1ee; }
+.opt-picker .opt-item .ctx-check { margin-left: auto; }
+.opt-picker .opt-empty { padding: 6px 10px; color: var(--muted, #526359); font-size: 13px; }
+.practice-track.practice-track .cell-open > :first-child { flex: 1; min-width: 0; }
+.opt-picker .ctx-group { padding: 6px 10px 2px; font-size: 12px; font-weight: 600; color: var(--muted, #526359); }
+/* A select cell keeps its padding while its list is open; only the outline marks it */
+.practice-track.practice-track table.track-table td.picking { box-shadow: inset 0 0 0 2px var(--accent); background: #fff; }
+/* A chip that edits (board card status): looks like the chip, darkens on hover */
+.practice-track.practice-track .chip-edit { display: inline-flex; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; font: inherit; cursor: pointer; }
+.practice-track.practice-track .chip-edit:is(:hover, :focus-visible) { background: none; border: 0; }
+@media (hover: hover) { .practice-track.practice-track .chip-edit:hover .chip { filter: brightness(.95); } }
+/* Date picker: a small month under the cell, Notion-style */
+.date-picker { position: fixed; z-index: 50; padding: 4px; background: #fff; border: 1px solid var(--line, #dbe4dd); border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 28, .12); overscroll-behavior: contain; }
+.practice-track.practice-track .date-picker .opt-search { width: 100%; height: 32px; margin-bottom: 4px; padding: 4px 8px; border: 0; border-radius: 6px; background: #f7f8f7; font: inherit; font-size: 14px; outline: none; box-shadow: none; }
+.date-picker .dp-head { display: flex; align-items: center; gap: 2px; padding: 4px 6px; font-size: 13px; }
+.date-picker .dp-head strong { flex: 1; font-weight: 600; }
+.practice-track.practice-track .date-picker :is(.dp-nav, .dp-day, .dp-link) { min-height: 0; margin: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; cursor: pointer; transform: none; }
+.practice-track.practice-track .date-picker .dp-nav { width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 16px; color: var(--muted, #526359); }
+.date-picker .dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; padding: 0 4px 4px; }
+.date-picker .dp-week { padding: 4px 0; text-align: center; font-size: 11px; color: var(--muted, #526359); }
+.practice-track.practice-track .date-picker .dp-day { height: 30px; padding: 0; border-radius: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.practice-track.practice-track .date-picker .dp-day.out { color: #a4afa8; }
+.practice-track.practice-track .date-picker .dp-day.today { color: var(--brand-ink); font-weight: 700; }
+.practice-track.practice-track .date-picker .dp-day.sel { background: var(--accent); color: #fff; }
+.practice-track.practice-track .date-picker .dp-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (hover: hover) { .practice-track.practice-track .date-picker :is(.dp-nav, .dp-day:not(.sel), .dp-link):hover { background: #eef1ee; color: inherit; border: 0; } }
+.date-picker .dp-foot { display: flex; gap: 4px; padding: 4px; border-top: 1px solid var(--neutral-soft, #eef1ee); }
+.practice-track.practice-track .date-picker .dp-link { padding: 4px 8px; border-radius: 6px; font-size: 13px; color: var(--muted, #526359); }
+/* Application page: Notion page properties. Name on the left, the value edits where it is */
+.practice-track.practice-track .props { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); margin: 0; }
+.practice-track.practice-track .props .prop { display: contents; }
+.practice-track.practice-track .props dt { display: flex; align-items: center; min-height: 34px; padding-right: 8px; font-size: 13px; color: var(--muted, #526359); }
+.practice-track.practice-track .props dd { position: relative; margin: 0; min-width: 0; border-radius: 6px; }
+.practice-track.practice-track .props dd .cell-edit { min-height: 34px; padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.practice-track.practice-track .props dd .cell-open { align-items: center; padding-right: 6px; border-radius: 6px; }
+.practice-track.practice-track .props dd .prop-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.practice-track.practice-track .props .prop-static { display: block; padding: 6px 8px; }
+.practice-track.practice-track .props .empty, .practice-track.practice-track .title-part .empty { color: var(--placeholder); }
+@media (hover: hover) { .practice-track.practice-track .props dd:hover :is(> .cell-edit, > .cell-open) { background: #eef1ee; } }
+.practice-track.practice-track .props dd.picking > .cell-edit { background: #eef1ee; }
+.practice-track.practice-track .props dd:is(:hover, :focus-within) > .cell-open .open-mark { opacity: 1; }
+/* Text being edited floats over its value, like the table cells */
+.practice-track.practice-track :is(.props dd, .title-part).editing .cell-input { position: absolute; z-index: 5; top: 0; left: 0; width: calc(100% + 16px); min-width: 240px; min-height: 100%;
+  padding: 7px 10px; border: 0; border-radius: 6px; outline: none; background: #fff; font: inherit; resize: vertical;
+  box-shadow: 0 0 0 1px rgba(15, 30, 20, .06), 0 3px 6px rgba(15, 30, 20, .1), 0 9px 24px rgba(15, 30, 20, .16); }
+.practice-track.practice-track .app-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .3em; }
+.practice-track.practice-track .title-part { position: relative; min-width: 0; }
+.practice-track.practice-track .title-part > .cell-edit { display: inline; width: auto; overflow: visible; padding: 0 4px; margin: 0 -4px; border-radius: 6px; font-weight: inherit; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+@media (hover: hover) { .practice-track.practice-track .title-part > .cell-edit:hover { background: #eef1ee; } }
+.practice-track.practice-track .title-part.editing .cell-input { padding: 0 8px; font-size: inherit; font-weight: inherit; line-height: inherit; }
+.practice-track.practice-track .app-head .app-practice + .icon-btn { margin-left: 0; }
+/* One line under a section heading says what the section is for */
+.practice-track.practice-track .section-note { margin: -6px 0 14px; font-size: 13px; color: var(--muted, #526359); }
+.practice-track.practice-track .card-head + .section-note { margin-top: -6px; }
+/* "+ Add …": one quiet line, like the board's "+ New"; the form opens only when asked */
+.practice-track.practice-track .add-line { display: block; width: 100%; min-height: 0; margin-top: 8px; padding: 7px 8px; border: 0; border-radius: 6px; background: none; box-shadow: none; text-align: left; font: inherit; font-size: 14px; color: var(--muted, #526359); cursor: pointer; transform: none; }
+@media (hover: hover) { .practice-track.practice-track .add-line:hover { background: #eef1ee; color: var(--text); border: 0; } }
+.practice-track.practice-track .essays > .add-line { margin-top: 0; }
+.practice-track.practice-track .essay-add .limit { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--muted, #526359); white-space: nowrap; }
+.practice-track.practice-track .essay-add .char-limit { width: 5.5em; }
+@media (max-width: 640px) { .practice-track.practice-track .props { grid-template-columns: 6.5rem minmax(0, 1fr); } }
+/* Passed: a short congratulation */
+.practice-track.practice-track dialog.celebrate { width: min(360px, calc(100vw - 32px)); padding: 28px 24px 22px; border: 0; border-radius: 16px; text-align: center; color: var(--text);
+  box-shadow: 0 0 0 1px rgba(15, 30, 20, .06), 0 12px 40px rgba(15, 30, 20, .22); animation: celebrate-in .28s cubic-bezier(.2, .8, .2, 1.1); }
+.practice-track.practice-track dialog.celebrate::backdrop { background: rgba(20, 30, 24, .32); }
+.practice-track.practice-track .celebrate-burst { font-size: 44px; line-height: 1; margin-bottom: 10px; animation: celebrate-pop .5s .08s cubic-bezier(.2, .8, .2, 1.3) both; }
+.practice-track.practice-track dialog.celebrate h2 { margin: 0 0 6px; font-size: 22px; }
+.practice-track.practice-track dialog.celebrate p { margin: 0 0 20px; color: var(--text-2); line-height: 1.6; }
+.practice-track.practice-track dialog.celebrate p strong { color: var(--text); }
+.practice-track.practice-track dialog.celebrate button { min-width: 120px; }
+@keyframes celebrate-in { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes celebrate-pop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .practice-track.practice-track :is(dialog.celebrate, .celebrate-burst) { animation: none; } }
+.practice-track.practice-track .tag-picker .opt-item { width: 100%; min-height: 30px; margin: 0; border: 0; background: none; box-shadow: none; font: inherit; text-align: left; transform: none; }
+.practice-track.practice-track .tag-picker .opt-item:is(:focus, :focus-visible) { outline: none; background: #eef1ee; }
+@media (hover: hover) { .practice-track.practice-track .tag-picker .opt-item:hover { background: #eef1ee; border: 0; color: inherit; } }
+.practice-track.practice-track .tag-picker .opt-item[aria-disabled="true"] { opacity: .45; cursor: default; }
+.practice-track.practice-track .tag-picker .ctx-group + .opt-item { margin-top: 2px; }
+/* Essay card: the question, its state as one chip, the answer, two saves; older versions folded into History */
+.practice-track.practice-track .essay-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 12px; }
+.practice-track.practice-track .essay-head h3 { flex: 1 1 260px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.practice-track.practice-track .essay-card > textarea { min-height: 180px; }
+.practice-track.practice-track .essay-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.practice-track.practice-track .essay-history { margin-top: 14px; }
+.practice-track.practice-track .essay-history .essay-body { margin-top: 10px; }
+/* A softer primary: light green that fills on hover (Save as Submitted, like the Start button) */
+.practice-track.practice-track button.soft { border-color: #b8ddc4; background: var(--brand-soft); color: var(--brand-ink); }
+@media (hover: hover) { .practice-track.practice-track button.soft:hover:not(:disabled) { border-color: var(--accent); background: var(--accent); color: #fff; } }
+/* Result line: stage, result and date as small field buttons that open the lists and calendar */
+.practice-track.practice-track .result-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding: 8px; border-radius: 10px; background: #f7f8f7; }
+.practice-track.practice-track .field-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 4px 10px; border: 1px solid var(--line, #dbe4dd); border-radius: 8px; background: #fff; box-shadow: none; font: inherit; font-size: 14px; color: var(--text); transform: none; }
+.practice-track.practice-track .field-btn .field-name { font-size: 12px; color: var(--muted, #526359); }
+.practice-track.practice-track .field-btn.on { border-color: var(--accent); }
+@media (hover: hover) { .practice-track.practice-track .field-btn:hover { background: #eef1ee; border-color: var(--line, #dbe4dd); color: var(--text); } }
+.practice-track.practice-track .result-form .result-note { flex: 1 1 200px; min-width: 0; height: 32px; }
+.practice-track.practice-track .result-actions { display: flex; gap: 6px; margin-left: auto; }
+
+/* Session review: the kind and date sit under the name, not in it */
+.practice-track.practice-track .review-head:has(+ .review-meta) { margin-bottom: 4px; }
+.practice-track.practice-track .review-meta { margin: 0 0 16px; font-size: 13px; }
+
+/* The last icon button in a row keeps its tip inside the row, so a hidden tip never makes the page scroll sideways */
+.practice-track.practice-track button.icon-btn[data-tip]:last-child::after { left: auto; right: 0; translate: none; }
+/* Anything that still pokes out sideways (a hidden tip near the edge) is cut off rather than scrolling the page.
+   clip, not hidden: it makes no scroll box, so sticky headers and fixed pickers are untouched */
+.practice-track.practice-track { overflow-x: clip; }
+
+/* 연습 잔디(ADR 0010): 연습한 날은 채운 칸, 아닌 날은 테두리만(색만으로 구분하지 않는다). 오늘은 진한 테두리 */
+.practice-track.practice-track .grass { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 0 0 16px; }
+.practice-track.practice-track .grass-streak { margin: 0; font-size: 16px; font-weight: 600; }
+.practice-track.practice-track .grass-num { font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.practice-track.practice-track .grass-start { color: var(--text-2); }
+.practice-track.practice-track .grass-grid { display: flex; gap: 3px; }
+.practice-track.practice-track .grass-week { display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; }
+.practice-track.practice-track .grass-day { width: 12px; height: 12px; border: 1px solid var(--border); border-radius: 3px; }
+.practice-track.practice-track .grass-day.on { border-color: var(--accent); background: var(--accent); }
+.practice-track.practice-track .grass-day.today { box-shadow: 0 0 0 1px var(--surface), 0 0 0 2.5px var(--text); }
+.practice-track.practice-track .grass-day.future { visibility: hidden; }
+.practice-track.practice-track .grass-note { flex-basis: 100%; margin: 0; }
+
+/* 면접 명찰(ADR 0010): 위에 클립, 초록 띠, 이름. 처음 나올 때만 살짝 떨어지며 흔들리고, 움직임 줄이기면 그대로 놓인다 */
+.practice-track.practice-track .badge-wrap { position: relative; width: fit-content; max-width: min(320px, 100%); margin: 4px 0 16px; padding-top: 7px; transform-origin: 50% 0; }
+.practice-track.practice-track .badge-clip { position: absolute; top: 0; left: 50%; width: 34px; height: 13px; margin-left: -17px; border: 1px solid #b4bcb6; border-radius: 4px; background: linear-gradient(#f4f6f4, #cfd6d1); z-index: 1; }
+.practice-track.practice-track .badge { display: grid; gap: 2px; min-width: 200px; padding: 18px 20px 12px; border: 1px solid var(--border); border-top: 6px solid var(--accent); border-radius: 10px; background: var(--surface); box-shadow: 0 1px 2px #18251e14, 0 4px 12px #18251e0f; text-align: center; }
+.practice-track.practice-track .badge-role { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.practice-track.practice-track .badge-name { font-size: 17px; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.practice-track.practice-track .badge-no { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .practice-track.practice-track .badge-wrap { animation: badge-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes badge-in { from { opacity: 0; transform: translateY(-14px) rotate(-5deg); } 55% { opacity: 1; transform: translateY(0) rotate(2deg); } 80% { transform: rotate(-.8deg); } to { opacity: 1; transform: none; } }
+/* 좁은 화면: 명찰을 한 줄로 줄여 질문 카드를 덜 밀어낸다(역할 글자는 숨김) */
+@media (max-width: 640px) {
+  .practice-track.practice-track .badge-wrap { margin: 2px 0 12px; }
+  .practice-track.practice-track .badge { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; padding: 12px 14px 8px; border-top-width: 4px; text-align: left; }
+  .practice-track.practice-track .badge-role { display: none; }
+  .practice-track.practice-track .badge-name { font-size: 15px; }
+}
+/* 손가락 화면: 표 칸 편집 버튼과 Open이 칸 높이를 다 채워 누르는 곳이 44px 안팎이 되게(겉모습은 같음) */
+@media (pointer: coarse) {
+  .practice-track.practice-track td:has(> .cell-edit, > .cell-open) { padding-block: 0; }
+  .practice-track.practice-track td > .cell-edit, .practice-track.practice-track td > .cell-open > .cell-edit { padding-block: 11px; }
+  .practice-track.practice-track td > .cell-open > .open-mark { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* 손가락 화면: 아이콘 버튼(검색·정렬·숨김·편집·삭제)을 30px에서 40px로(Apple 최소 28, 기본 44; 표·목록 행이 너무 커지지 않게 40) */
+@media (pointer: coarse) {
+  .practice-track.practice-track button.icon-btn { width: 40px; height: 40px; }
+}

@@ -1,5 +1,5 @@
 import {lazy,Suspense} from 'react';
-import {Route,Routes} from 'react-router';
+import {Navigate,Route,Routes,useParams} from 'react-router';
 import FeatureBoundary from './FeatureBoundary';
 import PracticeHome from './pages/PracticeHome';
 import SessionList from './pages/SessionList';
@@ -20,6 +20,8 @@ export function PracticeFeature(){return <FeatureBoundary section="practice"><Ro
  {GazeLab&&<Route path="dev/gaze-lab" element={<Suspense fallback={<p>Loading…</p>}><GazeLab/></Suspense>}/>}
  {GazeDirectionLab&&<Route path="dev/gaze-direction" element={<Suspense fallback={<p>Loading…</p>}><GazeDirectionLab/></Suspense>}/>}
 </Routes></FeatureBoundary>;}
+/** Applications used to open below the board at /track/board/:id: old links go to the application page */
+function OldBoardLink(){const {id}=useParams();return <Navigate to={`/track/${id}`} state={{from:'/track/board'}} replace/>;}
 export function TrackFeature(){return <FeatureBoundary section="track"><Routes>
- <Route index element={<TrackList/>}/><Route path="board" element={<TrackBoard/>}/><Route path="calendar" element={<TrackCalendar/>}/><Route path="stats" element={<StatsPage/>}/><Route path=":id" element={<ApplicationPage/>}/>
+ <Route index element={<TrackList/>}/><Route path="board" element={<TrackBoard/>}/><Route path="board/:id" element={<OldBoardLink/>}/><Route path="calendar" element={<TrackCalendar/>}/><Route path="stats" element={<StatsPage/>}/><Route path=":id" element={<ApplicationPage/>}/>
 </Routes></FeatureBoundary>;}

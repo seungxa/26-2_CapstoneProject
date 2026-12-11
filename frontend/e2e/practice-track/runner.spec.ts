@@ -61,6 +61,8 @@ test("the runner shows one question, a timer and one primary action, then the ne
     const header = await box(page.locator(".runner-head"));
     expect(Math.abs(e.x + e.width - (header.x + header.width))).toBeLessThan(2);
   }
+  // During the interview the Practice sub-menu is hidden so the question comes first
+  await expect(page.getByRole("navigation", { name: "Practice menu" })).toHaveCount(0);
   // The linked application is one line under the header. The materials card is gone
   const linked = page.getByTestId("runner-application");
   await expect(linked).toHaveText("진행 회사 · 백엔드 개발자");
@@ -105,7 +107,9 @@ test("the runner shows one question, a timer and one primary action, then the ne
   await expect(primary(page)).toHaveText("Next Question");
   const followup = page.getByRole("button", { name: "Ask a Follow-up", exact: true });
   await expect(followup).toBeEnabled();
-  expect((await box(primary(page))).x).toBeLessThan((await box(followup)).x);
+  // The primary action comes first: to the left, or above when a narrow screen stacks them
+  const [p, f] = [await box(primary(page)), await box(followup)];
+  expect(p.x < f.x || p.y < f.y).toBe(true);
   expect(await koreanOutsideKo(page)).toEqual([]);
   expect(await noHorizontalScroll(page)).toBe(true);
 
@@ -132,8 +136,10 @@ test("asking for a follow-up shows a waiting status", async ({ page, request }) 
   await ask.click();
 
   // While the question is being made: a status line, and neither way on can be taken twice
-  const waiting = page.getByRole("status").filter({ hasText: "Preparing a follow-up question…" });
-  await expect(waiting).toBeVisible();
+  // The status line is announced from a stable live region; the pause itself shows the same words
+  const waiting = page.getByRole("status").filter({ hasText: "Thinking of a follow-up…" });
+  await expect(waiting).toBeAttached();
+  await expect(page.getByTestId("interview-pause")).toContainText("Thinking of a follow-up…");
   await expect(ask).toBeDisabled();
   await expect(nextQuestion).toBeDisabled();
   expect(await koreanOutsideKo(page)).toEqual([]);
@@ -211,7 +217,7 @@ test("transcription off shows an inline notice", async ({ page, request }) => {
   const [button, line] = [await box(startAnswer(page)), await box(notice)];
   expect(line.y).toBeGreaterThanOrEqual(button.y + button.height - 1);
   expect(line.y - (button.y + button.height)).toBeLessThan(48);
-  await expect(page.locator(".practice-track > *")).toHaveCount(2); // the menu and the page, nothing above the page
+  await expect(page.locator(".practice-track > *")).toHaveCount(1); // only the page: the sub-menu is hidden during an interview, and nothing sits above the page
   expect(line.y).toBeGreaterThan((await box(heading(page, "Question 1 of 1"))).y);
   // It is about recording: choosing Type removes it
   await page.getByRole("radio", { name: "Type", exact: true }).check();
@@ -332,4 +338,19 @@ test("End Practice finishes the practice, after a confirm when questions are lef
   const row = page.getByRole("row").filter({ has: page.locator(`a[href="/practice/sessions/${session.id}"]`) });
   await expect(row).toHaveCount(1);
   await expect(row.getByText("In Progress", { exact: true })).toHaveCount(0);
+  // Practice days on top of History: today is filled and the streak is at least one day
+  const grass = page.getByTestId("practice-grass");
+  await expect(grass.locator(".grass-day.today.on")).toHaveCount(1);
+  await expect(grass.getByRole("img")).toHaveAttribute("aria-label", /\d+ days? in a row\./);
+});
+
+test("in a mock interview the answer clock keeps counting down while recording", async ({ page, request }) => {
+  // Regression: the mic level re-renders every frame, which used to reset the countdown before it ticked
+  await request.put(`${API}/practice/settings`, { data: { consent: true } });
+  const { session } = await seed(request, 1, { mode: "mock", prep_sec: 0, answer_sec: 90 });
+  await page.goto(`/practice/sessions/${session.id}/run`);
+  await startAnswer(page).click();
+  const timer = page.locator(".timer").first();
+  await expect(timer).toHaveText("1:30");
+  await expect(timer).toHaveText(/^1:2[0-8]$/, { timeout: 5000 });
 });

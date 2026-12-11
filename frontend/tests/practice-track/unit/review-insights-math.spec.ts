@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answerMetrics, answerVerdict, sessionInsights, splitPoints, stateName, syllableCount, type ImprovementPoint } from "../../../src/features/practice-track/review/insights";
+import { answerMetrics, answerVerdict, bestLine, sessionInsights, sessionScore, stamps, splitPoints, stateName, syllableCount, type ImprovementPoint } from "../../../src/features/practice-track/review/insights";
 import type { CoachingReport, PracticeAnswer, PracticeSession } from "../../../src/features/practice-track/types";
 
 
@@ -217,4 +217,38 @@ test("an answer's verdict is Needs Work first, then Meets, then Not Judged, else
   expect(answerVerdict(answerMetrics(ans({ transcript: "가", coaching_report: report({ specificity: "판단유보", relevance: "판단유보", consistency: "판단유보" }) }), S))).toBe("판단유보");
   expect(answerVerdict(answerMetrics(ans({ transcript: "가" }), S))).toBe("점검 전");
   expect(["충분", "보완", "판단유보", "점검 전"].map((st) => stateName(st as never))).toEqual(["Meets", "Needs Work", "Not Judged", "Not Checked"]);
+});
+
+
+test.describe("interviewer memo (observed facts only)", () => {
+  test("stamps: a number, within the mock time limit, and a pace near the session average", () => {
+    const answers = [rec(30, "응답 시간을 40% 줄였습니다. 캐시를 썼습니다."), rec(30, "캐시를 도입해 속도를 올렸습니다 그래서 좋았습니다"), rec(30, "팀과 함께 문제를 풀었고 결과가 좋았습니다 정말로요")];
+    const s = sess(answers, { mode: "mock" });
+    const ins = sessionInsights(s);
+    const marks = ins.answers.map((m, i) => stamps(m, answers[i].transcript ?? "", ins.avgSpm));
+    expect(marks[0]).toContain("Numbers");
+    expect(marks[1]).not.toContain("Numbers");
+    expect(marks.every((m) => m.includes("In Time"))).toBe(true);
+  });
+
+  test("no time stamp outside a mock interview, and none when the whole limit was used", () => {
+    const free = sessionInsights(sess([rec(30, "답변")]));
+    expect(stamps(free.answers[0], "답변", free.avgSpm)).not.toContain("In Time");
+    const over = sessionInsights(sess([rec(60, "답변")], { mode: "mock" }));
+    expect(stamps(over.answers[0], "답변", over.avgSpm)).not.toContain("In Time");
+  });
+
+  test("best line is the first sentence with a number, or nothing", () => {
+    expect(bestLine("캐시를 넣었습니다. 응답 시간을 40% 줄였습니다. 3명이 함께 했습니다.")).toBe("응답 시간을 40% 줄였습니다.");
+    expect(bestLine("숫자가 없는 답변입니다.")).toBeNull();
+  });
+
+  test("score counts answered questions and names the answer with the most stamps", () => {
+    const answers = [rec(30, "숫자 없는 답"), rec(30, "2배 빨라졌습니다."), ans()];
+    const ins = sessionInsights(sess(answers));
+    const score = sessionScore(ins, new Map(answers.map((a) => [a.id, a.transcript ?? ""])));
+    expect(score).toEqual({ answered: 2, total: 3, line: `Q${answers[1].order_no} earned the most stamps.` });
+    const none = sessionInsights(sess([rec(30, "숫자 없는 답")]));
+    expect(sessionScore(none, new Map()).line).toBe("Add one number to an answer to earn a stamp.");
+  });
 });

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // 개발 전용 시선 실험실(0단계). 가짜 검출기의 가상 사용자가 화면에 표시된 점·렌즈 안내를 따라 본다.
-// 이 테스트는 배선·흐름·판정 표시를 확인한다. 실제 웹캠 정확도는 확인하지 못한다(docs/progress.md 수동 절차).
+// 이 테스트는 배선·흐름·판정 표시를 확인한다. 실제 웹캠 정확도는 확인하지 못한다(docs/guides/gaze-direction-protocol.md 수동 절차).
 test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop"));
 test.setTimeout(180_000);
 

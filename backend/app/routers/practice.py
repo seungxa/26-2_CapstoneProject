@@ -1,6 +1,7 @@
 """② Practice: 질문은행·맞춤 질문, 모의시험 세션, 녹음·전사, 회고, 코칭·디브리프·재연습, 녹음 동의."""
 import logging
 import random
+import re
 import secrets
 from copy import deepcopy
 from typing import Literal
@@ -9,9 +10,9 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, object_session, selectinload
 
-from .. import coaching, followup_model, llm, storage, stt, taxonomy
+from .. import coaching, followup_model, llm, question_polish, storage, stt, taxonomy
 from ..auth import current_user_id
 from ..config import settings
 from ..db import get_db
@@ -53,6 +54,7 @@ from ..schemas import (
     ReflectionIn,
     SessionIn,
     SessionOut,
+    SessionPatch,
     SessionSummary,
 )
 from ..services import answer_coaching
@@ -119,6 +121,9 @@ def _now() -> datetime:
 def _session_out(s: PracticeSession) -> SessionOut:
     """세션 응답. 다시 연습할 답변과 디브리프 작업이 도는 중인지는 저장하지 않고 응답마다 다시 계산한다."""
     out = SessionOut.model_validate(s)
+    db = object_session(s)
+    if s.application_id and db is not None:
+        out.application_name = _application_names(db, s.user_id, [s.application_id]).get(s.application_id)
     if s.debrief:
         previous = s.debrief.get("input_sha256")
         if previous is None or (not settings.practice_insights_enabled and previous != debrief_fingerprint(s)):
@@ -131,6 +136,16 @@ def _session_out(s: PracticeSession) -> SessionOut:
     out.redrill = weak_answers(s)
     out.debrief_running = debrief_running(s)
     return out
+
+
+def _application_names(db: Session, user_id: str, ids: list[str]) -> dict[str, str]:
+    """지원서 id → '회사 · 직무'. 지원서가 지워졌으면 빠진다(세션 이름은 그때 General Questions가 된다)"""
+    ids = list({i for i in ids if i})
+    if not ids:
+        return {}
+    rows = db.execute(select(Application.id, Application.company, Application.position)
+                      .where(Application.user_id == user_id, Application.id.in_(ids))).all()
+    return {r.id: " · ".join(x for x in (r.company, r.position) if x) for r in rows}
 
 
 def _prefs(db: Session, user_id: str) -> UserSettings | None:
@@ -327,20 +342,33 @@ def delete_question(question_id: str, user_id: str = Depends(current_user_id), d
 def generate(body: GenerateIn, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
     """지원 건(또는 직접 입력한 회사·직무·자소서)으로 맞춤 질문을 만들어 질문은행에 저장."""
     company, position, job_category, essay = body.company, body.position, body.job_category, body.essay_text
+    posting = body.job_description or ""
     if body.application_id:
         app = _own_application(db, user_id, body.application_id)
         company, position, job_category = company or app.company, position or app.position, job_category or app.job_category
         if not essay:
             essay = coaching.essay_text(coaching.snapshot(app, body.essay_basis))
-    if not (company or position or essay):
-        raise HTTPException(422, "Add a company, a job, or an essay to generate questions.")
+        posting = posting or app.job_description or ""
+    if not (company or position or essay or posting or body.profile_items):
+        raise HTTPException(422, "Add a company, a job, an essay, or profile items to generate questions.")
     if not settings.practice_insights_enabled and (body.question_type or body.competency_keys):
         raise HTTPException(409,"Question classification is turned off. Turn it on to use this option.")
-    # 맞춤 질문은 템플릿으로만 만든다(외부 서비스 없음). 분류 선호는 받지만 템플릿 선택에는 쓰지 않는다
-    generated = llm.template_questions(company or "", position or "", essay or "", body.count)
-    # 이미 가진 질문과 문구가 같으면 다시 저장하지 않는다
-    existing = set(db.scalars(select(Question.text).where(Question.user_id == user_id)))
-    generated = [g for g in generated if g["text"] not in existing]
+    # 맞춤 질문은 템플릿으로 만든다(외부 서비스 없음). 분류 선호는 받지만 템플릿 선택에는 쓰지 않는다
+    generated = llm.template_questions(company or "", position or "", essay or "", body.count,
+                                       profile_items=[i.model_dump() for i in body.profile_items], job_description=posting)
+    # 이미 가진 질문은 다시 저장하지 않는다: 문구가 같거나, 같은 인용을 모두 담은 질문(다듬은 질문은 인용을 그대로 둔다)
+    existing = list(db.scalars(select(Question.text).where(Question.user_id == user_id)))
+    seen_text, seen_squashed = set(existing), [re.sub(r"\s+", "", e) for e in existing]
+
+    def seen(text: str) -> bool:
+        quoted = question_polish.quotes(text)
+        return text in seen_text or bool(quoted) and any(all(q in e for q in quoted) for e in seen_squashed)
+
+    generated = [g for g in generated if not seen(g["text"])]
+    # 인용이 든 질문(자소서·공고로 만든 것)만 로컬 모델이 말투를 다듬는다. 검사를 못 넘거나 시간이 다 되면 규칙 질문 그대로
+    quoted = [g for g in generated if question_polish.quotes(g["text"])]
+    for g, p in zip(quoted, question_polish.polish([g["text"] for g in quoted])):
+        g["text"] = p.text
     rows = [
         Question(user_id=user_id, category=g["category"], job_category=job_category, text=g["text"],
                  source="generated", application_id=body.application_id)
@@ -365,7 +393,8 @@ def generate(body: GenerateIn, user_id: str = Depends(current_user_id), db: Sess
 @router.post("/sessions", response_model=SessionOut, status_code=201)
 def create_session(body: SessionIn, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
     application = _own_application(db, user_id, body.application_id)
-    context = coaching.snapshot(application, body.essay_basis, body.job_description)
+    # 공고 본문은 요청에 없으면 지원 건에 저장된 것을 쓴다(꼬리질문·코칭도 같은 공고를 본다)
+    context = coaching.snapshot(application, body.essay_basis, body.job_description or (application.job_description if application else "") or "")
     if body.question_ids:
         ids = [qid for qid in body.question_ids if valid_id(qid)]
         found = {q.id: q for q in db.scalars(_visible_questions(user_id).where(Question.id.in_(ids)))} if ids else {}
@@ -381,6 +410,9 @@ def create_session(body: SessionIn, user_id: str = Depends(current_user_id), db:
             stmt = stmt.where(Question.category.in_(body.categories))
         if body.application_id:
             stmt = stmt.where(or_(Question.application_id == body.application_id, Question.user_id.is_(None)))
+        else:
+            # 지원서 없이 시작하면 일반 면접: 다른 지원서용 질문("네이버에 지원한 이유")은 섞지 않는다
+            stmt = stmt.where(Question.application_id.is_(None))
         if body.job_category:
             stmt = stmt.where(or_(Question.job_category == body.job_category, Question.job_category.is_(None)))
         pool = list(db.scalars(stmt))
@@ -391,6 +423,10 @@ def create_session(body: SessionIn, user_id: str = Depends(current_user_id), db:
         bank = [q for q in pool if not q.user_id]
         random.shuffle(own)
         random.shuffle(bank)
+        # 지원 건을 골랐으면 그 지원서로 가장 최근에 만든 질문(지금 자소서·공고에 맞춘 것)을 먼저
+        if body.application_id:
+            mine = sorted((q for q in own if q.application_id == body.application_id), key=lambda q: q.created_at, reverse=True)
+            own = mine + [q for q in own if q.application_id != body.application_id]
         picked = (own + bank)[: body.count]
         # 모의시험은 실제 면접처럼 자기소개로 시작
         if body.mode == "mock":
@@ -435,6 +471,7 @@ def list_sessions(question_type: list[str] = Query(default=[]), competency_key: 
         .options(selectinload(PracticeSession.answers))
         .order_by(PracticeSession.created_at.desc())
     ).all()
+    names = _application_names(db, user_id, [s.application_id for s in sessions])
     out = []
     for s in sessions:
         keys={k for a in s.answers for k in (a.question_classification or {}).get("competency_keys",[])}
@@ -445,7 +482,8 @@ def list_sessions(question_type: list[str] = Query(default=[]), competency_key: 
             continue
         ratings = [a.self_rating for a in s.answers if a.self_rating]
         out.append(SessionSummary(
-            id=s.id, mode=s.mode, title=s.title, created_at=s.created_at, finished_at=s.finished_at,
+            id=s.id, mode=s.mode, title=s.title, name=s.name, application_name=names.get(s.application_id or ""),
+            created_at=s.created_at, finished_at=s.finished_at,
             answer_count=len(s.answers), recorded_count=sum(1 for a in s.answers if a.recorded_at),
             avg_rating=round(sum(ratings) / len(ratings), 2) if ratings else None,
             competency_keys=sorted({k for a in s.answers for k in (a.question_classification or {}).get("competency_keys",[])}),
@@ -457,6 +495,15 @@ def list_sessions(question_type: list[str] = Query(default=[]), competency_key: 
 @router.get("/sessions/{session_id}", response_model=SessionOut)
 def get_session(session_id: str, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
     return _session_out(_own_session(db, user_id, session_id))
+
+
+@router.patch("/sessions/{session_id}", response_model=SessionOut)
+def rename_session(session_id: str, body: SessionPatch, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    """세션 이름을 바꾼다(History에서 그 자리에서 고친다). 공백뿐이면 이름을 지운다"""
+    s = _own_session(db, user_id, session_id)
+    s.name = (body.name or "").strip() or None
+    db.commit()
+    return _session_out(s)
 
 
 @router.post("/sessions/{session_id}/finish", response_model=SessionOut)

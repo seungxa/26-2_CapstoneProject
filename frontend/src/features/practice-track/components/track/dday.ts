@@ -34,3 +34,9 @@ export function dueOf(app: Pick<Application, "applied_at" | "deadline" | "next_s
   if (before && app.deadline) return { date: app.deadline, kind: "deadline" };
   return null;
 }
+
+/** Which date the Due chip edits: the one it shows, else the deadline before applying and the next step after */
+export function dueField(app: Pick<Application, "applied_at" | "deadline" | "next_step_on" | "status">, today: string): "deadline" | "next_step_on" {
+  const due = dueOf(app, today);
+  return due ? (due.kind === "deadline" ? "deadline" : "next_step_on") : app.applied_at ? "next_step_on" : "deadline";
+}

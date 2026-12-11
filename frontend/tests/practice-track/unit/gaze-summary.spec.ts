@@ -27,10 +27,10 @@ test("switches, the longest down stretch and unknown reasons", () => {
   expect(s.longestDownMs).toBe(500);
   expect(s.unknownMs).toBe(750);
   expect(s.unknownByReason).toEqual({ blink: 250, no_face: 500 });
-  expect(s.byDirection).toEqual({ center: 500, up: 0, down: 1000, left: 0, right: 0 });
+  expect(s.byDirection).toEqual({ center: 500, down: 1000, left: 0, right: 0 });
 });
 
 test("nothing to summarize", () => {
-  expect(summarizeDirections([])).toEqual({ analyzedMs: 0, byDirection: { center: 0, up: 0, down: 0, left: 0, right: 0 },
+  expect(summarizeDirections([])).toEqual({ analyzedMs: 0, byDirection: { center: 0, down: 0, left: 0, right: 0 },
     unknownMs: 0, unknownByReason: {}, switches: 0, longestDownMs: 0 });
 });

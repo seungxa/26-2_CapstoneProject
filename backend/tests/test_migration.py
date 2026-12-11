@@ -44,7 +44,8 @@ def test_upgrade_old_sqlite_database(tmp_path):
                           "practice_answers.question_classification","practice_answers.recording_transcript_sha256","practice_answers.recorded_at", "practice_answers.audio_expires_at",
                           "practice_answers.audio_deleted_at", "practice_sessions.debrief",
                           "practice_sessions.debrief_status", "practice_sessions.debrief_started_at",
-                          "practice_sessions.debrief_heartbeat_at", "practice_sessions.debrief_requested_at"}
+                          "practice_sessions.debrief_heartbeat_at", "practice_sessions.debrief_requested_at",
+                          "practice_sessions.name"}
     insp = inspect(engine)
     assert {"user_settings", "practice_contexts", "answer_coaching", "practice_private_questions"} <= set(
         insp.get_table_names())

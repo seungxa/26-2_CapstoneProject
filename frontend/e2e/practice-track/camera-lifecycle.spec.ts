@@ -65,8 +65,8 @@ for (const latePermission of [false, true]) {
       await expect.poll(detector.requested).toBe(true);
       if (latePermission) await expect.poll(async () => (await camera(page)).permissionPending).toBe(true);
       else await expect.poll(async () => (await camera(page)).live).toBe(1);
-      await page.locator(".practice-track").getByRole("link", { name: "Settings", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+      await page.getByRole("link", { name: "Practice", exact: true }).first().click();
+      await expect(page.getByRole("heading", { name: "Practice", exact: true, level: 1 })).toBeVisible(); // left by the team sidebar: the sub-menu is hidden during an interview
       if (latePermission) await grantCamera(page);
       await expect.poll(async () => (await camera(page)).acquired).toBe(1);
       // 검출기 응답은 아직 붙잡고 있다. 이 시점에 트랙이 살아 있으면 화면을 떠나도 카메라가 켜져 있는 결함이다.

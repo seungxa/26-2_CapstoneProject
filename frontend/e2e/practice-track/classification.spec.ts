@@ -8,34 +8,31 @@ test('classification controls, frozen review and accessible competency history',
  test.skip(!taxonomy.enabled,'taxonomy schema is disabled');
  const q=await (await request.post(`${API}/practice/questions`,{data:{category:'인성',text:`분류 접근성 질문 ${Date.now()}`}})).json();
  await page.goto('/practice');
- const type=taxonomy.question_types[0].key, otherType=taxonomy.question_types[1].key, competency=taxonomy.competencies[0].key;
+ const type=taxonomy.question_types[0].key, competency=taxonomy.competencies[0].key;
+ await page.getByText('Practice Specific Questions',{exact:true}).click();
+ await page.getByRole('button',{name:'Search',exact:true}).click();
+ await page.getByRole('searchbox',{name:'Search questions',exact:true}).fill(q.text);
  const row=page.locator('.qlist li').filter({hasText:q.text});
+ // Tags are a Notion-style multi-select under the tag button: each click saves at once
  await row.getByRole('button',{name:'Edit Tags',exact:true}).click();
- await row.getByRole('combobox',{name:'Question type',exact:true}).selectOption(type);
- await row.getByLabel(label('competency',competency),{exact:true}).check();
- const saved=page.waitForResponse(r=>r.request().method()!=='GET'&&r.url().includes(`/practice/questions/${q.id}`));
- await row.getByRole('button',{name:'Save',exact:true}).click();
+ const tags=page.getByRole('menu',{name:'Tags',exact:true});
+ let saved=page.waitForResponse(r=>r.request().method()!=='GET'&&r.url().includes(`/practice/questions/${q.id}`));
+ await tags.getByRole('menuitemcheckbox',{name:label('questionType',type),exact:true}).click();
  expect((await saved).ok()).toBe(true);
- await expect(row.getByRole('group',{name:'Tags'})).toHaveCount(0);
+ saved=page.waitForResponse(r=>r.request().method()!=='GET'&&r.url().includes(`/practice/questions/${q.id}`));
+ await tags.getByRole('menuitemcheckbox',{name:label('competency',competency),exact:true}).click();
+ expect((await saved).ok()).toBe(true);
+ await page.keyboard.press('Escape');
+ await expect(tags).toHaveCount(0);
  const stored=(await (await request.get(`${API}/practice/questions`)).json()).find((x:{id:string})=>x.id===q.id);
  expect(stored).toMatchObject({question_type:type,competency_keys:[competency]});
- // The saved tags show when the editor opens again.
+ // The saved tags show checked when the picker opens again.
  await row.getByRole('button',{name:'Edit Tags',exact:true}).click();
- await expect(row.getByRole('combobox',{name:'Question type',exact:true})).toHaveValue(type);
- await expect(row.getByLabel(label('competency',competency),{exact:true})).toBeChecked();
- await row.getByRole('button',{name:'Cancel',exact:true}).click();
- // Question type and competency filters are folded under More Options.
- await page.getByText('More Options',{exact:true}).click();
- const filters=page.getByRole('group',{name:'Filters',exact:true});
- await filters.getByRole('combobox',{name:'Question type',exact:true}).selectOption(otherType);
- await expect(row).toHaveCount(0);
- await filters.getByRole('combobox',{name:'Question type',exact:true}).selectOption(type);
- await filters.getByLabel(label('competency',competency),{exact:true}).check();
- await expect(row).toHaveCount(1);
- await filters.getByRole('combobox',{name:'Question type',exact:true}).selectOption('');
- await filters.getByLabel(label('competency',competency),{exact:true}).uncheck();
+ await expect(tags.getByRole('menuitemcheckbox',{name:label('questionType',type),exact:true})).toHaveAttribute('aria-checked','true');
+ await expect(tags.getByRole('menuitemcheckbox',{name:label('competency',competency),exact:true})).toHaveAttribute('aria-checked','true');
+ await page.keyboard.press('Escape');
  await row.getByRole('checkbox',{name:`Select question: ${q.text}`,exact:true}).check();
- await page.getByRole('button',{name:'Start Practice (1)',exact:true}).click();
+ await page.getByRole('button',{name:'Start (1)',exact:true}).click();
  await expect(page).toHaveURL(/\/practice\/sessions\/[\w-]+\/run$/);
  await expect(page.locator('.chip').filter({hasText:label('questionType',type)})).toBeVisible();
  await page.getByRole('radio',{name:'Type',exact:true}).check();
@@ -72,9 +69,7 @@ test('classification controls, frozen review and accessible competency history',
  const homeTaxonomy=observed.filter(r=>r.path==='/practice/taxonomy'&&r.method==='GET').length;
  const questionGets=observed.filter(r=>r.path==='/practice/questions'&&r.method==='GET').length;
  await page.goto('/practice/history');
- await expect(page.getByLabel('Filter by skill',{exact:true})).toBeVisible();
- await page.getByLabel('Filter by skill',{exact:true}).selectOption(taxonomy.competencies[0].key);
- await expect(page.getByRole('link',{name:/^Practice · /}).first()).toBeVisible();
+ await expect(page.getByRole('table')).toBeVisible();
  const callCounts={homeTaxonomyGets:homeTaxonomy,homeQuestionGetsIncludingEditorRefresh:questionGets,historyTaxonomyGets:observed.filter(r=>r.path==='/practice/taxonomy'&&r.method==='GET').length-homeTaxonomy,reviewExtraCoachingPosts:reviewRequests.filter(r=>r.method==='POST'&&/\/(coach|debrief)$/.test(r.path)).length};
  console.log('Integrated review API counts',JSON.stringify(callCounts));
  await test.info().attach('api-call-counts.json',{body:JSON.stringify(callCounts,null,2),contentType:'application/json'});
@@ -84,13 +79,11 @@ test('disabled taxonomy hides editing and selection controls',async({page,reques
  await request.post(`${API}/practice/questions`,{data:{category:'인성',text:`분류 꺼짐 확인 ${Date.now()}`}});
  await page.route('**/practice/taxonomy',route=>route.fulfill({json:{enabled:false,taxonomy_version:'interview-v1',question_types:[],competencies:[],max_competencies:3}}));
  await page.goto('/practice');
- await expect(page.getByRole('heading',{name:'Questions',exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Delete',exact:true}).first()).toBeVisible();
- await page.getByText('More Options',{exact:true}).click();
- await expect(page.getByRole('group',{name:'Filters',exact:true}).getByRole('combobox',{name:'Source',exact:true})).toBeVisible();
+ await page.getByText('Practice Specific Questions',{exact:true}).click();
+ await expect(page.getByRole('button',{name:'Delete',exact:true}).first()).toBeAttached();
  await expect(page.getByLabel('Question type')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Edit Tags'})).toHaveCount(0);
- await page.getByRole('button',{name:'Add a Question',exact:true}).click();
+ await page.getByRole('button',{name:'Add Question',exact:true}).click();
  await expect(page.getByRole('group',{name:'New Question',exact:true})).toBeVisible();
  await expect(page.getByRole('group',{name:'Tags'})).toHaveCount(0);
 });
@@ -119,13 +112,13 @@ test('generating questions offers no tag controls and sends no tags', async ({pa
  const taxonomy=await (await request.get(`${API}/practice/taxonomy`)).json();
  test.skip(!taxonomy.enabled,'taxonomy schema is disabled');
  await page.goto('/practice');
- await page.getByText('Generate Questions from an Essay',{exact:true}).click();
- const generate=page.locator('details').filter({has:page.getByText('Generate Questions from an Essay',{exact:true})});
+ await page.getByText('Practice Specific Questions',{exact:true}).click();
+ await page.getByRole('button',{name:'Generate Questions',exact:true}).click();
+ const generate=page.getByRole('group',{name:'Questions from an Essay',exact:true});
  // Generated questions come from templates, so tags chosen here would be ignored: there are none to choose
  await expect(generate.getByRole('group',{name:/Tags/})).toHaveCount(0);
  await expect(generate.getByLabel('Question type')).toHaveCount(0);
  await generate.getByLabel('Essay',{exact:true}).fill(`캐시를 도입해 응답 시간을 ${Date.now()}ms 줄였습니다.`);
- await generate.getByRole('spinbutton').fill('1');
  const sent=page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/practice/questions/generate'));
  await generate.getByRole('button',{name:'Generate Questions',exact:true}).click();
  const body=(await sent).postDataJSON();

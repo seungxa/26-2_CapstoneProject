@@ -112,6 +112,8 @@ class PracticeSession(Base):
     user_id: Mapped[str] = mapped_column(ID, index=True)
     mode: Mapped[str] = mapped_column(String(10))
     title: Mapped[str] = mapped_column(String(200))
+    # 사용자가 붙인 이름. 비면 화면이 종류와 시각으로 이름을 만든다(title은 종류 판단에 쓰여 그대로 둔다)
+    name: Mapped[str | None] = mapped_column(String(120))
     application_id: Mapped[str | None] = mapped_column(ID)
     prep_sec: Mapped[int] = mapped_column(Integer, default=30)
     answer_sec: Mapped[int] = mapped_column(Integer, default=90)
@@ -262,6 +264,8 @@ class Application(Base):
     deadline: Mapped[date | None] = mapped_column(Date)
     next_step_on: Mapped[date | None] = mapped_column(Date)
     next_step: Mapped[str | None] = mapped_column(Text)
+    # 공고 본문(supabase/migrations/20261209_application_job_description.sql): 맞춤 질문의 근거
+    job_description: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(10), default="web")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)

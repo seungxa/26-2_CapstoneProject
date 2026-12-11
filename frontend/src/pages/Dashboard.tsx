@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router'
 import WorkspaceIcon from '../components/WorkspaceIcon'
 
@@ -9,6 +10,9 @@ const tools = [
   { path: 'practice', tab: '03 / PRACTICE', title: 'Practice', text: 'Rehearse interviews and review your previous sessions.', go: 'Start practicing' },
   { path: 'track', tab: '04 / TRACK', title: 'Track', text: 'Manage your applications, stages, and deadlines.', go: 'Open tracker' },
 ] as const
+
+// Practice·Track summary (upcoming deadlines, application counts, last practice). Renders nothing when signed out
+const HomeSummary = lazy(() => import('../features/practice-track/home/HomeSummary'))
 
 function Arrow() {
   return <span className="l-arr"><WorkspaceIcon name="arrow" /></span>
@@ -28,6 +32,8 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      <div className="dash-summary"><Suspense fallback={null}><HomeSummary /></Suspense></div>
 
       <section className="dash-tools">
         <span className="l-label">THE TOOLKIT</span>

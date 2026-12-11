@@ -3,9 +3,10 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { API, DEV_USER_ID, docScreenshotPath, recordingsDir } from "./env";
 
-async function seed(request: APIRequestContext, mode: "free" | "mock" = "free") {
-  // 녹음 동의가 없는 상태에서 시작한다(글 답변은 동의 없이, 녹음은 동의 패널을 거쳐야 한다)
-  await request.put(`${API}/practice/settings`, { data: { consent: false } });
+async function seed(request: APIRequestContext, mode: "free" | "mock" = "free", { revoke = true } = {}) {
+  // 녹음 동의가 없는 상태에서 시작한다(글 답변은 동의 없이, 녹음은 동의 패널을 거쳐야 한다).
+  // 새 사용자는 처음부터 동의가 없으니 철회하지 않는다(철회는 '지운 시각'을 남긴다)
+  if (revoke) await request.put(`${API}/practice/settings`, { data: { consent: false } });
   const suffix = `${Date.now()}-${Math.random()}`;
   const app = await (await request.post(`${API}/track/applications`, { data: {
     company: "검증용 소프트웨어", position: "백엔드 개발자", job_category: "개발",
@@ -29,11 +30,12 @@ test("submitted source → text answer → follow-up → evidence review → foc
   const { app } = await seed(request);
   await page.goto(`/practice?application=${app.id}`);
   await expect(page.getByRole("combobox", { name: "Application", exact: true })).toHaveValue(app.id);
-  await page.getByText("Generate Questions from an Essay", { exact: true }).click();
-  const generate = page.locator("details").filter({ has: page.getByText("Generate Questions from an Essay", { exact: true }) });
-  await generate.getByRole("spinbutton").fill("1");
-  await generate.getByRole("button", { name: "Generate Questions", exact: true }).click();
-  await page.getByRole("button", { name: "Start Practice (1)", exact: true }).click();
+  // One generated question keeps the flow short (the page asks for its usual number)
+  await page.route("**/practice/questions/generate", (route) => route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), count: 1 }) }));
+  await page.getByText("Practice Specific Questions", { exact: true }).click();
+  await page.getByRole("button", { name: "Generate Questions", exact: true }).click();
+  await page.getByRole("group", { name: "Questions from an Essay", exact: true }).getByRole("button", { name: "Generate Questions", exact: true }).click();
+  await page.getByRole("button", { name: "Start (1)", exact: true }).click();
   // The runner names the linked application in one line. The frozen essay basis is checked through the session
   await expect(page.getByTestId("runner-application")).toHaveText("검증용 소프트웨어 · 백엔드 개발자");
   await expect(page.getByRole("heading", { name: "Practice Materials" })).toHaveCount(0);
@@ -124,8 +126,9 @@ test("recording upload failure retains audio for retry and blocks advancing", as
   await expect(page.getByRole("button", { name: "Retry Saving Recording" })).toHaveCount(0);
   await page.getByLabel("Transcript (editable)", { exact: true }).fill("직접 입력한 녹음 답변입니다.");
   await page.getByRole("button", { name: "Finish & Review" }).click();
-  await expect(page.locator("audio")).toHaveCount(1);
+  // The answer card is folded; its player appears when it opens
   await page.locator("details.answer-card > summary").click();
+  await expect(page.locator("audio")).toHaveCount(1);
   await expect(page.locator("audio")).toBeVisible();
   await expect(page.getByLabel("Transcript", { exact: true })).toHaveValue("직접 입력한 녹음 답변입니다.");
   // 서버는 이번 실행의 임시 녹음 폴더에 저장했다(개발용 backend/recordings/가 아니라)
@@ -172,8 +175,15 @@ test("permanent audio error can recover to text and unfinished last answer can r
   expect(saved.finished_at).toBeTruthy();
 });
 
-test("recorded answer can retry transcription and display returned Korean text", async ({ page, request }) => {
-  const { session } = await seed(request);
+test("recorded answer can retry transcription and display returned Korean text", async ({ page, playwright }) => {
+  // Its own user, never revoked: revoking consent deletes every recording made "before" that moment. When the WSL
+  // clock stepped back between a revoke and the upload, the server judged the new recording as made before the
+  // delete and dropped it (Retry Transcription never appeared). A fresh user starts without consent and has no
+  // earlier delete for the clock to collide with.
+  const user = { "X-User-Id": crypto.randomUUID() };
+  const request = await playwright.request.newContext({ extraHTTPHeaders: user });
+  await page.setExtraHTTPHeaders(user);
+  const { session } = await seed(request, "free", { revoke: false });
   const aid = session.answers[0].id;
   // The e2e server has transcription off, which hides Retry Transcription; this test needs it on
   await page.route(`**/health`, (route) => route.fulfill({ json: { ok: true, auth_disabled: true, stt: { provider: "local", available: true, model: null, state: "ready", error: null } } }));
@@ -192,6 +202,7 @@ test("recorded answer can retry transcription and display returned Korean text",
   await page.getByRole("button", { name: "Retry Transcription" }).click();
   await expect(page.getByLabel("Transcript (editable)", { exact: true })).toHaveValue(text);
   await expect(page.getByRole("button", { name: "Ask a Follow-up" })).toBeEnabled();
+  await request.dispose();
 });
 
 test('saving an edited answer holds End Practice until the real PATCH completes',async({page,request})=>{
