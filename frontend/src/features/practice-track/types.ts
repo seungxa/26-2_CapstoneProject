@@ -170,6 +170,10 @@ export interface PracticeSession {
   id: string;
   mode: "free" | "mock";
   title: string;
+  /** The user's own name for the session; none means kind · time */
+  name?: string | null;
+  /** The linked application as "company · position", the default name */
+  application_name?: string | null;
   application_id: string | null;
   prep_sec: number;
   answer_sec: number;
@@ -191,6 +195,9 @@ export interface SessionSummary {
   id: string;
   mode: "free" | "mock";
   title: string;
+  name?: string | null;
+  /** The linked application as "company · position", the default name */
+  application_name?: string | null;
   created_at: string;
   finished_at: string | null;
   answer_count: number;
@@ -233,6 +240,7 @@ export interface ApplicationCreate {
   deadline?: string | null;
   next_step_on?: string | null;
   next_step?: string | null;
+  job_description?: string | null;
 }
 
 /** PATCH /track/applications/{id} 요청(backend ApplicationPatch). 보낸 필드만 바꾼다.
@@ -249,6 +257,7 @@ export interface ApplicationPatch {
   deadline?: string | null;
   next_step_on?: string | null;
   next_step?: string | null;
+  job_description?: string | null;
 }
 
 export interface StageEvent {
@@ -280,6 +289,8 @@ export interface EssayItem {
 }
 
 export interface ApplicationDetail extends Application {
+  /** Pasted job posting: questions made from this application quote it */
+  job_description?: string | null;
   events: StageEvent[];
   essay_items: EssayItem[];
 }

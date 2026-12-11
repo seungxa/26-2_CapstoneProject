@@ -3,24 +3,24 @@ import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, api } from "../api";
 import IntegratedCoaching, { AnswerGuidance, CompetencyPanel } from "../components/IntegratedCoaching";
 import { FrozenClassification } from "../components/ClassificationControls";
+import { Crumbs } from "../components/Crumbs";
 import VoiceDelivery from "../components/VoiceReportCard";
 import CameraDelivery from "../components/VideoReportCard";
 import { clearSessionVoice, clearVoiceSegment } from "../delivery/voice";
 import Stars from "../components/Stars";
+import { IconButton } from "../components/IconButton";
 import CoachingPanel from "../components/CoachingPanel";
 import ConsentPanel from "../components/ConsentPanel";
 import InterviewContext from "../components/InterviewContext";
 import ReviewInsights from "../components/ReviewInsights";
-import { label, langOf, needsWorkReason, reasonLabel } from "../labels";
+import { label, langOf, needsWorkReason, reasonLabel, sessionKind, sessionName } from "../labels";
 import { integratedCoaching, localDeliveryFacts } from "../review/coaching";
-import { answerVerdict, sessionInsights, stateName, type AnswerMetrics } from "../review/insights";
+import { answerVerdict, bestLine, sessionInsights, sessionScore, stamps, stateName, type AnswerMetrics, type Stamp } from "../review/insights";
 import type { CoachingRubric, InterviewContext as Context, PracticeAnswer, PracticeSession, PracticeSettings } from "../types";
 import { clearSessionVideo, clearVideoSegment } from "../video/metrics";
 
 const POLL_MS = 2500;
 const POLL_GIVE_UP_MS = 120_000;
-/** Said once, in the Summary (design 4.2 rule 7) */
-const LIMIT_LINE = "Rule-based checks, not a hiring assessment.";
 
 /** 자동 삭제까지 남은 날짜(올림) */
 const daysLeft = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
@@ -49,7 +49,18 @@ function recordingNote(a: PracticeAnswer, hasTranscript: boolean, retryable: boo
   return null;
 }
 
-function AnswerCard({ a, verdict, context, rubric, onChange, onReload, sessionId, onReportsChanged, onTranscriptDirty, staleForDraft, hasEarlierDraft, retryable }: {
+/** Interviewer's memo: a stamp per observed fact and a pen circle around the line with a number. Hidden when there's nothing to mark */
+function InterviewerMemo({ marks, line }: { marks: Stamp[]; line: string | null }) {
+  if (!marks.length && !line) return null;
+  return (
+    <div className="memo">
+      {marks.length > 0 && <ul className="plain stamps" aria-label="Notes">{marks.map((k) => <li key={k} className="stamp">{k}</li>)}</ul>}
+      {line && <p className="best-line"><span className="small muted">Best Line</span> <span className="pen-circle" lang="ko">{line}</span></p>}
+    </div>
+  );
+}
+
+function AnswerCard({ a, verdict, marks, context, rubric, onChange, onReload, sessionId, onReportsChanged, onTranscriptDirty, staleForDraft, hasEarlierDraft, retryable }: {
   retryable:boolean;
   onTranscriptDirty:(id:string,dirty:boolean)=>void;
   staleForDraft:boolean;
@@ -58,6 +69,7 @@ function AnswerCard({ a, verdict, context, rubric, onChange, onReload, sessionId
   onReportsChanged:()=>void;
   a: PracticeAnswer;
   verdict: string;
+  marks: Stamp[];
   context: Context | null;
   rubric: CoachingRubric | null;
   onChange: (a: PracticeAnswer) => void;
@@ -169,8 +181,10 @@ function AnswerCard({ a, verdict, context, rubric, onChange, onReload, sessionId
         <div className="row small answer-tags">
           <span className="chip">{label("category", a.question.category)}</span>
           {a.parent_answer_id && a.question_classification?.question_role !== "followup" && <span className="chip accent">Follow-up</span>}
+          <FrozenClassification snapshot={a.question_classification}/>
         </div>
-        <FrozenClassification snapshot={a.question_classification}/>
+
+        {!staleForDraft && !transcriptDirty && <InterviewerMemo marks={marks} line={bestLine(a.transcript ?? "")} />}
 
         <section className="answer-section">
           <h3 id={`${ids}-transcript`}>Transcript</h3>
@@ -431,6 +445,9 @@ export default function SessionReview() {
   const needsWork = ins.answers.filter((m) => Object.values(m.statuses).includes("보완")).length;
   const ratings = ins.answers.flatMap((m) => (m.rating != null ? [m.rating] : []));
   const avgRating = ratings.length ? ratings.reduce((t, r) => t + r, 0) / ratings.length : null;
+  const transcripts = new Map(view.answers.map((a) => [a.id, a.transcript?.trim() ?? ""]));
+  const marks = new Map(ins.answers.map((m) => [m.id, stamps(m, transcripts.get(m.id) ?? "", ins.avgSpm)]));
+  const score = sessionScore(ins, transcripts);
   const weak = view.redrill.length;
   const next = coaching.actions[0];
   const d = view.debrief_status === "done" ? view.debrief : null;
@@ -446,19 +463,26 @@ export default function SessionReview() {
 
   return (
     <div className="review" onClickCapture={openLinkedAnswer}>
+      <Crumbs fallback="/practice/history" current={sessionName(s)} />
       <div className="review-head">
-        <h1>Practice · {when(s.created_at)}</h1>
+        <h1 lang={langOf(sessionName(s))}>{sessionName(s)}</h1>
         {!s.finished_at && <Link className="btn" to={`/practice/sessions/${s.id}/run`}>{remaining > 0 ? `Continue Practice (${remaining} Left)` : "Finish Practice"}</Link>}
-        <button className="danger" onClick={removeSession}>Delete</button>
+        <IconButton icon="trash" label="Delete Practice" danger className="always" onClick={removeSession} />
       </div>
-      {s.mode === "mock" && <p className="small muted review-mode">Mock interview · {s.prep_sec}s to prepare · {s.answer_sec}s per answer</p>}
+      <p className="muted review-meta">{sessionKind(s)} · <time dateTime={s.created_at}>{new Date(s.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></p>
       {err && <p className="err" role="alert">{err}</p>}
       {refreshError && <div data-testid="review-refresh-error" className="err row" role="alert"><span className="grow">Couldn't reload the review. {refreshError}</span><button disabled={refreshBusy} onClick={reload}>Reload Review</button></div>}
 
       <section className="card review-summary" aria-labelledby={summaryTitle}>
         <h2 id={summaryTitle}>Summary</h2>
+        {!paused && score.answered > 0 && (
+          <p className="score" data-testid="summary-score">
+            <span className="score-num">{score.answered}<span>/{score.total}</span></span> <span className="score-unit">answered</span>
+            <span className="score-line">{score.line}</span>
+          </p>
+        )}
         <p className="summary-counts" data-testid="summary-counts">
-          {answered === 0 ? "No answers yet." : `${plural(answered, "answer")} · ${needsWork} ${needsWork === 1 ? "needs" : "need"} work${avgRating != null ? ` · Avg. self-rating ${avgRating.toFixed(1)}` : ""}`}
+          {answered === 0 ? "No answers yet." : `${needsWork} ${needsWork === 1 ? "needs" : "need"} work${avgRating != null ? ` · Avg. self-rating ${avgRating.toFixed(1)}` : ""}`}
         </p>
         {status === "pending" && (lost || gaveUp
           ? <div className="row small warn-text"><span className="grow">{lost ? "Checking your answers stopped before it finished." : "Checking your answers is taking longer than usual."}</span><button disabled={debriefBusy} onClick={retryDebrief}>Try Again</button></div>
@@ -479,7 +503,6 @@ export default function SessionReview() {
           {!weak && answered > 0 && !paused && <span className="small muted">Nothing to practice again yet.</span>}
         </div>
         {redrillErr && <p className="err" role="alert">{redrillErr}</p>}
-        <p className="small muted summary-limit">{LIMIT_LINE}</p>
         {lesson && (
           <p className="summary-lesson" data-testid="summary-lesson">
             Earlier AI review: <span lang={langOf(lesson)}>“{lesson}”</span>
@@ -532,7 +555,7 @@ export default function SessionReview() {
 
       <section aria-label="Answers" className="answer-list">
         {s.answers.map((a) => (
-          <AnswerCard key={a.id} retryable={!sttOff} verdict={verdictName(a, metrics.get(a.id))} onTranscriptDirty={onTranscriptDirty} staleForDraft={a.order_no>=firstDirtyOrder} hasEarlierDraft={a.order_no>firstDirtyOrder} sessionId={s.id} onReportsChanged={()=>refreshDelivery(v=>v+1)} a={a} context={s.context_snapshot} rubric={rubric} onChange={onAnswer} onReload={reload} />
+          <AnswerCard key={a.id} retryable={!sttOff} verdict={verdictName(a, metrics.get(a.id))} marks={marks.get(a.id) ?? []} onTranscriptDirty={onTranscriptDirty} staleForDraft={a.order_no>=firstDirtyOrder} hasEarlierDraft={a.order_no>firstDirtyOrder} sessionId={s.id} onReportsChanged={()=>refreshDelivery(v=>v+1)} a={a} context={s.context_snapshot} rubric={rubric} onChange={onAnswer} onReload={reload} />
         ))}
       </section>
     </div>

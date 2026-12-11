@@ -1,5 +1,5 @@
 /** 시선 분석(G)의 잠정 기준값. 실제 웹캠 측정 전에는 맞는지 모르므로 한곳에 모아 두고 0단계 시험 뒤 조정한다
- *  (설계: docs/superpowers/specs/2026-11-01-g-gaze-calibration-design.md 5·7·8·10·13절). */
+ *  (옛 설계서는 git 이력에 있다). */
 
 /** 표본 주기 후보(초당 횟수). 4는 기존 D 주기이고 10·15는 측정으로 고를 후보다 */
 export const RATES = [4, 10, 15] as const;
@@ -46,12 +46,24 @@ export const FEASIBILITY = {
   grade: { offE50: 0.15, offValid: 0.6, lowE50: 0.08, lowValid: 0.8, minGridPoints: 7 },
 };
 
-/** 시선 방향(C1·C5)의 잠정 기준값. 실험실(/dev/gaze-direction) 실측 뒤 조정한다
- *  (설계: docs/practice-track/2026-11-14-local-ai-gaze-direction-design.md 4.3절).
- *  alphaX·alphaY: 고개 특징(hx·hy)을 홍채 특징(ex·ey) 단위로 바꾸는 계수(합성 얼굴 기하의 비율에서 정한 초기값).
- *  enter: 가장자리 점까지의 거리에 대한 비율이 이 값 이상이면 그 방향. minSeparation: 기준 잡기에서 방향 거리 ≥ 점 안 흩어짐의 이 배수 */
-export const DIRECTION = { alphaX: 0.8, alphaY: 1.7, enter: 0.5, minSeparation: 3, smoothMs: 750,
-  settleMs: 700, collectMs: 1300, calibrateHz: 10, trialHz: 4,
+/** 시선 방향(C1·C5)의 잠정 기준값. 입력은 MediaPipe의 고개 각도(도)와 눈 방향·감김 점수(0~1)다(signals.ts).
+ *  (결정: docs/adr/0006-gaze-direction-head-and-eyes.md)
+ *  판정(direction.ts): 왼쪽·오른쪽은 고개와 눈을 따로 보고, 어느 하나라도 정면 기준에서 그쪽으로 문턱을 넘으면 그 방향이다.
+ *  고개 문턱은 기준 잡기에서 그 점을 볼 때 고개가 움직인 만큼의 hitFraction(최소 headHitMinDeg),
+ *  눈 문턱은 기준 잡기의 눈 변화가 eyeSeparated 이상이면 그 변화의 hitFraction(최소 eyeMin), 아니면 eyeDefault.
+ *  '아래'는 화면 아래쪽이 아니라 책상(대본·키보드)이다. 책상을 읽으면 눈꺼풀이 내려가 감김 점수가 크게 오른다
+ *  (2026-12-04 실측: 책상 0.44~0.56, 화면 어디를 봐도 0.14 이하). 고개 숙임은 보조로만 본다: 기준 잡기 뒤 자세가
+ *  4~9도 가라앉아서, 작은 숙임 문턱은 정면을 '아래'로 만들었다(같은 실측).
+ *  단위가 도·점수라 기기마다 다시 맞추는 계수는 없다(이전 홍채·코 기하 방식은 기기마다 계수가 4~7배 달랐다). */
+export const DIRECTION = { headMinDeg: 4, headHitMinDeg: 3, eyeMin: 0.08, eyeSeparated: 0.16, eyeDefault: 0.3, hitFraction: 0.5,
+  /** 아래(책상): 감김 점수 상승 문턱 = 기준 잡기 상승의 hitFraction(최소 lidMin), 상승이 lidMin 미만이면 lidDefault.
+   *  고개 숙임 문턱 = 기준 잡기 숙임의 downHeadFraction(최소 downHeadMinDeg). 둘 다 작으면(숙임 < downSeparatedDeg) 기준 잡기 실패 */
+  lidMin: 0.15, lidDefault: 0.3, downHeadFraction: 0.7, downHeadMinDeg: 12, downSeparatedDeg: 8,
+  /** 감김 점수가 이 이상이면 눈을 감은 것(고개 숙임으로 '아래'가 아니면 판정 못 함) */
+  blinkClosed: 0.85,
+  smoothMs: 750, settleMs: 700, collectMs: 1300, calibrateHz: 10, trialHz: 4,
+  /** 실험실에서 점이 나타난 뒤 버리는 시간: 700ms는 눈을 옮기기에 빠듯했다 */
+  labSettleMs: 1200,
   /** 방향 시행 하나에 이보다 적은 프레임이 오면(탭이 가려짐·카메라 끊김) 그 실행은 무효 */
   minTrialFrames: 3 } as const;
 /** 방향 실험 한 번의 통과 기준(잠정)과 3회 판정 규칙 */

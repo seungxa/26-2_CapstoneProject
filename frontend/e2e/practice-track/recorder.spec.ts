@@ -40,8 +40,8 @@ test("permission granted after leaving the interview releases the microphone at 
   await page.goto(`/practice/sessions/${session.id}/run`);
   await page.getByRole("button", { name: "Start Answer", exact: true }).click();
   await expect.poll(async () => (await mic(page)).calls).toBe(1);
-  await page.locator(".practice-track").getByRole("link", { name: "Settings", exact: true }).click(); // 권한 응답 전에 면접 화면을 떠난다
-  await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Practice", exact: true }).first().click(); // 권한 응답 전에 면접 화면을 떠난다
+  await expect(page.getByRole("heading", { name: "Practice", exact: true, level: 1 })).toBeVisible(); // left by the team sidebar: the sub-menu is hidden during an interview
   await grant(page);
   await expect.poll(async () => (await mic(page)).streams).toBe(1);
   await expect.poll(async () => (await mic(page)).live).toBe(0);

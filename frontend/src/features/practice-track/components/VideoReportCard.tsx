@@ -11,11 +11,12 @@ const sec = (ms: number) => {
 };
 const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "–");
 
-const DIRECTION_NAME = { center: "Center", up: "Up", down: "Down", left: "Left", right: "Right" } as const;
-const UNKNOWN_NAME: Record<string, string> = { blink: "eyes closed", pose_changed: "moved from the calibrated position", no_face: "face not found",
-  eyes_outside: "eyes out of view", eyes_unreliable: "eyes hard to track", invalid_resolution: "camera size unknown", nonfinite_geometry: "bad readings" };
+const DIRECTION_NAME = { center: "Center", down: "Down", left: "Left", right: "Right" } as const;
+const UNKNOWN_NAME: Record<string, string> = { blink: "eyes closed", no_face: "face not found", no_signals: "head and eye readings missing",
+  // Summaries saved before 2026-12 may still carry these reasons
+  pose_changed: "moved from the calibrated position", eyes_outside: "eyes out of view", eyes_unreliable: "eyes hard to track" };
 
-/** Where the eyes and head pointed during the answer, against the 10-second calibration (C4) */
+/** Where the eyes and head pointed during the answer, against the short calibration (C4). Looking up counts as center */
 function GazeDirection({ g }: { g: GazeSummary }) {
   const measured = g.analyzedMs;
   const reason = Object.entries(g.unknownByReason).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0];
@@ -32,7 +33,6 @@ function GazeDirection({ g }: { g: GazeSummary }) {
         <dt>Direction changes</dt><dd data-metric="gaze-switches">{g.switches}</dd>
       </dl>
       {down >= 0.15 && <p className="small">Down {Math.round(down * 100)}%: this may be time spent reading notes or the keyboard.</p>}
-      <p className="small muted">Screen and camera aren't told apart. This isn't a score.</p>
     </div>
   );
 }

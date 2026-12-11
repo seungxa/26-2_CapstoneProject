@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, api } from "../api";
+import { InterviewBadge } from "../components/InterviewBadge";
 import { FrozenClassification } from "../components/ClassificationControls";
 import { saveVoiceSegment, clearVoiceSegment, type DeliverySummary } from "../delivery/voice";
 import CameraPanel from "../components/CameraPanel";
+import InterviewPause, { pauseAnnouncement } from "../components/InterviewPause";
+import { estimateTranscribeSec } from "../components/pauseEstimate";
+import { notesFromRuns, type NoteLines, type SpeechRun } from "../components/pauseNotes";
 import ConsentPanel from "../components/ConsentPanel";
 import { useFaceAnalysis } from "../components/useFaceAnalysis";
 import { useGazeDirection } from "../components/GazeDirectionStep";
@@ -14,6 +18,8 @@ import type { PracticeAnswer, PracticeSession, PracticeSettings, SttStatus } fro
 import { saveVideoSegment, clearVideoSegment, type SegmentSummary } from "../video/metrics";
 
 type Phase = "ready" | "prep" | "answer" | "uploading" | "reviewing";
+/** How long "Noted." shows the transcript in the notepad before the answer box appears */
+const NOTED_MS = 1400;
 const fmt = (s: number) => `${Math.floor(Math.max(0, Math.ceil(s)) / 60)}:${String(Math.max(0, Math.ceil(s)) % 60).padStart(2, "0")}`;
 
 export default function SessionRunner() {
@@ -33,6 +39,8 @@ export default function SessionRunner() {
   // The follow-up question can take a while (the server's local model writes it): say so while it is being made
   const [preparingFollowup, setPreparingFollowup] = useState(false);
   const [uploadFailed, setUploadFailed] = useState(false);
+  // 답변 직후 잠깐(전사를 기다리는 동안) 보일 예상 시간과 방금 답변의 수치
+  const [pause, setPause] = useState<{ expectedSec: number | null; notes: NoteLines | null; transcript?: string }>({ expectedSec: null, notes: null });
   // 녹음 동의: 녹음으로 답할 때만 필요하다(글 답변에는 묻지 않는다)
   const [consent, setConsent] = useState<"checking" | "ok" | "needed">("checking");
   const [prefs, setPrefs] = useState<PracticeSettings | null>(null);
@@ -53,7 +61,7 @@ export default function SessionRunner() {
   const { begin: beginGaze, end: endGaze } = gaze;
   const deadline = useRef(0);
   const processing = useRef(false);
-  const pendingAudio = useRef<{ blob: Blob; durationSec: number; delivery?: DeliverySummary } | null>(null);
+  const pendingAudio = useRef<{ blob: Blob; durationSec: number; delivery?: DeliverySummary; runs?: SpeechRun[] } | null>(null);
   const pendingVideo=useRef<SegmentSummary|null>(null);
 
   useEffect(() => {
@@ -118,6 +126,8 @@ export default function SessionRunner() {
         pendingAudio.current ??= await stop();
         const recording = pendingAudio.current;
         if (!recording?.blob.size) throw new Error("No sound was recorded. Check your microphone, or choose Type Instead to write your answer.");
+        setPause({ expectedSec: stt?.available ? estimateTranscribeSec(recording.durationSec, stt.model) : null,
+          notes: notesFromRuns(recording.runs ?? []) });
         saved = await api.uploadAudio(answer.id, recording.blob, recording.durationSec);
         // Only a successful saved recording revision may own browser-only reports.
         clearVideoSegment(id,answer.id); clearVoiceSegment(id,answer.id);
@@ -126,6 +136,12 @@ export default function SessionRunner() {
           if(recording.delivery) saveVoiceSegment(id,answer.id,recording.delivery,saved.recorded_at,saved.transcript);
         }
         pendingAudio.current = null; pendingVideo.current=null;
+        // The notes turn into what was heard for a moment before the editable transcript takes their place
+        const heard = saved.transcript?.trim();
+        if (heard && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setPause((p) => ({ ...p, transcript: heard }));
+          await new Promise((r) => setTimeout(r, NOTED_MS));
+        }
       } else {
         saved = await api.reflect(answer.id, { transcript: draftRef.current.trim() || null, input_mode: "text" });
       }
@@ -140,7 +156,7 @@ export default function SessionRunner() {
       processing.current = false;
       setPhase("reviewing");
     }
-  }, [answer, askConsent, endGaze, endSegment, id, inputMode, stop, updateAnswer]);
+  }, [answer, askConsent, endGaze, endSegment, id, inputMode, stop, stt, updateAnswer]);
 
   const beginAnswer = useCallback(async () => {
     try {
@@ -179,15 +195,20 @@ export default function SessionRunner() {
     }
   };
 
+  // The countdown must not restart on every render: while recording, the mic level re-renders each frame, and
+  // beginAnswer changes identity with the gaze hook. So it reads the latest callbacks through refs.
+  const beginAnswerRef = useRef(beginAnswer);
+  const finishAnswerRef = useRef(finishAnswer);
+  useEffect(() => { beginAnswerRef.current = beginAnswer; finishAnswerRef.current = finishAnswer; });
   useEffect(() => {
     if (phase !== "prep" && !(phase === "answer" && mock)) return;
     const t = setInterval(() => {
       const remain = (deadline.current - performance.now()) / 1000;
       setLeft(remain);
-      if (remain <= 0) { clearInterval(t); void (phase === "prep" ? beginAnswer() : finishAnswer()); }
+      if (remain <= 0) { clearInterval(t); void (phase === "prep" ? beginAnswerRef.current() : finishAnswerRef.current()); }
     }, 200);
     return () => clearInterval(t);
-  }, [phase, mock, beginAnswer, finishAnswer]);
+  }, [phase, mock]);
 
   useEffect(() => {
     if (phase !== "answer" || mock) return;
@@ -305,7 +326,7 @@ export default function SessionRunner() {
       <h1>Question {idx + 1} of {session.answers.length}</h1>
       <button disabled={busy || phase === "answer" || phase === "uploading"} onClick={() => void endPractice()}>End Practice</button>
     </header>
-    {application && <p className="runner-app small muted" data-testid="runner-application" lang="ko">{application}</p>}
+    {application && <InterviewBadge name={application} session={session} />}
     {focus && <p className="runner-focus small muted" data-testid="runner-focus">Work on: <span lang={/[가-힣]/.test(focus) ? "ko" : undefined}>{focus}</span></p>}
     <section className="card runner-card">
       <div className="row small">
@@ -337,7 +358,12 @@ export default function SessionRunner() {
           <div className="field"><label htmlFor={answerField}>Your answer</label><textarea id={answerField} autoFocus lang="ko" value={draft} onChange={(e) => setDraft(e.target.value)} /></div>}
         <div className="row"><button className="primary" onClick={finishAnswer}>Finish Answer</button></div>
       </div>}
-      {phase === "uploading" && <p className="runner-main" role="status">Saving your answer…</p>}
+      {/* One stable live region for the waits, rendered empty first so each change is announced */}
+      <p className="sr-only" role="status">{phase === "uploading" ? (inputMode === "audio" && stt?.available ? pauseAnnouncement("notes", !!pause.transcript) : "Saving your answer…")
+        : busy ? (preparingFollowup ? pauseAnnouncement("followup", false) : "One moment…") : ""}</p>
+      {phase === "uploading" && (inputMode === "audio" && stt?.available
+        ? <InterviewPause mode="notes" expectedSec={pause.expectedSec} notes={pause.notes} transcript={pause.transcript} />
+        : <p className="runner-main">Saving your answer…</p>)}
       {phase === "reviewing" && <div className="runner-review">
         {answer.audio_available && answer.stt_status !== "done" && <div className="row small">
           <p className="warn-text grow">{answer.stt_status === "failed" && retryable ? "Couldn't transcribe this recording. Type your answer below, or retry." : answer.stt_status === "failed" ? "Couldn't transcribe this recording. Type your answer below." : "This recording wasn't transcribed. Type your answer below."}</p>
@@ -359,7 +385,7 @@ export default function SessionRunner() {
             pendingAudio.current = null; pendingVideo.current=null; clearVideoSegment(id,answer.id);clearVoiceSegment(id,answer.id); setUploadFailed(false); setInputMode("text"); setErr(null); setConsentFor(null);
           }}>Type Instead</button>}
         </div>}
-        {busy && <p className="small muted" role="status">{preparingFollowup ? "Preparing a follow-up question…" : "One moment…"}</p>}
+        {busy && (preparingFollowup ? <InterviewPause mode="followup" expectedSec={null} /> : <p className="small muted">One moment…</p>)}
       </div>}
       {(rec.error || err) && <p className="err runner-error" role="alert">{err || rec.error}</p>}
       <div className="runner-tools">

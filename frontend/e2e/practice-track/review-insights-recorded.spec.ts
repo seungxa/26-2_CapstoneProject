@@ -92,7 +92,7 @@ test("recorded mock session: time, speech-rate and rating bars match hand-comput
   await page.goto(`/practice/sessions/${seeded.sessionId}`);
   // The Summary itself: answer count, answers that need work, the average self-rating and one next step
   const summary = page.locator(".review-summary");
-  await expect(summary.getByTestId("summary-counts")).toHaveText("5 answers · 4 need work · Avg. self-rating 3.5");
+  await expect(summary.getByTestId("summary-counts")).toHaveText("4 need work · Avg. self-rating 3.5");
   await expect(summary.getByTestId("summary-next")).toHaveText("Next: Q1 · Explain the measures and comparison conditions from before and after the improvement.");
   const card = await openDetails(page);
 

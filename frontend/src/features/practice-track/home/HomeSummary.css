@@ -1,0 +1,34 @@
+/* 홈 요약 카드. 팀 홈(workspace.css)의 색·모서리를 그대로 쓴다 */
+.home-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0 0 16px;
+}
+.home-summary-card {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.home-summary-card h2 { margin: 0 0 10px; font-size: 15px; }
+/* Links take the team's brand ink, not the browser's blue; underline only on hover (better-ui: hover gated) */
+.home-summary-card a { color: var(--brand-ink); font-weight: 600; text-decoration: none; text-underline-offset: 3px; }
+@media (hover: hover) { .home-summary-card a:hover { text-decoration: underline; } }
+.home-summary-card p { margin: 4px 0; }
+.home-summary-card .muted { color: var(--muted); font-size: 14px; }
+.home-summary-card .big { font-size: 28px; font-weight: 700; margin: 0; }
+.home-summary-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.home-summary-card li { display: flex; gap: 10px; align-items: baseline; }
+.home-summary-card li a { color: var(--ink); }
+.home-summary-card .dday {
+  min-width: 52px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.home-summary-card .dday.soon { background: #fdecea; color: #b42318; }

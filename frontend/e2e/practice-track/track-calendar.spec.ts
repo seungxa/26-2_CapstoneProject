@@ -73,6 +73,10 @@ test("result and next-step names are visible on the chip, and the month change i
   await request.post(`${API}/track/applications/${app.id}/events`, { data: { stage: "서류", result: "합격", event_date: plus(0) } });
   await page.goto("/track/calendar");
   const today = page.locator(`td[data-date="${plus(0)}"]`);
+  // Other tests in a full run add items for today too; open the "+N more" list so every chip shows
+  await expect(today.locator(".cal-chip").first()).toBeVisible();
+  const more = today.getByRole("button", { name: /^\+\d+ more$/ });
+  if (await more.count()) await more.click();
   await expect(today.getByRole("link", { name: new RegExp(`Next ${company}`) })).toContainText("과제 제출");
   await expect(today.getByRole("link", { name: new RegExp(`Result ${company}`) })).toContainText("Application Passed");
   await expect(page.getByTestId("calendar-title")).toHaveAttribute("aria-live", "polite");

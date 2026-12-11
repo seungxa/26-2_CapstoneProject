@@ -134,7 +134,7 @@ export default function GazeLab() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(artifacts, null, 1));
-      setCopied("복사했어요. docs/progress.md의 G 0단계 표에 붙여 주세요.");
+      setCopied("복사했어요. 측정 기록(PR이나 이슈)에 붙여 주세요.");
     } catch {
       setCopied("복사하지 못했어요. 아래 표의 숫자를 직접 옮겨 주세요.");
     }

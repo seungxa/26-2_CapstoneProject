@@ -16,6 +16,7 @@ os.environ["PURGE_INTERVAL_MIN"] = "60"
 os.environ["STT_PROVIDER"] = "off"
 # 꼬리질문 모델도 끈다: 테스트는 실제 모델을 불러오거나 내려받지 않는다. 생성 경로가 필요한 테스트는 fake_followup을 쓴다
 os.environ["FOLLOWUP_MODEL"] = "off"
+os.environ["POLISH_MODEL"] = "off"  # 질문 다듬기 모델도 끈다(켜는 테스트는 fake_polish)
 
 os.environ["PRACTICE_INSIGHTS_ENABLED"] = "true"
 
@@ -104,8 +105,8 @@ class FakeFollowup:
             raise self.load_error
         return self
 
-    def create_chat_completion(self, messages, max_tokens, temperature) -> dict:
-        call = {"messages": messages, "max_tokens": max_tokens, "temperature": temperature,
+    def create_chat_completion(self, messages, max_tokens, temperature, **options) -> dict:
+        call = {"messages": messages, "max_tokens": max_tokens, "temperature": temperature, **options,
                 "start": time.monotonic(), "end": None}
         self.calls.append(call)
         time.sleep(self.delay)
@@ -127,6 +128,21 @@ def fake_followup(monkeypatch) -> FakeFollowup:
     monkeypatch.setattr(followup_model, "_runner", followup_model._Runner(installed=True))
     monkeypatch.setattr(followup_model, "_loader", fake.load)
     monkeypatch.setattr(settings, "followup_model", "local")
+    return fake
+
+
+@pytest.fixture
+def fake_polish(monkeypatch) -> FakeFollowup:
+    """질문 다듬기 모델을 켜고(POLISH_MODEL=local) 로더를 FakeFollowup으로 바꿔 끼운다. 러너는 테스트마다 새로 시작한다."""
+    from app import question_polish
+    from app.config import settings
+
+    fake = FakeFollowup()
+    fake.reply = []  # 시험마다 정한다
+    monkeypatch.setattr(question_polish, "_open", lambda: fake.load(settings))
+    monkeypatch.setattr(question_polish, "_runner", question_polish._runner_for_polish())
+    monkeypatch.setattr(question_polish._runner, "_installed", True)
+    monkeypatch.setattr(settings, "polish_model", "local")
     return fake
 
 

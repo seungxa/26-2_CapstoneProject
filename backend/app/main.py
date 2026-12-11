@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError
 
-from . import followup_model, stt
+from . import followup_model, question_polish, stt
 from .config import settings
 from .db import SessionLocal, init_db
 from .retention import purge_loop, run_purge
@@ -54,6 +54,12 @@ async def lifespan(_: FastAPI):
     if settings.followup_model not in ("local", "off"):
         logging.getLogger(__name__).warning("FOLLOWUP_MODEL=%r is not local|off: follow-up questions use templates",
                                             settings.followup_model)
+    if settings.polish_model not in ("local", "off"):
+        logging.getLogger(__name__).warning("POLISH_MODEL=%r is not local|off: generated questions keep the rule wording",
+                                            settings.polish_model)
+    if settings.polish_preload and settings.polish_model == "local":
+        # 배포용: 질문 다듬기 모델(약 10 GB)도 뒤에서 미리 불러 둔다. 불러오는 동안 질문 만들기는 규칙 질문 그대로 저장한다
+        threading.Thread(target=question_polish.preload, name="polish-preload", daemon=True).start()
     if settings.followup_preload and settings.followup_model == "local":
         # 배포용: 첫 요청 전에 꼬리질문 모델을 불러 둔다. 내려받기·로딩이 길 수 있어 시작을 막지 않고 뒤에서 돈다
         # (그동안 /health.followup.state는 loading이고, 들어온 요청은 기다리지 않고 바로 "unavailable"로 고정 문장을 쓴다)
@@ -99,7 +105,7 @@ async def invalid_id(_: Request, exc: DataError):
 
 @app.get("/health")
 def health():
-    """stt: 음성 전사 제공자와 상태. followup: 로컬 꼬리질문 모델의 상태(모델을 불러오지는 않는다).
+    """stt: 음성 전사 제공자와 상태. followup·polish: 로컬 꼬리질문·질문 다듬기 모델의 상태(모델을 불러오지는 않는다).
     외부 AI 서비스는 쓰지 않으므로 그 상태는 없다."""
     return {"ok": True, "stt": stt.status(), "auth_disabled": settings.auth_disabled,
-            "followup": followup_model.status()}
+            "followup": followup_model.status(), "polish": question_polish.status()}

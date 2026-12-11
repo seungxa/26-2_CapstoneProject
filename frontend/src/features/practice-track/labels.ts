@@ -74,6 +74,13 @@ export function reasonLabel(reason: string): string {
 export const langOf = (text: string | null | undefined): "ko" | undefined => (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(text ?? "") ? "ko" : undefined);
 
 /** History names a session by its kind. Stored titles stay Korean ("자유 연습 …", "모의 면접 …", "보완 연습 · …"). */
+/** What a session is called: the user's own name, or its kind and start time */
+/** A session's name: the one the user gave, else the application it practised for, else General Questions.
+ *  The kind (Mock Interview, Practice, Practice Again) and the date are shown beside it, not in it */
+export function sessionName(session: { name?: string | null; application_name?: string | null }): string {
+  return session.name || session.application_name || "General Questions";
+}
+
 export function sessionKind(session: { mode: string; title: string }): string {
   if (session.title.startsWith("보완 연습")) return "Practice Again";
   return session.mode === "mock" ? "Mock Interview" : "Practice";

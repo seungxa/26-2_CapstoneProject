@@ -8,7 +8,8 @@ function tokens(): Record<string, string> {
   const block = /\.practice-track\.practice-track\s*\{([^}]*)\}/.exec(css);
   if (!block) throw new Error("root block not found");
   const out: Record<string, string> = {};
-  for (const m of block[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  // A token linked to the team's (`var(--ink, #18251e)`) is checked with its fallback, the team's own value
+  for (const m of block[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim().replace(/^var\(--[\w-]+,\s*(#[0-9a-f]{6})\)$/i, "$1");
   return out;
 }
 
@@ -41,6 +42,6 @@ test("uses the team palette and has no dark override", () => {
   expect(t["--accent"]).toBe("#08702a");
   expect(t["--surface"]).toBe("#ffffff");
   expect(t["--bg"]).toBe("#f5f7f5");
-  expect(t["--radius"]).toBe("12px");
+  expect(t["--radius"]).toBe("14px");
   expect(css).not.toContain("prefers-color-scheme: dark");
 });

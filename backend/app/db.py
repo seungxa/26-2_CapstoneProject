@@ -180,6 +180,11 @@ def validate_track_schema(bind: Engine) -> None:
                 if columns is not None and name not in columns]
     if schedule:
         raise RuntimeError('Track requires manual migration 20261117_track_schedule.sql; missing: ' + ', '.join(schedule))
+    if columns is not None and 'job_description' not in columns:
+        raise RuntimeError('Track requires manual migration 20261209_application_job_description.sql; missing: applications.job_description')
+    sessions = {c['name'] for c in inspector.get_columns('practice_sessions')} if 'practice_sessions' in tables else None
+    if sessions is not None and 'name' not in sessions:
+        raise RuntimeError('Practice requires manual migration 20261209_session_name.sql; missing: practice_sessions.name')
 
 
 def validate_insights_schema(bind: Engine) -> None:

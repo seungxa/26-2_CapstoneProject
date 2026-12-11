@@ -125,6 +125,20 @@ def test_track_schema_requires_schedule_columns(tmp_path, missing):
         validate_track_schema(engine)
 
 
+@pytest.mark.parametrize("table,column,migration", [("applications", "job_description", "20261209_application_job_description.sql"),
+                                                    ("practice_sessions", "name", "20261209_session_name.sql")])
+def test_schema_check_names_the_migration_for_a_missing_column(tmp_path, table, column, migration):
+    from app import models  # noqa: F401
+    from app.db import Base, validate_track_schema
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'db.sqlite'}")
+    Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        conn.execute(text(f"alter table {table} drop column {column}"))
+    with pytest.raises(RuntimeError, match=migration):
+        validate_track_schema(engine)
+
+
 def test_today_is_the_configured_zone_not_the_server_clock(monkeypatch):
     """The deployed server runs UTC; Korean users' day starts nine hours earlier."""
     from datetime import datetime, timezone

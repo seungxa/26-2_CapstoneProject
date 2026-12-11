@@ -5,9 +5,11 @@ test('Track links and essay editor fit the viewport and have keyboard labels', a
   const app = await (await request.post(`${API}/track/applications`, { data: { company: `키보드${Date.now()}`, position: '개발자' } })).json();
   await request.post(`${API}/track/applications/${app.id}/essays`, { data: { question_text: '지원 동기', content: '첫 답변' } });
   await page.goto('/track');
-  await page.getByPlaceholder('Search company or role').fill(app.company);
-  const link = page.getByRole('link', { name: app.company, exact: true });
-  await expect(link).toBeVisible();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('searchbox').fill(app.company);
+  // The company cell edits the name; its Open link (shown on hover or focus) opens the page
+  const link = page.getByRole('link', { name: `Open ${app.company}`, exact: true });
+  await expect(link).toBeAttached();
   await link.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: `${app.company} · 개발자` })).toBeVisible();
@@ -28,7 +30,6 @@ test('stats show applied dates and separate hold from waiting', async ({ page })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stats');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Next 14 Days', 'By Stage', 'By Month', 'By Job']);
   await expect(page.locator('.bar-row')).toContainText('Application');
-  await expect(page.getByText('Last 12 months by date applied · 1 with no date', { exact: true })).toBeVisible();
   await expect(page.getByTestId('month-bar').last()).toHaveAttribute('data-count', '2');
   await page.getByRole('button', { name: 'Show Table', exact: true }).click();
   await expect(page.getByRole('columnheader', { name: 'On Hold', exact: true })).toBeVisible();
@@ -49,7 +50,7 @@ test('creating an application prevents duplicate clicks and keeps failed form va
     await route.fulfill({ status: 500, json: { detail: 'Could not add the application.' } });
   });
   await page.goto('/track');
-  await page.getByRole('button', { name: 'Add Application', exact: true }).click();
+  await page.getByRole('button', { name: 'New Application', exact: true }).click();
   await page.getByLabel('Company', { exact: true }).fill('실패 후 보존');
   await page.getByLabel('Role', { exact: true }).fill('개발');
   const save = page.getByRole('button', { name: 'Save', exact: true });

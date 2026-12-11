@@ -1,0 +1,75 @@
+/* The pause after an answer (as in an interview room): the interviewer's notepad, written in the rhythm of the answer.
+   Team tokens only (styles.css, workspace.css). Motion follows the interfaces skills: staggered 100ms entrance,
+   linear progress for the writing (run in JS so pen and ink share one schedule), 4px text swaps. */
+.practice-track.practice-track .interview-pause {
+  display: grid; gap: 14px;
+  margin: 16px 0; padding: 20px;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.practice-track.practice-track .interview-pause > * { animation: pause-enter 300ms ease-out both; }
+.practice-track.practice-track .interview-pause > :nth-child(2) { animation-delay: 100ms; }
+.practice-track.practice-track .interview-pause > :nth-child(3) { animation-delay: 200ms; }
+
+.practice-track.practice-track .pause-head { display: grid; gap: 2px; }
+.practice-track.practice-track .pause-title { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 16px; font-weight: 600; text-wrap: balance; }
+.practice-track.practice-track .pause-aside { margin: 0; min-height: 1.5em; font-size: 14px; color: var(--muted); }
+.practice-track.practice-track .pause-aside span { display: inline-block; animation: pause-swap 300ms ease-out both; }
+
+/* Notepad: elevated by shadow, a margin rule in the soft accent. A white halo breathes slowly behind it (4s in, 4s out). */
+.practice-track.practice-track .pause-pad {
+  position: relative; isolation: isolate; min-height: 132px; padding: 18px 20px 18px 34px;
+  border: 1px solid transparent; border-radius: 10px;
+  background: var(--surface) linear-gradient(90deg, transparent 20px, var(--accent-soft) 20px 22px, transparent 22px) no-repeat;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .06);
+}
+.practice-track.practice-track .pause-pad::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 10px var(--surface); opacity: 0;
+  animation: pause-breathe 8s ease-in-out infinite;
+}
+.practice-track.practice-track .pause-notes { display: grid; gap: 12px; transition: opacity 300ms ease-out; }
+.practice-track.practice-track .pause-row { position: relative; height: 12px; }
+.practice-track.practice-track .pause-word { position: absolute; top: 0; height: 12px; overflow: visible; }
+.practice-track.practice-track .pause-word path {
+  fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1;
+}
+
+/* "Noted.": the scribbles give way to what was heard, which the answer box then takes over */
+.practice-track.practice-track .pause-heard {
+  position: absolute; inset: 16px 20px 16px 34px; margin: 0; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5;
+  line-height: 1.6; color: var(--text); animation: pause-swap 300ms 150ms ease-out both;
+}
+.practice-track.practice-track .interview-pause.done .pause-notes { opacity: 0; }
+.practice-track.practice-track .interview-pause.done .pause-pen { opacity: 0; transition: opacity 200ms ease-out; }
+
+/* The pen: its tip sits where the ink is (moved by InterviewPause.tsx); a small bob reads as handwriting */
+.practice-track.practice-track .pause-pen { position: absolute; left: 0; top: 0; pointer-events: none; }
+.practice-track.practice-track .pause-pen svg {
+  display: block; translate: -3.75px -36.25px; overflow: visible; transform-origin: 3.75px 36.25px;
+  filter: drop-shadow(1px 3px 2px rgba(15, 23, 42, .22));
+  animation: pause-pen-bob 260ms linear infinite alternate;
+}
+.practice-track.practice-track .pause-pen .pen-slit { fill: none; stroke: var(--text-2); stroke-width: .6; stroke-linecap: round; }
+.practice-track.practice-track .pause-pen .pen-grip { fill: var(--text); }
+.practice-track.practice-track .pause-pen .pen-shine { fill: var(--surface); opacity: .45; }
+
+
+@keyframes pause-enter { from { opacity: 0; filter: blur(4px); transform: translateY(12px); } }
+@keyframes pause-swap { from { opacity: 0; transform: translateY(4px); } }
+@keyframes pause-fade { from { opacity: 0; } }
+@keyframes pause-pen-bob { from { transform: translateY(-1px) rotate(-3deg); } to { transform: translateY(1px) rotate(2deg); } }
+/* Only opacity animates (no repaint of the shadow each frame) */
+@keyframes pause-breathe { 50% { opacity: .8; } }
+
+/* Reduced motion: no travel, blur, bobbing or breathing; the notes show as already written and text only fades */
+@media (prefers-reduced-motion: reduce) {
+  .practice-track.practice-track .interview-pause > *,
+  .practice-track.practice-track .pause-aside span,
+  .practice-track.practice-track .pause-heard { animation: pause-fade 300ms ease-out both; }
+  .practice-track.practice-track .pause-pad::before { animation: none; }
+  .practice-track.practice-track .pause-pen { display: none; }
+  .practice-track.practice-track .pause-word path { stroke-dashoffset: 0; opacity: .6; }
+}

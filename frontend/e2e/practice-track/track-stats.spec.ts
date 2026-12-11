@@ -55,13 +55,13 @@ test("upcoming items, monthly bars, pass rate by job and time to first result", 
   await expect(bars.last()).toHaveAttribute("data-count", "3");
   await expect(bars.nth(9)).toHaveAttribute("data-count", "2");
   await expect(bars.nth(10)).toHaveAttribute("data-count", "0");
-  await expect(months).toContainText("1 with no date");
 
   const jobs = page.getByRole("region", { name: "By Job" });
   await expect(jobs.getByTestId("job-pass")).toHaveText([/Engineering.*2\/4.*50%/, /Product.*0\/2.*0%/]);
 
   await expect(page.getByTestId("days-to-result")).toContainText("6.5");
-  await expect(page.getByTestId("days-to-result")).toContainText("(4 results)");
+  // How many results the median is based on is in the label's tooltip
+  await expect(page.getByTestId("days-to-result").locator(".l")).toHaveAttribute("title", /\(4 results\)/);
 });
 
 test("nothing upcoming and no results yet", async ({ page }) => {
