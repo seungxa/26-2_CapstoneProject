@@ -16,7 +16,7 @@
 .header h1 {
   margin: 0;
   font-size: 24px;
-  color: #2563eb;
+  color: var(--brand-ink);
 }
 
 .header span {
@@ -87,7 +87,7 @@
 
 
 .logo {
-  color: #2563eb;
+  color: var(--brand-ink);
   font-size: 24px;
   font-weight: bold;
   text-decoration: none;
@@ -106,7 +106,7 @@
 }
 
 .nav a:hover {
-  color: #2563eb;
+  color: var(--brand-ink);
 }
 
 @media (max-width: 700px) {
@@ -140,7 +140,7 @@
 .dashboard-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  border-color: #2563eb;
+  border-color: var(--brand);
 }
 
 .dashboard-card h2 {
@@ -235,8 +235,8 @@
 }
 
 .profile-section .add-button {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
   margin-top: 12px;
 }
 
@@ -244,7 +244,7 @@
   display: block;
   width: 100%;
   padding: 16px;
-  background: #2563eb;
+  background: var(--brand-ink);
   color: white;
   border: none;
   border-radius: 10px;
@@ -289,7 +289,7 @@
 
 .auth-card h1 {
   text-align: center;
-  color: #2563eb;
+  color: var(--brand-ink);
   margin: 0;
 }
 
@@ -320,7 +320,7 @@
   padding: 12px;
   border: none;
   border-radius: 8px;
-  background: #2563eb;
+  background: var(--brand-ink);
   color: white;
   font-weight: 600;
   cursor: pointer;
@@ -355,14 +355,14 @@
 }
 
 .signup-btn {
-  background-color: #2563eb;
+  background-color: var(--brand-ink);
   color: white;
 }
 
 .login-btn {
   background-color: white;
-  color: #2563eb;
-  border: 1px solid #2563eb;
+  color: var(--brand-ink);
+  border: 1px solid var(--brand);
 }
 
 .logout-btn {
@@ -414,7 +414,7 @@
   height: 64px;
   margin: 0 auto 20px;
   border-radius: 50%;
-  background: #dcfce7;
+  background: var(--brand-tint);
   color: #16a34a;
   display: flex;
   justify-content: center;
@@ -440,7 +440,7 @@
   padding: 12px;
   border: none;
   border-radius: 8px;
-  background: #2563eb;
+  background: var(--brand-ink);
   color: white;
   font-size: 15px;
   font-weight: 600;
@@ -448,7 +448,7 @@
 }
 
 .modal-confirm-button:hover {
-  background: #1d4ed8;
+  background: var(--brand-hover);
 }
 
 @keyframes modalFadeIn {
@@ -492,7 +492,7 @@
 }
 
 .site-logo:hover {
-  color: #2563eb;
+  color: var(--brand-ink);
 }
 
 .header-auth {
@@ -518,7 +518,7 @@
 
 .header-text-link:hover,
 .header-text-button:hover {
-  color: #2563eb;
+  color: var(--brand-ink);
 }
 
 .header-text-button:disabled {
@@ -562,12 +562,12 @@
 }
 
 .feature-nav-link:hover {
-  color: #2563eb;
+  color: var(--brand-ink);
 }
 
 .feature-nav-link.active {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: var(--brand-ink);
+  border-bottom-color: var(--brand);
   font-weight: 700;
 }
 
@@ -654,9 +654,9 @@
 
 /* Profile - Add Button */
 .profile-page .add-button {
-  background-color: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  background-color: var(--brand-soft);
+  color: var(--brand-ink);
+  border: 1px solid var(--brand-line);
   border-radius: 12px;
 
   padding: 8px 14px;
@@ -669,7 +669,7 @@
 }
 
 .profile-page .add-button:hover {
-  background-color: #dbeafe;
+  background-color: var(--brand-tint);
   transform: translateY(-1px);
 }
 
@@ -772,7 +772,7 @@
 .profile-page .archive-field select:focus,
 .profile-page .archive-field textarea:focus {
   border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  box-shadow: 0 0 0 3px rgb(14 143 110 / 0.14);
 }
 
 .profile-page .archive-field textarea {
@@ -804,23 +804,23 @@
 }
 
 .profile-page .archive-save-button {
-  border: 1px solid #2563eb;
-  background: #2563eb;
+  border: 1px solid var(--brand);
+  background: var(--brand-ink);
   color: white;
 }
 
 .profile-page .archive-save-button:hover {
-  background: #1d4ed8;
+  background: var(--brand-hover);
 }
 
 .profile-page .archive-export-button {
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  color: #2563eb;
+  border: 1px solid var(--brand-line);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
 }
 
 .profile-page .archive-export-button:hover {
-  background: #dbeafe;
+  background: var(--brand-tint);
 }
 
 .profile-page button:disabled {
@@ -876,8 +876,8 @@
   height: 54px;
   margin: 0 auto 18px;
   border-radius: 50%;
-  background: #dbeafe;
-  color: #2563eb;
+  background: var(--brand-tint);
+  color: var(--brand-ink);
   font-size: 28px;
   font-weight: 700;
 }
@@ -899,7 +899,7 @@
   padding: 12px 22px;
   border: none;
   border-radius: 10px;
-  background: #2563eb;
+  background: var(--brand-ink);
   color: white;
   font: inherit;
   font-weight: 600;

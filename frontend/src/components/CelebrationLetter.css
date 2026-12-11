@@ -1,0 +1,184 @@
+.celebration-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(14 24 18 / 0.55);
+  backdrop-filter: blur(3px);
+  animation: celebration-fade 0.25s ease-out;
+}
+
+.celebration-envelope {
+  --env-w: min(380px, 88vw);
+  --env-h: calc(var(--env-w) * 0.62);
+  --paper-rise: -52%;
+
+  position: relative;
+  width: var(--env-w);
+  height: var(--env-h);
+  /* room for the paper that slides up out of the envelope */
+  margin-top: calc(var(--env-h) * 0.5);
+  perspective: 900px;
+  animation: celebration-drop 0.45s cubic-bezier(.2, .9, .3, 1.2);
+}
+
+.envelope-back,
+.envelope-front,
+.envelope-flap {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.envelope-back {
+  top: 0;
+  height: 100%;
+  border-radius: 6px;
+  background: #d9c6a3;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
+}
+
+.envelope-paper {
+  position: absolute;
+  left: 6%;
+  bottom: 4%;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 88%;
+  height: 90%;
+  padding: 18px 16px 0;
+  border-radius: 4px;
+  background: #fffdf8;
+  box-shadow: 0 -2px 10px rgb(0 0 0 / 0.1);
+  text-align: center;
+  animation: envelope-paper-rise 0.7s 0.85s cubic-bezier(.2, .8, .25, 1) forwards;
+}
+
+.paper-title {
+  margin: 0 0 6px;
+  color: var(--brand-ink, #0b7a5e);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.paper-text {
+  margin: 0;
+  color: #3d372e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(14px, 4vw, 16px);
+  line-height: 1.4;
+}
+
+.envelope-front {
+  top: 0;
+  z-index: 2;
+  height: 100%;
+  border-radius: 6px;
+  background: #f3e9d7;
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelope-flap {
+  top: 0;
+  z-index: 3;
+  height: 60%;
+  background: #e8d9bc;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  animation: envelope-flap-open 0.5s 0.4s ease-in forwards;
+}
+
+.envelope-seal {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3ed3a4, var(--brand, #0e8f6e) 60%, #08624c);
+  color: #eafff0;
+  font-size: 18px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  animation: celebration-seal-out 0.25s 0.3s ease-in forwards;
+}
+
+.celebration-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  color: #6b6255;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+.celebration-close:hover {
+  background: #fff;
+  color: #2a2620;
+}
+
+.celebration-close:focus-visible {
+  outline: 2px solid var(--brand, #0e8f6e);
+  outline-offset: 2px;
+}
+
+@keyframes celebration-fade {
+  from { opacity: 0; }
+}
+
+@keyframes celebration-drop {
+  from { opacity: 0; transform: translateY(-30px) scale(0.92); }
+}
+
+@keyframes celebration-seal-out {
+  to { opacity: 0; transform: scale(0.6); }
+}
+
+@keyframes envelope-flap-open {
+  to { transform: rotateX(180deg); z-index: 0; }
+}
+
+@keyframes envelope-paper-rise {
+  to { transform: translateY(var(--paper-rise)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration-backdrop,
+  .celebration-envelope,
+  .envelope-flap,
+  .envelope-paper,
+  .envelope-seal {
+    animation: none;
+  }
+
+  .envelope-flap {
+    z-index: 0;
+    transform: rotateX(180deg);
+  }
+
+  .envelope-paper {
+    transform: translateY(var(--paper-rise));
+  }
+
+  .envelope-seal {
+    display: none;
+  }
+}

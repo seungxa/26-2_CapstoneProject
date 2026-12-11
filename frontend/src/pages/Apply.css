@@ -59,7 +59,7 @@
 
 .apply-page button:focus-visible,
 .apply-page a:focus-visible {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid var(--mint-400);
   outline-offset: 2px;
 }
 
@@ -203,7 +203,7 @@
 
 .apply-copy {
   padding: 4px 10px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--brand-line);
   border-radius: 6px;
   background: var(--apply-blue-soft);
   color: var(--apply-blue-dark);
@@ -339,7 +339,7 @@
 }
 
 .apply-chip:hover {
-  border-color: #93c5fd;
+  border-color: var(--mint-400);
 }
 
 .apply-chip.active {
@@ -351,9 +351,9 @@
 
 .apply-ai-detail {
   padding: 18px 20px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--brand-line);
   border-radius: 12px;
-  background: #f8fbff;
+  background: #f6fffa;
 }
 
 .apply-ai-detail-head {

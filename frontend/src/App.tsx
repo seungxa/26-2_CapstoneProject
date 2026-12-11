@@ -12,6 +12,7 @@ import {
 import type { User } from '@supabase/supabase-js'
 
 import Dashboard from './pages/Dashboard'
+import Landing from './pages/Landing'
 import Profile from './pages/Profile'
 import Apply from './pages/Apply'
 import Practice from './pages/Practice'
@@ -20,10 +21,13 @@ import Signup from './pages/Signup'
 import Login from './pages/Login'
 import ProtectedRoute from './components/ProtectedRoute'
 import WorkspaceIcon from './components/WorkspaceIcon'
+import CelebrationLetter, { takeQueuedCelebrationLetter } from './components/CelebrationLetter'
+import UnwindLauncher from './features/unwind/UnwindLauncher'
 import { supabase } from './lib/supabase'
 
 import './App.css'
 import './workspace.css'
+import './paper.css'
 
 const navigation = [
   { path: '/', label: 'Home', icon: 'home' },
@@ -41,11 +45,13 @@ function AppLayout() {
   const [authLoading, setAuthLoading] = useState(true)
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [showCelebration, setShowCelebration] = useState(false)
 
   const currentPage = navigation.find(({ path }) =>
     location.pathname === path || location.pathname.startsWith(path + '/'),
   )
   const showWorkspace = Boolean(currentPage && (user || currentPage.path !== '/'))
+  const showLanding = !user && location.pathname === '/'
 
   useEffect(() => {
     let active = true
@@ -77,6 +83,10 @@ function AppLayout() {
     }
   }, [])
 
+  useEffect(() => {
+    if (user && takeQueuedCelebrationLetter()) setShowCelebration(true)
+  }, [user])
+
   const handleLogout = async () => {
     setErrorMessage('')
     setLogoutLoading(true)
@@ -95,7 +105,7 @@ function AppLayout() {
   }
 
   return (
-    <div className={showWorkspace ? 'app workspace' : 'app public-layout'}>
+    <div className={showWorkspace ? 'app workspace' : showLanding ? 'app public-layout landing-layout' : 'app public-layout'}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <div className="header-top">
@@ -136,6 +146,12 @@ function AppLayout() {
 
       </header>
 
+      {showCelebration && (
+        <CelebrationLetter onClose={() => setShowCelebration(false)} />
+      )}
+
+      {user && <UnwindLauncher />}
+
       {showWorkspace && (
         <nav className="workspace-nav" aria-label="Main navigation">
           {navigation.map(({ path, label, icon }) => (
@@ -156,7 +172,7 @@ function AppLayout() {
       <main className="main" id="main-content" tabIndex={-1}>
         <Routes>
           {/* Public pages */}
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={user ? <Dashboard /> : authLoading ? null : <Landing />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
 

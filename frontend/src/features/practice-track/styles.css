@@ -5,7 +5,7 @@
   --text: #0f172a;
   --text-2: #475569;
   --muted: #526359;
-  --accent: #08702a;
+  --accent: var(--brand-ink, #0b7a5e);
   --accent-soft: #e8f7ed;
   --good: #0ca30c;
   --bad: #d03b3b;
@@ -124,7 +124,7 @@
 .practice-track.practice-track .stars button.on { color: var(--warn); }
 
 .practice-track.practice-track .diff { white-space: pre-wrap; font-size: 14px; line-height: 1.7; }
-.practice-track.practice-track .diff ins { background: rgba(12, 163, 12, 0.18); text-decoration: none; }
+.practice-track.practice-track .diff ins { background: rgb(62 211 164 / 0.25); text-decoration: none; }
 .practice-track.practice-track .diff del { background: rgba(208, 59, 59, 0.18); }
 .practice-track.practice-track .version-list button { display: block; width: 100%; text-align: left; margin-bottom: 4px; }
 .practice-track.practice-track .version-list button.sel { border-color: var(--accent); background: var(--accent-soft); }

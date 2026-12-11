@@ -30,205 +30,205 @@ export const groupInfo: {
   title: string
   itemName: string
 }[] = [
-  { key: 'education', title: '학력', itemName: '학교' },
-  { key: 'experience', title: '경력', itemName: '경력' },
-  { key: 'military', title: '병역사항', itemName: '병역사항' },
-  { key: 'language', title: '어학', itemName: '어학' },
-  { key: 'license', title: '자격증', itemName: '자격증' },
-  { key: 'activity', title: '대외활동', itemName: '활동' },
-  { key: 'award', title: '수상 내역', itemName: '수상' },
+  { key: 'education', title: 'Education', itemName: 'School' },
+  { key: 'experience', title: 'Experience', itemName: 'Job' },
+  { key: 'military', title: 'Military service', itemName: 'Service record' },
+  { key: 'language', title: 'Languages', itemName: 'Language' },
+  { key: 'license', title: 'Certificates', itemName: 'Certificate' },
+  { key: 'activity', title: 'Activities', itemName: 'Activity' },
+  { key: 'award', title: 'Awards', itemName: 'Award' },
 ]
 
 export const fieldGroups: Record<'profile' | GroupKey, Field[]> = {
   profile: [
-    { key: 'name', label: '한글 이름' },
-    { key: 'nameHanja', label: '한자 이름' },
-    { key: 'nameEnglish', label: '영문 이름' },
-    { key: 'birth', label: '생년월일', type: 'date' },
-    { key: 'gender', label: '성별', options: options('남성|여성') },
+    { key: 'name', label: 'Name (Korean)' },
+    { key: 'nameHanja', label: 'Name (Hanja)' },
+    { key: 'nameEnglish', label: 'Name (English)' },
+    { key: 'birth', label: 'Birth date', type: 'date' },
+    { key: 'gender', label: 'Gender', options: options('남성|여성') },
     {
       key: 'veteran',
-      label: '취업지원대상자(보훈)',
+      label: 'Veteran status',
       options: options('비대상|대상'),
     },
-    { key: 'veteranNumber', label: '보훈번호' },
+    { key: 'veteranNumber', label: 'Veteran number' },
     {
       key: 'disability',
-      label: '장애 여부',
+      label: 'Disability',
       options: options('비대상|대상'),
     },
-    { key: 'email', label: '이메일', type: 'email' },
-    { key: 'phone', label: '휴대전화', placeholder: '010-1234-5678' },
-    { key: 'emergencyPhone', label: '비상연락처' },
-    { key: 'postcode', label: '우편번호', placeholder: '숫자 5자리' },
-    { key: 'address', label: '기본주소' },
-    { key: 'addressDetail', label: '상세주소' },
+    { key: 'email', label: 'Email', type: 'email' },
+    { key: 'phone', label: 'Mobile', placeholder: '010-1234-5678' },
+    { key: 'emergencyPhone', label: 'Emergency contact' },
+    { key: 'postcode', label: 'Postcode', placeholder: '5 digits' },
+    { key: 'address', label: 'Address (road name)' },
+    { key: 'addressDetail', label: 'Address detail' },
   ],
 
   education: [
     {
       key: 'tier',
-      label: '학교 구분',
+      label: 'School level',
       options: options(
         '고등학교|전문대학|대학교|편입대학교|대학원|대학원(석사)|대학원(박사)'
       ),
     },
-    { key: 'school', label: '학교명' },
+    { key: 'school', label: 'School' },
     {
       key: 'location',
-      label: '소재지',
+      label: 'Location',
       options: options(
         '서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|해외'
       ),
     },
-    { key: 'affiliation', label: '계열' },
-    { key: 'major', label: '전공' },
-    { key: 'doubleMajor', label: '복수전공' },
-    { key: 'minor', label: '부전공' },
-    { key: 'start', label: '입학년월', type: 'month' },
-    { key: 'end', label: '졸업(예정)년월', type: 'month' },
+    { key: 'affiliation', label: 'Field' },
+    { key: 'major', label: 'Major' },
+    { key: 'doubleMajor', label: 'Double major' },
+    { key: 'minor', label: 'Minor' },
+    { key: 'start', label: 'Start', type: 'month' },
+    { key: 'end', label: 'Graduation (expected)', type: 'month' },
     {
       key: 'status',
-      label: '졸업 구분',
+      label: 'Status',
       options: options('졸업|졸업예정|재학|휴학|중퇴|수료'),
     },
     {
       key: 'degree',
-      label: '학위',
+      label: 'Degree',
       options: options('전문학사|학사|석사|박사'),
     },
-    { key: 'gpa', label: '학점', type: 'number' },
+    { key: 'gpa', label: 'GPA', type: 'number' },
     {
       key: 'scale',
-      label: '학점 만점',
+      label: 'GPA scale',
       options: options('4.5|4.3|4.0|100'),
     },
   ],
 
   experience: [
-    { key: 'company', label: '회사명' },
-    { key: 'department', label: '부서' },
-    { key: 'role', label: '직무' },
-    { key: 'position', label: '직급' },
+    { key: 'company', label: 'Company' },
+    { key: 'department', label: 'Department' },
+    { key: 'role', label: 'Role' },
+    { key: 'position', label: 'Position' },
     {
       key: 'employmentType',
-      label: '근무형태',
+      label: 'Employment type',
       options: options('정규직|계약직|인턴|파견직|수습|아르바이트|기타'),
     },
-    { key: 'start', label: '입사년월', type: 'month' },
-    { key: 'end', label: '퇴사년월', type: 'month' },
+    { key: 'start', label: 'Start', type: 'month' },
+    { key: 'end', label: 'End', type: 'month' },
     {
       key: 'status',
-      label: '재직 구분',
+      label: 'Status',
       options: options('재직|퇴사'),
     },
     {
       key: 'leaving',
-      label: '사직사유',
+      label: 'Reason for leaving',
       options: options('계약만료|이직|학업|개인사정|권고사직|기타'),
     },
-    { key: 'description', label: '담당업무', type: 'textarea' },
+    { key: 'description', label: 'Duties', type: 'textarea' },
   ],
 
   military: [
     {
       key: 'serviceStatus',
-      label: '군필 여부',
+      label: 'Service status',
       options: options('군필|미필|면제|복무중|해당없음'),
     },
     {
       key: 'branch',
-      label: '군별',
+      label: 'Branch',
       options: options(
         '육군|해군|공군|해병대|의무경찰|의무소방|사회복무요원|기타'
       ),
     },
     {
       key: 'specialty',
-      label: '병과',
+      label: 'Specialty',
       options: options(
         '보병|행정|통신|수송|의무|공병|포병|기갑|헌병|정보|기타'
       ),
     },
     {
       key: 'rankName',
-      label: '계급',
+      label: 'Rank',
       options: options(
         '이병|일병|상병|병장|하사|중사|상사|소위|중위|대위|기타'
       ),
     },
-    { key: 'start', label: '복무 시작일', type: 'date' },
-    { key: 'end', label: '복무 종료일', type: 'date' },
+    { key: 'start', label: 'Service start', type: 'date' },
+    { key: 'end', label: 'Service end', type: 'date' },
     {
       key: 'discharge',
-      label: '전역사유',
+      label: 'Discharge reason',
       options: options('만기전역|의가사전역|의병전역|소집해제|기타'),
     },
-    { key: 'exemption', label: '면제사유' },
+    { key: 'exemption', label: 'Exemption reason' },
   ],
 
   language: [
     {
       key: 'languageName',
-      label: '언어',
+      label: 'Language',
       options: options('영어|일본어|중국어|독일어|프랑스어|스페인어|기타'),
     },
     {
       key: 'exam',
-      label: '시험명',
+      label: 'Test',
       options: options(
         'TOEIC|TOEIC-Speaking|TOEFL(IBT)|New TEPS|OPIc|JLPT|JPT|HSK|기타'
       ),
     },
-    { key: 'score', label: '점수', type: 'number' },
-    { key: 'grade', label: '등급', placeholder: '예: IH, AL, N1' },
-    { key: 'number', label: '등록번호' },
-    { key: 'date', label: '취득일', type: 'date' },
+    { key: 'score', label: 'Score', type: 'number' },
+    { key: 'grade', label: 'Grade', placeholder: 'e.g. IH, AL, N1' },
+    { key: 'number', label: 'Registration no.' },
+    { key: 'date', label: 'Date acquired', type: 'date' },
     {
       key: 'speaking',
-      label: '회화 수준',
+      label: 'Speaking',
       options: options('상|중|하'),
     },
     {
       key: 'reading',
-      label: '독해 수준',
+      label: 'Reading',
       options: options('상|중|하'),
     },
     {
       key: 'writing',
-      label: '작문 수준',
+      label: 'Writing',
       options: options('상|중|하'),
     },
   ],
 
   license: [
-    { key: 'credential', label: '자격증명' },
-    { key: 'grade', label: '등급' },
-    { key: 'number', label: '등록(자격)번호' },
-    { key: 'issuer', label: '발행처' },
-    { key: 'date', label: '취득일', type: 'date' },
+    { key: 'credential', label: 'Certificate' },
+    { key: 'grade', label: 'Grade' },
+    { key: 'number', label: 'Registration no.' },
+    { key: 'issuer', label: 'Issuer' },
+    { key: 'date', label: 'Date acquired', type: 'date' },
   ],
 
   activity: [
-    { key: 'title', label: '활동명' },
-    { key: 'organization', label: '주관기관' },
+    { key: 'title', label: 'Activity' },
+    { key: 'organization', label: 'Organizer' },
     {
       key: 'category',
-      label: '활동 구분',
+      label: 'Type',
       options: options(
         '동아리|대외활동|봉사활동|프로젝트|교육|해외경험|기타'
       ),
     },
-    { key: 'start', label: '시작년월', type: 'month' },
-    { key: 'end', label: '종료년월', type: 'month' },
-    { key: 'description', label: '활동내용', type: 'textarea' },
+    { key: 'start', label: 'Start', type: 'month' },
+    { key: 'end', label: 'End', type: 'month' },
+    { key: 'description', label: 'Description', type: 'textarea' },
   ],
 
   award: [
-    { key: 'title', label: '수상명' },
-    { key: 'organization', label: '수여기관' },
-    { key: 'date', label: '수상일', type: 'date' },
-    { key: 'rank', label: '수상등급' },
+    { key: 'title', label: 'Award' },
+    { key: 'organization', label: 'Awarded by' },
+    { key: 'date', label: 'Date', type: 'date' },
+    { key: 'rank', label: 'Rank' },
   ],
 }
 

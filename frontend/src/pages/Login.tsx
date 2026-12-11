@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
+import { queueCelebrationLetter } from '../components/CelebrationLetter'
 
 function Login() {
   const navigate = useNavigate()
@@ -24,6 +25,7 @@ function Login() {
 
       if (error) throw error
 
+      queueCelebrationLetter()
       navigate('/', { replace: true })
     } catch (error) {
       setErrorMessage(

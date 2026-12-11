@@ -1,0 +1,126 @@
+/* Paper theme for the logged-in workspace, matching the landing page.
+   Loaded after workspace.css, so it only overrides tokens and surfaces. */
+:root {
+  --canvas: #fbfaf4;
+  --surface: #fffefa;
+  --line: #e4e0d2;
+  --ink: #13261f;
+  --muted: #56675f;
+  --forest: #0c3b30;
+  --paper-edge: #d8d3c2;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "D2Coding", monospace;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --sheet-shadow: 0 1px 0 #fff inset, 0 10px 26px rgb(12 59 48 / .06), 0 1px 3px rgb(12 59 48 / .05);
+}
+
+/* shell */
+.app { background: var(--grain), var(--canvas); }
+.app .site-header {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--grain), rgb(251 250 244 / .9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.app .brand-mark { background: var(--forest); border-radius: 9px; }
+.app .header-email { font: 12px var(--mono); }
+.app .header-text-link, .app .header-text-button { font-family: var(--mono); font-size: 13px; }
+
+.app .workspace-nav { background: transparent; border-inline-end: 1px dashed var(--paper-edge); padding-top: 28px; }
+.app .workspace-nav a { font-family: var(--mono); font-size: 13px; font-weight: 500; border-radius: 6px; color: var(--muted); }
+.app .workspace-nav a:hover { background: rgb(232 255 241 / .7); color: var(--forest); }
+.app .workspace-nav a.active { background: var(--grain), var(--surface); color: var(--forest); font-weight: 700; box-shadow: inset 3px 0 var(--mint-700), var(--sheet-shadow); }
+
+/* headings: big tight titles with a mono eyebrow feel */
+.app.workspace .main > div > h1:first-child,
+.app.workspace .main h1 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.045em; line-height: 1.05; color: var(--ink); }
+
+/* sheets (cards) */
+.app :is(.profile-section, .apply-card, .auth-card, .dashboard-card) {
+  background: var(--grain), var(--surface);
+  border: 1px solid var(--paper-edge);
+  border-radius: 6px 14px 14px 14px;
+  box-shadow: var(--sheet-shadow);
+}
+.app .profile-section h2 {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 14px; border-bottom: 1px dashed var(--paper-edge);
+  font-size: 21px; letter-spacing: -.03em; color: var(--ink);
+}
+.app .profile-section h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mint-400); box-shadow: 0 0 0 4px rgb(62 211 164 / .2); }
+.app .profile-page .archive-entry { background: var(--canvas); border: 1px dashed var(--paper-edge); border-radius: 8px; }
+.app .profile-page .archive-field { color: var(--muted); font: 500 12px var(--mono); letter-spacing: -.01em; }
+
+/* inputs look like lines on a form */
+.app :is(.profile-page, .auth-card, .apply-page) :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  background: #fffefa; border: 1px solid var(--paper-edge); border-radius: 6px; color: var(--ink);
+  font-family: system-ui, "Malgun Gothic", sans-serif;
+}
+.app :is(.profile-page, .auth-card, .apply-page) :is(input, select, textarea):focus {
+  outline: none; border-color: var(--mint-700); box-shadow: 0 0 0 3px rgb(62 211 164 / .22);
+}
+
+/* section chips on the profile page = file tabs */
+.app .profile-section-nav a {
+  font: 500 12px var(--mono); color: var(--forest);
+  background: var(--grain), var(--surface); border: 1px solid var(--paper-edge); border-radius: 6px 6px 2px 2px;
+}
+.app .profile-section-nav a:hover { background: var(--mint-50); border-color: var(--mint-400); }
+
+/* buttons */
+.app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button) {
+  background: var(--forest); border-color: var(--forest); color: #eafff4;
+  font-family: var(--mono); font-weight: 600; border-radius: 6px;
+}
+.app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button):hover:not(:disabled) { background: var(--mint-700); border-color: var(--mint-700); }
+.app :is(.profile-page .archive-export-button, .profile-page .add-button) {
+  background: var(--surface); border: 1px solid var(--forest); color: var(--forest);
+  font-family: var(--mono); font-weight: 600; border-radius: 6px;
+}
+.app :is(.profile-page .archive-export-button, .profile-page .add-button):hover { background: var(--mint-50); }
+.app .profile-page .add-button { border-style: dashed; }
+.app .profile-section .delete-button { background: transparent; border: 1px solid #e3b4ad; color: #b0392b; font-family: var(--mono); border-radius: 6px; }
+.app .profile-section .delete-button:hover { background: #fdf0ed; }
+.app .archive-modal { background: var(--grain), var(--surface); border-radius: 6px 14px 14px 14px; }
+
+/* apply page tokens */
+.app .apply-page { --apply-line: var(--paper-edge); --apply-sub: #3d5249; --apply-muted: var(--muted); }
+.app .apply-page code { background: var(--mint-50); color: var(--forest); font-family: var(--mono); }
+.app .apply-page .apply-step-num { background: var(--forest); color: #eafff4; font-family: var(--mono); border-radius: 8px; }
+
+/* practice / track feature (its stylesheet loads later, so use a stronger selector) */
+.app .practice-track.practice-track {
+  --bg: #fbfaf4;
+  --surface: #fffefa;
+  --border: var(--paper-edge);
+  --text: var(--ink);
+  --text-2: #3d5249;
+  --muted: var(--muted);
+  --accent: var(--mint-700);
+  --accent-soft: var(--mint-50);
+  --neutral-soft: #f4f2e8;
+  --radius: 10px;
+}
+.app .practice-track.practice-track .card { background: var(--grain), var(--surface); box-shadow: var(--sheet-shadow); border-radius: 6px 14px 14px 14px; }
+.app .practice-track.practice-track button.primary { background: var(--forest); border-color: var(--forest); font-family: var(--mono); font-weight: 600; }
+.app .practice-track.practice-track button.primary:hover:not(:disabled) { background: var(--mint-700); }
+.app .practice-track.practice-track .pt-nav { border-bottom: 1px dashed var(--paper-edge); }
+.app .practice-track.practice-track .pt-nav a { font-family: var(--mono); font-size: 13px; padding: 5px 10px; border-radius: 6px; color: var(--muted); }
+.app .practice-track.practice-track .pt-nav a:hover { text-decoration: none; background: var(--mint-50); color: var(--forest); }
+.app .practice-track.practice-track .pt-nav a.active { text-decoration: none; background: var(--grain), var(--surface); color: var(--forest); box-shadow: inset 0 -2px var(--mint-700), var(--sheet-shadow); }
+
+/* logged-in home (Dashboard) built from the landing classes */
+.dash-hero { display: block; text-align: left; padding: 56px 56px 56px 60px; }
+.landing .dash-title { margin: 16px 0 0; max-width: 17ch; font-size: clamp(32px, 4.2vw, 54px); line-height: 1.04; }
+.landing .dash-lead { margin: 18px 0 24px; }
+.dash-cta { justify-content: flex-start; }
+.dash-tools { padding: 56px 0 24px; }
+.dash-tools .l-tools { margin-top: 48px; }
+.dash .l-tool { min-height: 250px; }
+
+@media (max-width: 1100px) {
+  .dash-hero { padding: 44px 36px; }
+  }
+@media (max-width: 680px) {
+  .dash-hero { padding: 36px 20px; }
+}
+.app .apply-page .apply-guide-title { color: var(--ink); letter-spacing: -.03em; }

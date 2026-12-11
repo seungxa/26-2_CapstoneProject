@@ -72,7 +72,7 @@ function ProfileField({
           value={value}
           onChange={e => onChange(e.target.value)}
         >
-          <option value="">선택하세요</option>
+          <option value="">Select</option>
           {value && !choices.includes(value) && (
             <option value={value}>{value}</option>
           )}
@@ -130,7 +130,7 @@ export default function Profile() {
 
         if (authError) throw authError
         if (!auth.user) {
-          throw new Error('로그인이 필요합니다.')
+          throw new Error('Please log in first.')
         }
 
         const { data, error: dbError } = await supabase
@@ -156,7 +156,7 @@ export default function Profile() {
           setLoadError(
             err instanceof Error
               ? err.message
-              : '프로필을 불러오지 못했습니다.'
+              : 'Could not load your profile.'
           )
         }
       } finally {
@@ -192,12 +192,12 @@ export default function Profile() {
 
         const values = { ...entry.values, [key]: value }
 
-        // 학교 구분을 바꾸면 기존 계열 선택을 초기화합니다.
+        // Changing the school level clears the previous field choice.
         if (group === 'education' && key === 'tier') {
           values.affiliation = ''
         }
 
-        // 시험을 바꾸면 기존 OPIc 등급을 초기화합니다.
+        // Changing the test clears the previous OPIc grade.
         if (group === 'language' && key === 'exam') {
           values.grade = ''
         }
@@ -210,7 +210,7 @@ export default function Profile() {
 
   function addEntry(group: GroupKey) {
     if (entries[group].length >= 100) {
-      setError('각 항목은 최대 100건까지 추가할 수 있습니다.')
+      setError('You can add up to 100 entries per section.')
       return
     }
 
@@ -259,13 +259,13 @@ export default function Profile() {
 
     for (const school of archive.education) {
       if (!school.tier) {
-        return '학력 정보를 작성했다면 학교 구분을 선택해 주세요.'
+        return 'Please choose a school level for each education entry.'
       }
 
       if (tiers.has(school.tier)) {
         return (
-          `학교 구분 "${school.tier}"이 중복되었습니다. ` +
-          '확장 프로그램에서 해당 학력의 자동입력이 누락될 수 있습니다.'
+          `School level "${school.tier}" is used more than once. ` +
+          'The extension may skip autofilling one of these entries.'
         )
       }
 
@@ -276,7 +276,7 @@ export default function Profile() {
 
     for (const group of groupInfo) {
       if (archive[group.key].length > 100) {
-        return `${group.title}은 최대 100건까지 입력할 수 있습니다.`
+        return `${group.title} can have up to 100 entries.`
       }
 
       allRecords.push(...archive[group.key])
@@ -285,11 +285,11 @@ export default function Profile() {
     for (const record of allRecords) {
       for (const value of Object.values(record)) {
         if (typeof value !== 'string') {
-          return '모든 입력값은 문자열이어야 합니다.'
+          return 'Every value must be text.'
         }
 
         if (value.length > 20000) {
-          return '입력값 하나는 최대 20,000자까지 허용됩니다.'
+          return 'Each value can be up to 20,000 characters.'
         }
       }
     }
@@ -297,20 +297,20 @@ export default function Profile() {
     const email = archive.profile.email.trim()
 
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return '이메일 형식을 확인해 주세요.'
+      return 'Please check the email format.'
     }
 
     const postcode = archive.profile.postcode.trim()
 
     if (postcode && !/^\d{5}$/.test(postcode)) {
-      return '우편번호는 숫자 5자리로 입력해 주세요.'
+      return 'Postcode must be 5 digits.'
     }
 
     const json = JSON.stringify(archive, null, 2)
     const bytes = new TextEncoder().encode(json).length
 
     if (bytes > 2 * 1024 * 1024) {
-      return 'JSON 파일은 2MB 이하만 내보낼 수 있습니다.'
+      return 'The JSON file must be 2 MB or smaller to export.'
     }
 
     return null
@@ -335,7 +335,7 @@ export default function Profile() {
 
       if (authError) throw authError
       if (!auth.user) {
-        throw new Error('로그인이 필요합니다.')
+        throw new Error('Please log in first.')
       }
 
       const { error: saveError } = await supabase
@@ -357,7 +357,7 @@ export default function Profile() {
       setError(
         err instanceof Error
           ? err.message
-          : '프로필 저장에 실패했습니다.'
+          : 'Could not save your profile.'
       )
     } finally {
       setSaving(false)
@@ -378,8 +378,8 @@ export default function Profile() {
     if (
       dirty &&
       !window.confirm(
-        '아직 Supabase에 저장하지 않은 변경 사항이 있습니다. ' +
-        '현재 입력한 내용으로 JSON을 다운로드하시겠습니까?'
+        'You have changes that are not saved yet. ' +
+        'Download the JSON with what you have entered now?'
       )
     ) {
       return
@@ -406,7 +406,7 @@ export default function Profile() {
     return (
       <main className="profile-page">
         <h1>My Profile</h1>
-        <p>프로필을 불러오는 중입니다...</p>
+        <p>Loading your profile…</p>
       </main>
     )
   }
@@ -417,7 +417,7 @@ export default function Profile() {
         <h1>My Profile</h1>
         <p role="alert">{loadError}</p>
         <button onClick={() => window.location.reload()}>
-          다시 시도
+          Try again
         </button>
       </main>
     )
@@ -432,12 +432,12 @@ export default function Profile() {
         Leave any fields that don’t apply to you blank.
       </p>
 
-      <nav className="profile-section-nav" aria-label="프로필 항목">
-        <a href="#profile-basics">기본정보</a>
+      <nav className="profile-section-nav" aria-label="Profile sections">
+        <a href="#profile-basics">Basic info</a>
         {groupInfo.map(group => (
           <a key={group.key} href={`#profile-${group.key}`}>{group.title}</a>
         ))}
-        <a href="#profile-actions">저장 및 내보내기</a>
+        <a href="#profile-actions">Save &amp; export</a>
       </nav>
 
       {error && (
@@ -446,9 +446,9 @@ export default function Profile() {
         </p>
       )}
 
-      {/* 기본정보 */}
+      {/* Basic info */}
       <section id="profile-basics" className="profile-section">
-        <h2>기본정보</h2>
+        <h2>Basic info</h2>
 
         <div className="profile-grid">
           {fieldGroups.profile.map(field => (
@@ -464,7 +464,7 @@ export default function Profile() {
         </div>
       </section>
 
-      {/* 이력별 입력 영역 */}
+      {/* One section per record type */}
       {groupInfo.map(group => (
         <section
           key={group.key}
@@ -475,8 +475,8 @@ export default function Profile() {
 
           {entries[group.key].length === 0 && (
             <p className="archive-empty">
-              등록된 {group.title} 정보가 없습니다.
-              아래 버튼으로 추가할 수 있습니다.
+              No {group.title.toLowerCase()} added yet.
+              Use the button below to add one.
             </p>
           )}
 
@@ -497,7 +497,7 @@ export default function Profile() {
                     removeEntry(group.key, entry.id)
                   }
                 >
-                  삭제
+                  Delete
                 </button>
               </div>
 
@@ -553,12 +553,12 @@ export default function Profile() {
             disabled={entries[group.key].length >= 100}
             onClick={() => addEntry(group.key)}
           >
-            + {group.itemName} 추가
+            + Add {group.itemName.toLowerCase()}
           </button>
         </section>
       ))}
 
-      {/* 저장 및 내보내기 */}
+      {/* Save & export */}
       <div id="profile-actions" className="archive-actions">
         <button
           type="button"
@@ -583,7 +583,7 @@ export default function Profile() {
         After importing it into the extension, securely delete the downloaded file.
       </p>
 
-      {/* 저장 완료 팝업 */}
+      {/* Saved dialog */}
       {showSaveModal && (
         <div
           className="archive-modal-overlay"
@@ -597,14 +597,14 @@ export default function Profile() {
             onClick={e => e.stopPropagation()}
           >
             <div className="archive-modal-icon">✓</div>
-            <h2 id="archive-modal-title">저장 완료!</h2>
-            <p>프로필이 성공적으로 저장되었습니다.</p>
+            <h2 id="archive-modal-title">Saved!</h2>
+            <p>Your profile has been saved.</p>
 
             <button
               type="button"
               onClick={() => setShowSaveModal(false)}
             >
-              확인
+              OK
             </button>
           </div>
         </div>

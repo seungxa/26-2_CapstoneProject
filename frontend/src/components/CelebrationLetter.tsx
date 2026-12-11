@@ -1,0 +1,80 @@
+import { useEffect, useRef } from 'react'
+import './CelebrationLetter.css'
+
+const PENDING_KEY = 'jobseeker:celebrate-on-login'
+
+/** Called right after a successful sign-in so the next screen shows the letter once. */
+export function queueCelebrationLetter() {
+  try {
+    sessionStorage.setItem(PENDING_KEY, '1')
+  } catch {
+    // Storage can be blocked (private mode); the letter is optional.
+  }
+}
+
+/** Returns true once if a letter was queued, and clears the flag. */
+export function takeQueuedCelebrationLetter(): boolean {
+  try {
+    if (sessionStorage.getItem(PENDING_KEY) !== '1') return false
+    sessionStorage.removeItem(PENDING_KEY)
+    return true
+  } catch {
+    return false
+  }
+}
+
+type Props = {
+  onClose: () => void
+}
+
+export default function CelebrationLetter({ onClose }: Props) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    closeRef.current?.focus()
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div
+      className="celebration-backdrop"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div
+        className="celebration-envelope"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="celebration-title"
+        aria-describedby="celebration-text"
+      >
+        <span className="envelope-back" aria-hidden="true" />
+        <div className="envelope-paper">
+          <p id="celebration-title" className="paper-title">Congratulations!</p>
+          <p id="celebration-text" className="paper-text">
+            You&rsquo;ve passed the final interview.
+          </p>
+        </div>
+        <span className="envelope-front" aria-hidden="true" />
+        <span className="envelope-flap" aria-hidden="true" />
+        <span className="envelope-seal" aria-hidden="true">✦</span>
+
+        <button
+          ref={closeRef}
+          type="button"
+          className="celebration-close"
+          onClick={onClose}
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  )
+}
