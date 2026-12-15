@@ -12,25 +12,21 @@
   background: var(--surface);
 }
 .home-summary-card h2 { margin: 0 0 10px; font-size: 15px; }
-/* Links take the team's brand ink, not the browser's blue. Card titles underline on hover; */
-.home-summary-card a { color: var(--brand-ink); font-weight: 600; text-decoration: none; text-underline-offset: 3px; }
-@media (hover: hover) { .home-summary-card:not(.tile) h2 a:hover { text-decoration: underline; } }
-/* rows and the number card light up as a whole, like Stats' list rows and tiles: one step darker than the panel (--neutral-soft). The whole row is the link. */
-.home-summary-card :is(li, .row) { position: relative; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; }
-.home-summary-card :is(li, .row) a::after, .home-summary-card.tile h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.home-summary-card.tile { position: relative; }
-@media (hover: hover) {
-  .home-summary-card :is(li, .row):hover, .home-summary-card.tile:hover { background: var(--neutral-soft, #eaedeb); }
-  .home-summary-card :is(li, .row):hover .dday:not(.soon) { background: #e2e7e3; }
-}
-.home-summary-card :is(li, .row):has(a:focus-visible), .home-summary-card.tile:has(a:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-.home-summary-card :is(li, .row, .tile) a:focus-visible { outline: none; }
+/* Each card is one link, like the Toolkit cards under it (ADR 0021): the title link covers the card,
+   and the card rises on hover with the Toolkit's own motion. */
+.home-summary-card { position: relative; transition: transform .2s, box-shadow .2s; }
+.home-summary-card h2 a { color: var(--brand-ink); text-decoration: none; }
+.home-summary-card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+@media (hover: hover) { .home-summary-card:hover { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 22px 40px rgb(12 59 48 / .13); } }
+.home-summary-card:has(h2 a:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
+.home-summary-card h2 a:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { .home-summary-card { transition: none; } .home-summary-card:hover { transform: none; } }
+.home-summary-card .name { color: var(--ink); font-weight: 600; }
 .home-summary-card p { margin: 4px 0; }
 .home-summary-card .muted { color: var(--muted); font-size: 14px; }
 .home-summary-card .big { font-size: 28px; font-weight: 700; margin: 0; }
 .home-summary-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .home-summary-card li { display: flex; gap: 10px; align-items: baseline; }
-.home-summary-card li a { color: var(--ink); }
 /* Same tag as Track and Stats (ADR 0015): one size, one font, every tone at OKLCH L .94 */
 .home-summary-card .dday {
   padding: 1px 7px;

@@ -232,3 +232,11 @@ html:has(.app) { scroll-padding-top: 88px; }
 .app .home-summary-card .big { letter-spacing: -.01em; }
 .app .profile-section h2, .app .apply-page .apply-guide-title, .l-tool h3, .l-step h3, .l-sheet h6 { letter-spacing: -.01em; }
 .l-note .v { letter-spacing: 0; }
+
+/* Empty Profile sections (ADR 0021): one line, title and its add button. Once a record exists the
+   section opens as before. Team rules above stay; delete this block to bring the empty boxes back. */
+.app .profile-section:has(> .archive-empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 16px; }
+.app .profile-section:has(> .archive-empty) > h2 { margin: 0; padding: 0; border: 0; flex: 1; }
+.app .profile-section:has(> .archive-empty) > .archive-empty { display: none; }
+.app .profile-section:has(> .archive-empty) > .add-button { margin: 0; white-space: nowrap; }
+@media (max-width: 760px) { .app .profile-section:has(> .archive-empty) > h2 { flex-basis: 100%; } }

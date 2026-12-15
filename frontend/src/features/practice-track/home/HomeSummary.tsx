@@ -50,7 +50,7 @@ export default function HomeSummary() {
             {data.upcoming.slice(0, SHOW).map((i) => (
               <li key={`${i.application_id}-${i.kind}-${i.date}`}>
                 <span className={daysUntil(i.date, today) <= 3 ? "dday soon" : "dday"}>{ddayText(i.date, today)}</span>
-                <Link to={`/track/${i.application_id}`} lang="ko">{i.company}</Link>
+                <span className="name" lang="ko">{i.company}</span>
                 <span className="muted">{KIND[i.kind as keyof typeof KIND]}</span>
               </li>
             ))}
@@ -58,7 +58,7 @@ export default function HomeSummary() {
         </div>
       )}
       {data.stats && (
-        <div className="home-summary-card tile">
+        <div className="home-summary-card">
           <h2><Link to="/track">Applications</Link></h2>
           <p className="big">{data.stats.total}</p>
           <p className="muted">
@@ -68,14 +68,12 @@ export default function HomeSummary() {
       )}
       {data.last && (
         <div className="home-summary-card">
-          <h2><Link to="/practice/history">Last practice</Link></h2>
-          <div className="row">
-            <p><Link to={`/practice/sessions/${data.last.id}`} lang="ko">{data.last.title}</Link></p>
-            <p className="muted">
-              {data.last.created_at.slice(0, 10)} · {data.last.answer_count} answers
-              {data.last.avg_rating != null && ` · ${data.last.avg_rating.toFixed(1)}/5`}
-            </p>
-          </div>
+          <h2><Link to={`/practice/sessions/${data.last.id}`}>Last practice</Link></h2>
+          <p className="name" lang="ko">{data.last.title}</p>
+          <p className="muted">
+            {data.last.created_at.slice(0, 10)} · {data.last.answer_count} answers
+            {data.last.avg_rating != null && ` · ${data.last.avg_rating.toFixed(1)}/5`}
+          </p>
         </div>
       )}
     </section>

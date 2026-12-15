@@ -1,6 +1,6 @@
 # 0019. 누르는 행·카드는 마우스를 올리면 전체가 한 단계 어두워진다
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0021, Home 요약 카드. 나머지는 유효)
 - 날짜: 2026-12-16
 - 관련: 0010, 0013, 브랜치 `feature/ui-polish`, PR #6, `features/practice-track/home/HomeSummary.(tsx|css)`, `features/practice-track/styles.css`(Stats 목록·막대 행·타일), `frontend/src/paper.css`(Profile 칸 메뉴)
 

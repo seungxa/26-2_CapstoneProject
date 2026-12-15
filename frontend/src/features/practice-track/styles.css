@@ -693,6 +693,8 @@
 .practice-track.practice-track .card:has(> .table-scroll > table) > :not(.table-scroll) { margin-inline: 8px; }
 .practice-track.practice-track .card:has(> .table-scroll > table) > .row:first-child { margin-top: 8px; }
 .practice-track.practice-track .card > .table-scroll > table th { padding-top: 8px; }
+/* Track list: one frame like History (ADR 0021). The card is the white sheet; the table no longer sits on a gray panel */
+.app .practice-track.practice-track .card:has(> .table-scroll > table.track-table) { background: var(--surface); }
 /* 길이 고르기: 둘 중 하나를 고르는 세그먼트(옅은 초록빛 회색 바탕 위에 고른 쪽만 흰 칸). 안에는 진짜 라디오가 있어 키보드·화면 읽기 그대로 */
 .practice-track.practice-track .start-form .seg { display: inline-flex; justify-self: start; gap: 2px; padding: 3px; border-radius: 10px; background: var(--neutral-soft); }
 .practice-track.practice-track .seg > label { position: relative; display: inline-flex; flex-direction: row; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 8px;

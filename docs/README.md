@@ -30,8 +30,9 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0016](adr/0016-left-aligned-word-breaks-sticky-sidebar.md) | 글은 모두 왼쪽에서 시작, 한글은 어절로 끊기, 데스크톱 사이드바는 스크롤을 따라옴 | 채택 |
 | [0017](adr/0017-download-under-intro-review-primary.md) | Apply 다운로드 버튼은 설명 바로 아래 왼쪽, 지난 연습의 주 버튼은 Continue Practice | 채택 |
 | [0018](adr/0018-one-tracking-scale.md) | 자간은 한 단계 규칙: 큰 제목 -0.02em, 중간 제목 -0.01em, 본문 0 | 채택 |
-| [0019](adr/0019-rows-light-up-whole.md) | 누르는 행·카드는 마우스를 올리면 전체가 한 단계 어두워진다 | 채택 |
+| [0019](adr/0019-rows-light-up-whole.md) | 누르는 행·카드는 마우스를 올리면 전체가 한 단계 어두워진다 | 일부 대체됨 (→ 0021) |
 | [0020](adr/0020-extension-team-green.md) | 익스텐션도 웹과 같은 팀 초록을 쓴다 | 채택 |
+| [0021](adr/0021-one-link-cards-compact-empty-one-frame-table.md) | Home 요약 카드는 카드 하나가 링크 하나, Profile 빈 칸은 한 줄, Track 표는 액자 한 겹 | 채택 |
 
 ## 가이드
 
