@@ -118,7 +118,7 @@
 .l-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 60px; }
 .l-tool { position: relative; padding: 30px 22px 22px; min-height: 280px; display: flex; flex-direction: column; color: var(--l-ink);
   border: 1px solid #ddd8c7; border-radius: 0 14px 14px 14px;
-  background: var(--l-grain), repeating-linear-gradient(to bottom, transparent 0 27px, #ece8da 27px 28px) 0 120px / 100% calc(100% - 170px) no-repeat, var(--l-sheet);
+  background: var(--l-grain), var(--l-sheet);
   transition: transform .2s, box-shadow .2s; }
 .l-tool::before { content: attr(data-tab); position: absolute; left: -1px; top: -28px; height: 28px; padding: 0 14px; display: flex; align-items: center; font: 600 11px var(--l-mono);
   background: var(--l-sheet); border: 1px solid #ddd8c7; border-bottom: none; border-radius: 8px 8px 0 0; color: var(--mint-700); }
@@ -126,7 +126,8 @@
 .l-tool:nth-child(even) { margin-top: 18px; }
 .l-tool .ico { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--l-line); display: grid; place-items: center; }
 .l-tool h3 { margin: 22px 0 8px; font-size: 21px; letter-spacing: -.03em; }
-.l-tool p { margin: 0; font-size: 14px; line-height: 28px; color: var(--l-muted); }
+/* ruled lines live on the paragraph so each one sits under a line of text */
+.l-tool p { margin: 0; font-size: 14px; line-height: 28px; color: var(--l-muted); background: repeating-linear-gradient(to bottom, transparent 0 27px, #ece8da 27px 28px); }
 .l-tool .go { margin-top: auto; padding-top: 18px; font: 600 12px var(--l-mono); color: var(--l-forest); display: flex; justify-content: space-between; align-items: center; }
 
 /* dark forest panel */

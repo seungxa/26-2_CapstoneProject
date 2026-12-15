@@ -21,7 +21,7 @@ test("home shows upcoming deadlines, application counts and the last practice", 
   await expect(summary.getByRole("heading", { name: "Last practice" })).toBeVisible();
   await row.getByRole("link", { name: company }).click();
   await expect(page).toHaveURL(new RegExp(`/track/${app.id}$`));
-  // The team's tool cards stay where they were
+  // The team's four tool cards stay under the summary
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Job search tools" })).toBeVisible();
+  await expect(page.locator(".dash-tools .l-tool")).toHaveCount(4);
 });
