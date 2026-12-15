@@ -85,13 +85,13 @@
 @media (hover: hover) {
   .practice-track.practice-track :is(button, .btn):not(.primary, .rec, .link, .danger, .ctx-item, .th-btn, .group-toggle, .view-chip, .cell-edit, .chip-edit, .dp-nav, .dp-day, .dp-link, .add-line, .opt-item, .soft, .field-btn):hover:not(:disabled) { border-color: #b8ddc4; background: var(--brand-soft, var(--accent-soft)); color: var(--brand-ink, var(--accent)); }
   .practice-track.practice-track button.danger:not(.ctx-item):hover:not(:disabled) { border-color: currentColor; background: var(--bad-soft, #fdecec); }
-  .practice-track.practice-track button.primary:hover:not(:disabled) { background: var(--brand-hover, var(--accent)); border-color: var(--brand-hover, var(--accent)); }
+  .practice-track.practice-track :is(button, a.btn).primary:hover:not(:disabled) { background: var(--brand-hover, var(--accent)); border-color: var(--brand-hover, var(--accent)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .practice-track.practice-track :is(button, .btn):active:not(:disabled) { transform: none; }
 }
 .practice-track.practice-track button:disabled { opacity: 0.5; cursor: default; }
-.practice-track.practice-track button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.practice-track.practice-track :is(button, a.btn).primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .practice-track.practice-track button.danger { color: var(--bad-text); }
 .practice-track.practice-track button.rec { background: var(--bad); border-color: var(--bad); color: #fff; }
 .practice-track.practice-track input, .practice-track.practice-track select, .practice-track.practice-track textarea {

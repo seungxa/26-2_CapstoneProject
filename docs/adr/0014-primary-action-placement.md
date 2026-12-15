@@ -1,6 +1,6 @@
 # 0014. 페이지 동작은 제목 줄 오른쪽, 입력을 보내는 버튼은 입력칸 아래 왼쪽에 늘 보이게 둔다
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0017, Apply 다운로드 버튼 자리. 나머지는 유효)
 - 날짜: 2026-12-16
 - 관련: 0013, 브랜치 `feature/ui-polish`, PR #6, `frontend/src/paper.css`(맨 끝 "Primary action placement" 덩어리)
 

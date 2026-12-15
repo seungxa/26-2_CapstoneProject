@@ -466,7 +466,7 @@ export default function SessionReview() {
       <Crumbs fallback="/practice/history" current={sessionName(s)} />
       <div className="review-head">
         <h1 lang={langOf(sessionName(s))}>{sessionName(s)}</h1>
-        {!s.finished_at && <Link className="btn" to={`/practice/sessions/${s.id}/run`}>{remaining > 0 ? `Continue Practice (${remaining} Left)` : "Finish Practice"}</Link>}
+        {!s.finished_at && <Link className="btn primary" to={`/practice/sessions/${s.id}/run`}>{remaining > 0 ? `Continue Practice (${remaining} Left)` : "Finish Practice"}</Link>}
         <IconButton icon="trash" label="Delete Practice" danger className="always" onClick={removeSession} />
       </div>
       <p className="muted review-meta">{sessionKind(s)} · <time dateTime={s.created_at}>{new Date(s.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></p>
@@ -493,15 +493,15 @@ export default function SessionReview() {
         {paused
           ? <p className="small muted" role="status" data-testid="integrated-content-paused">{hasDirtyTranscript ? "Save or undo your transcript changes to update the summary." : refreshError ? "The summary updates after the review reloads." : "Updating the summary…"}</p>
           : answered > 0 && next && <p className="summary-next" data-testid="summary-next">Next: <a href={`#answer-${next.answerId}`}>Q{next.order}</a> · <span lang={langOf(next.text)}>{next.text}</span></p>}
-        <div className="row summary-actions">
+        {answered > 0 && <div className="row summary-actions">
           <button className="primary" disabled={busy || !weak} onClick={async () => {
             setBusy(true); setRedrillErr(null);
             try { const drill = await api.redrill(s.id); nav(`/practice/sessions/${drill.id}/run`); }
             catch (e) { setRedrillErr((e as Error).message); }
             finally { setBusy(false); }
           }}>Practice Weak Answers Again</button>
-          {!weak && answered > 0 && !paused && <span className="small muted">Nothing to practice again yet.</span>}
-        </div>
+          {!weak && !paused && <span className="small muted">Nothing to practice again yet.</span>}
+        </div>}
         {redrillErr && <p className="err" role="alert">{redrillErr}</p>}
         {lesson && (
           <p className="summary-lesson" data-testid="summary-lesson">

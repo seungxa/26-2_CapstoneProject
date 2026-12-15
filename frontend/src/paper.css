@@ -110,8 +110,8 @@
 .app .practice-track.practice-track :is(.card, .tile, .board) { background: var(--panel); border-color: transparent; box-shadow: none; }
 /* the cards inside a board are smaller sheets of the same paper: same corner shape */
 .app .practice-track.practice-track .board-card { border-radius: 6px 14px 14px 14px; background: var(--surface); }
-.app .practice-track.practice-track button.primary { background: var(--forest); border-color: var(--forest); font-family: var(--mono); font-weight: 600; }
-.app .practice-track.practice-track button.primary:hover:not(:disabled) { background: var(--brand-hover); }
+.app .practice-track.practice-track :is(button, a.btn).primary { background: var(--forest); border-color: var(--forest); font-family: var(--mono); font-weight: 600; }
+.app .practice-track.practice-track :is(button, a.btn).primary:hover:not(:disabled) { background: var(--brand-hover); }
 .app .practice-track.practice-track .pt-nav { border-bottom: 0; }
 .app .practice-track.practice-track .pt-nav a { font-family: var(--mono); font-size: 13px; font-weight: 500; padding: 5px 10px; border-radius: 8px; color: var(--muted); }
 .app .practice-track.practice-track .pt-nav a:hover { text-decoration: none; background: rgb(19 38 31 / .05); color: var(--ink); }
@@ -183,17 +183,15 @@ html { scrollbar-gutter: stable; }
 
 /* Primary action placement (ADR 0014). CSS only, no change to the team's pages; delete this block to revert.
    Page action: right end of the page title row, as on Track, application detail and review.
-   Form submit: under the fields on the left, always reachable. */
-.app .apply-page .apply-hero { background: none; border-color: transparent; padding: 0; align-items: flex-start; }
+   Form submit: under the fields on the left, always reachable.
+   Apply's download is the first step of an install guide, so it sits under the intro on the left, with the steps right below (ADR 0017). */
+.app .apply-page .apply-hero { background: none; border-color: transparent; padding: 0; flex-direction: column; align-items: flex-start; gap: 16px; }
 .app .apply-page .apply-hero h2 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.045em; line-height: 1.05; font-weight: 700; margin: 0 0 14px; }
-.app .apply-page .apply-download { align-items: flex-end; }
+.app .apply-page .apply-download { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .app .apply-page a.apply-download-button { padding: 9px 16px; border-radius: 8px; font-size: 13px; }
 .app .profile-page .archive-actions {
   position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding: 12px 0 14px;
   background: rgb(255 255 255 / .92); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
-}
-@media (max-width: 700px) {
-  .app .apply-page .apply-download { align-items: flex-start; }
 }
 /* Phone: one thin row (the team's phone rule stacks the buttons), with room on the right for the Unwind button */
 @media (max-width: 640px) {

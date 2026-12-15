@@ -25,9 +25,10 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0011](adr/0011-question-polish-model.md) | 맞춤 질문의 말투는 서버의 로컬 모델(Kanana 15.7B-A3B)이 다듬는다 | 채택 |
 | [0012](adr/0012-paper-sage-one-column.md) | 흰 바탕과 숲색 하나로 칠하고, 모든 페이지를 한 열에 맞춘다 | 대체됨 (→ 0013, 색·글꼴) |
 | [0013](adr/0013-white-page-soft-panels-team-mint.md) | 흰 바탕에 선 없는 회색 판, 초록은 팀 민트로 행동에만, 글꼴은 팀 규칙 | 채택 |
-| [0014](adr/0014-primary-action-placement.md) | 페이지 동작은 제목 줄 오른쪽, 입력을 보내는 버튼은 입력칸 아래 왼쪽에 늘 보이게 | 채택 |
+| [0014](adr/0014-primary-action-placement.md) | 페이지 동작은 제목 줄 오른쪽, 입력을 보내는 버튼은 입력칸 아래 왼쪽에 늘 보이게 | 일부 대체됨 (→ 0017) |
 | [0015](adr/0015-one-tag-equal-lightness.md) | 꼬리표는 한 벌: 같은 크기·글꼴, 색이 달라도 밝기는 같게 | 채택 |
 | [0016](adr/0016-left-aligned-word-breaks-sticky-sidebar.md) | 글은 모두 왼쪽에서 시작, 한글은 어절로 끊기, 데스크톱 사이드바는 스크롤을 따라옴 | 채택 |
+| [0017](adr/0017-download-under-intro-review-primary.md) | Apply 다운로드 버튼은 설명 바로 아래 왼쪽, 지난 연습의 주 버튼은 Continue Practice | 채택 |
 
 ## 가이드
 
