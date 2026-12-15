@@ -29,6 +29,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0015](adr/0015-one-tag-equal-lightness.md) | 꼬리표는 한 벌: 같은 크기·글꼴, 색이 달라도 밝기는 같게 | 채택 |
 | [0016](adr/0016-left-aligned-word-breaks-sticky-sidebar.md) | 글은 모두 왼쪽에서 시작, 한글은 어절로 끊기, 데스크톱 사이드바는 스크롤을 따라옴 | 채택 |
 | [0017](adr/0017-download-under-intro-review-primary.md) | Apply 다운로드 버튼은 설명 바로 아래 왼쪽, 지난 연습의 주 버튼은 Continue Practice | 채택 |
+| [0018](adr/0018-one-tracking-scale.md) | 자간은 한 단계 규칙: 큰 제목 -0.02em, 중간 제목 -0.01em, 본문 0 | 채택 |
 
 ## 가이드
 

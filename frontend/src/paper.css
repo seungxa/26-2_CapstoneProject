@@ -186,7 +186,7 @@ html { scrollbar-gutter: stable; }
    Form submit: under the fields on the left, always reachable.
    Apply's download is the first step of an install guide, so it sits under the intro on the left, with the steps right below (ADR 0017). */
 .app .apply-page .apply-hero { background: none; border-color: transparent; padding: 0; flex-direction: column; align-items: flex-start; gap: 16px; }
-.app .apply-page .apply-hero h2 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.045em; line-height: 1.05; font-weight: 700; margin: 0 0 14px; }
+.app .apply-page .apply-hero h2 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.02em; line-height: 1.05; font-weight: 700; margin: 0 0 14px; }
 .app .apply-page .apply-download { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .app .apply-page a.apply-download-button { padding: 9px 16px; border-radius: 8px; font-size: 13px; }
 .app .profile-page .archive-actions {
@@ -222,3 +222,13 @@ html { scrollbar-gutter: stable; }
 .app :is(p, li, dd, blockquote) { text-wrap: pretty; }
 /* The sticky header never covers what keyboard focus or a link scrolls to (same guidelines, "Clear focus") */
 html:has(.app) { scroll-padding-top: 88px; }
+
+/* Tracking (ADR 0018): one scale instead of -0.03 to -0.05em headings, which read cramped, most of all in Korean.
+   40px and up -0.02em (landing title -0.025em), 21-34px -0.01em, body 0. Apple's own system font tracks tighter than 0 only up to 23pt.
+   The team's values above stay as they were; delete this block to bring them back. */
+.app.workspace .main h1, .app .practice-track.practice-track h1 { letter-spacing: -.02em; }
+.landing .l-title { letter-spacing: -.025em; }
+.landing .l-h2 { letter-spacing: -.02em; }
+.app .home-summary-card .big { letter-spacing: -.01em; }
+.app .profile-section h2, .app .apply-page .apply-guide-title, .l-tool h3, .l-step h3, .l-sheet h6 { letter-spacing: -.01em; }
+.l-note .v { letter-spacing: 0; }
