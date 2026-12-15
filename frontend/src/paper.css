@@ -177,3 +177,23 @@
 /* Reserve the scrollbar's room on every page, so moving between a short page and a long one
    never nudges the header or the content sideways. */
 html { scrollbar-gutter: stable; }
+
+/* Primary action placement (ADR 0014). CSS only, no change to the team's pages; delete this block to revert.
+   Page action: right end of the page title row, as on Track, application detail and review.
+   Form submit: under the fields on the left, always reachable. */
+.app .apply-page .apply-hero { background: none; border-color: transparent; padding: 0; align-items: flex-start; }
+.app .apply-page .apply-hero h2 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.045em; line-height: 1.05; font-weight: 700; margin: 0 0 14px; }
+.app .apply-page .apply-download { align-items: flex-end; }
+.app .apply-page a.apply-download-button { padding: 9px 16px; border-radius: 8px; font-size: 13px; }
+.app .profile-page .archive-actions {
+  position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding: 12px 0 14px;
+  background: rgb(255 255 255 / .92); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+}
+@media (max-width: 700px) {
+  .app .apply-page .apply-download { align-items: flex-start; }
+}
+/* Phone: one thin row (the team's phone rule stacks the buttons), with room on the right for the Unwind button */
+@media (max-width: 640px) {
+  .app .profile-page .archive-actions { flex-direction: row; flex-wrap: nowrap; align-items: center; padding-right: 64px; }
+  .app .profile-page .archive-actions > button { flex: 1 1 0; min-width: 0; padding: 11px 10px; white-space: nowrap; }
+}
