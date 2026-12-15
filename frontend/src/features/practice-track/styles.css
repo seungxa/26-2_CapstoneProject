@@ -450,7 +450,7 @@
 .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-v:last-child { text-align: left; margin-left: -4px; }
 /* 줄에 올리면 그 줄 전체가 연초록으로: 검은 말풍선 대신 */
 .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row { margin: -6px -10px; padding: 6px 10px; border-radius: 8px; transition: background-color .15s ease; }
-@media (hover: hover) { .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row:hover { background: var(--hover); } }
+@media (hover: hover) { .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row:hover { background: var(--neutral-soft); } }
 .practice-track.practice-track .bar-v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .practice-track.practice-track .stats-funnel { gap: 8px; }
 .practice-track.practice-track .event-main { width: 100%; min-width: 0; }
@@ -631,7 +631,7 @@
 .practice-track.practice-track table:not(.calendar) > tbody:last-child > tr:last-child > :is(th, td) { border-bottom: 0; }
 .practice-track.practice-track :is(.plain > li, .qlist li, ul.upcoming li, .cal-list li) { border: 0; border-radius: 8px; }
 .practice-track.practice-track ul.upcoming li { padding: 6px 8px; margin: 0 -8px; }
-@media (hover: hover) { .practice-track.practice-track ul.upcoming li:hover { background: var(--hover); } }
+@media (hover: hover) { .practice-track.practice-track ul.upcoming li:hover { background: var(--neutral-soft); } }
 .practice-track.practice-track :is(.rubric-row, .source-detail, .criterion, .state-mode, .delivery-block, .review-summary > .fold, .coaching-panel, .runner-tools, .answer-body) { border-top: 0; }
 .practice-track.practice-track :is(.coaching-panel, .state-mode) { margin-top: 20px; padding-top: 0; }
 .practice-track.practice-track .divider { border-top: 0; margin: 20px 0; }
@@ -816,7 +816,7 @@
 .practice-track.practice-track { --row-hover: #f0f3f0; }
 @media (hover: hover) {
   .practice-track.practice-track tr.click:hover > td, .practice-track.practice-track .practice-start .qlist li:not(.q-cols):hover { background: var(--row-hover); }
-  .practice-track.practice-track a.tile-link:hover { background: var(--row-hover); }
+  .practice-track.practice-track a.tile-link:hover { background: var(--neutral-soft); }
 }
 .practice-track.practice-track a.tile-link { color: inherit; text-decoration: none; }
 /* 질문 목록도 표처럼: 본문 행의 Question | Category 사이 세로선(머리 줄은 빼고) */

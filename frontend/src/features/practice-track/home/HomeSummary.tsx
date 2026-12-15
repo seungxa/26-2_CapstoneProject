@@ -58,7 +58,7 @@ export default function HomeSummary() {
         </div>
       )}
       {data.stats && (
-        <div className="home-summary-card">
+        <div className="home-summary-card tile">
           <h2><Link to="/track">Applications</Link></h2>
           <p className="big">{data.stats.total}</p>
           <p className="muted">
@@ -69,11 +69,13 @@ export default function HomeSummary() {
       {data.last && (
         <div className="home-summary-card">
           <h2><Link to="/practice/history">Last practice</Link></h2>
-          <p><Link to={`/practice/sessions/${data.last.id}`} lang="ko">{data.last.title}</Link></p>
-          <p className="muted">
-            {data.last.created_at.slice(0, 10)} · {data.last.answer_count} answers
-            {data.last.avg_rating != null && ` · ${data.last.avg_rating.toFixed(1)}/5`}
-          </p>
+          <div className="row">
+            <p><Link to={`/practice/sessions/${data.last.id}`} lang="ko">{data.last.title}</Link></p>
+            <p className="muted">
+              {data.last.created_at.slice(0, 10)} · {data.last.answer_count} answers
+              {data.last.avg_rating != null && ` · ${data.last.avg_rating.toFixed(1)}/5`}
+            </p>
+          </div>
         </div>
       )}
     </section>

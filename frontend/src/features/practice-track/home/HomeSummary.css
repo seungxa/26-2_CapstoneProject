@@ -12,9 +12,19 @@
   background: var(--surface);
 }
 .home-summary-card h2 { margin: 0 0 10px; font-size: 15px; }
-/* Links take the team's brand ink, not the browser's blue; underline only on hover (better-ui: hover gated) */
+/* Links take the team's brand ink, not the browser's blue. Card titles underline on hover; */
 .home-summary-card a { color: var(--brand-ink); font-weight: 600; text-decoration: none; text-underline-offset: 3px; }
-@media (hover: hover) { .home-summary-card a:hover { text-decoration: underline; } }
+@media (hover: hover) { .home-summary-card:not(.tile) h2 a:hover { text-decoration: underline; } }
+/* rows and the number card light up as a whole, like Stats' list rows and tiles: one step darker than the panel (--neutral-soft). The whole row is the link. */
+.home-summary-card :is(li, .row) { position: relative; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; }
+.home-summary-card :is(li, .row) a::after, .home-summary-card.tile h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.home-summary-card.tile { position: relative; }
+@media (hover: hover) {
+  .home-summary-card :is(li, .row):hover, .home-summary-card.tile:hover { background: var(--neutral-soft, #eaedeb); }
+  .home-summary-card :is(li, .row):hover .dday:not(.soon) { background: #e2e7e3; }
+}
+.home-summary-card :is(li, .row):has(a:focus-visible), .home-summary-card.tile:has(a:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.home-summary-card :is(li, .row, .tile) a:focus-visible { outline: none; }
 .home-summary-card p { margin: 4px 0; }
 .home-summary-card .muted { color: var(--muted); font-size: 14px; }
 .home-summary-card .big { font-size: 28px; font-weight: 700; margin: 0; }

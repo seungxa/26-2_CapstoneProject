@@ -68,7 +68,7 @@
   font: 500 12px var(--mono); color: var(--ink);
   background: var(--grain), var(--surface); border: 1px solid var(--paper-edge); border-radius: 6px 6px 2px 2px;
 }
-.app .profile-section-nav a:hover { background: var(--mint-50); }
+.app .profile-section-nav a:hover { background: rgb(19 38 31 / .05); }
 
 /* buttons */
 .app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button) {
