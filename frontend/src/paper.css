@@ -200,3 +200,27 @@ html { scrollbar-gutter: stable; }
   .app .profile-page .archive-actions { flex-direction: row; flex-wrap: nowrap; align-items: center; padding-right: 64px; }
   .app .profile-page .archive-actions > button { flex: 1 1 0; min-width: 0; padding: 11px 10px; white-space: nowrap; }
 }
+
+/* Sidebar stays in view while the page scrolls (desktop). The header above is sticky and 71px tall. Delete this block to revert. */
+@media (min-width: 761px) {
+  .app .workspace-nav { position: sticky; top: 71px; align-self: start; max-height: calc(100dvh - 71px); overflow-y: auto; }
+}
+
+/* Reading (ADR 0016): all text starts at the left, and Korean breaks between words (어절), not inside them.
+   Long URLs and codes still wrap. Centered text kept only where it is not reading text (stamps, date-picker weekdays). */
+.app { word-break: keep-all; overflow-wrap: break-word; }
+.app :is(textarea, input) { word-break: keep-all; overflow-wrap: break-word; }
+.app :is(.auth-card h1, .auth-card h2, .auth-card > p, .modal-content, .archive-modal, .home-intro) { text-align: start; }
+.app :is(.envelope-paper, .l-panel, .l-final) { text-align: start; }
+/* Landing: the same left start; the paper illustration stays centered as a picture */
+.landing .l-panel { padding-inline: clamp(24px, 7vw, 96px); }
+.landing :is(.l-title, .l-lead) { margin-inline: 0; }
+.landing .l-cta { justify-content: flex-start; }
+.landing .l-final .l-label { justify-content: flex-start; }
+.landing .l-final :is(.l-h2, .l-sub) { margin-inline: 0; }
+.landing .l-final .l-env { margin-inline: 0; }
+/* Headings wrap into even lines, paragraphs avoid a lone last word (Vercel Web Interface Guidelines, "Avoid widows/orphans") */
+.app :is(h1, h2, h3) { text-wrap: balance; }
+.app :is(p, li, dd, blockquote) { text-wrap: pretty; }
+/* The sticky header never covers what keyboard focus or a link scrolls to (same guidelines, "Clear focus") */
+html:has(.app) { scroll-padding-top: 88px; }

@@ -307,17 +307,17 @@
 .practice-track.practice-track .runner-app, .practice-track.practice-track .runner-focus { margin: 4px 0 0; overflow-wrap: anywhere; }
 .practice-track.practice-track .runner-card { margin-top: 16px; }
 .practice-track.practice-track .runner-q { overflow-wrap: anywhere; }
-.practice-track.practice-track .runner-main { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.practice-track.practice-track .runner-main { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: start; }
 .practice-track.practice-track .runner-main p { margin: 0; }
-.practice-track.practice-track .runner-main > .row { justify-content: center; }
+.practice-track.practice-track .runner-main > .row { justify-content: flex-start; }
 .practice-track.practice-track .field { display: flex; flex-direction: column; gap: 4px; }
 .practice-track.practice-track .runner-main > .field { align-self: stretch; text-align: left; }
-.practice-track.practice-track .runner-main .level { align-self: stretch; max-width: 360px; width: 100%; margin: 0 auto; }
+.practice-track.practice-track .runner-main .level { align-self: stretch; max-width: 360px; width: 100%; margin: 0; }
 .practice-track.practice-track .runner-review { display: flex; flex-direction: column; gap: 12px; }
 .practice-track.practice-track .runner-review p { margin: 0; }
 .practice-track.practice-track .runner-review > .card { margin: 0; }
 .practice-track.practice-track .runner-error { margin: 12px 0 0; }
-.practice-track.practice-track .runner-main + .runner-error { text-align: center; }
+.practice-track.practice-track .runner-main + .runner-error { text-align: start; }
 .practice-track.practice-track .runner-tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 28px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
 .practice-track.practice-track .runner-tools .input-choice { margin: 0; }
 .practice-track.practice-track .runner-tools .camera-panel { flex: 1 1 280px; min-width: 0; }
@@ -937,7 +937,7 @@
 .practice-track.practice-track .essay-add .char-limit { width: 5.5em; }
 @media (max-width: 640px) { .practice-track.practice-track .props { grid-template-columns: 6.5rem minmax(0, 1fr); } }
 /* Passed: a short congratulation */
-.practice-track.practice-track dialog.celebrate { width: min(360px, calc(100vw - 32px)); padding: 28px 24px 22px; border: 0; border-radius: 16px; text-align: center; color: var(--text);
+.practice-track.practice-track dialog.celebrate { width: min(360px, calc(100vw - 32px)); padding: 28px 24px 22px; border: 0; border-radius: 16px; text-align: start; color: var(--text);
   box-shadow: 0 0 0 1px rgba(15, 30, 20, .06), 0 12px 40px rgba(15, 30, 20, .22); animation: celebrate-in .28s cubic-bezier(.2, .8, .2, 1.1); }
 .practice-track.practice-track dialog.celebrate::backdrop { background: rgba(20, 30, 24, .32); }
 .practice-track.practice-track .celebrate-burst { font-size: 44px; line-height: 1; margin-bottom: 10px; animation: celebrate-pop .5s .08s cubic-bezier(.2, .8, .2, 1.3) both; }

@@ -27,6 +27,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0013](adr/0013-white-page-soft-panels-team-mint.md) | 흰 바탕에 선 없는 회색 판, 초록은 팀 민트로 행동에만, 글꼴은 팀 규칙 | 채택 |
 | [0014](adr/0014-primary-action-placement.md) | 페이지 동작은 제목 줄 오른쪽, 입력을 보내는 버튼은 입력칸 아래 왼쪽에 늘 보이게 | 채택 |
 | [0015](adr/0015-one-tag-equal-lightness.md) | 꼬리표는 한 벌: 같은 크기·글꼴, 색이 달라도 밝기는 같게 | 채택 |
+| [0016](adr/0016-left-aligned-word-breaks-sticky-sidebar.md) | 글은 모두 왼쪽에서 시작, 한글은 어절로 끊기, 데스크톱 사이드바는 스크롤을 따라옴 | 채택 |
 
 ## 가이드
 
