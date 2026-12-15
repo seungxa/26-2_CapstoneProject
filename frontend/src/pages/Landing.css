@@ -1,22 +1,22 @@
-/* Logged-out landing page: paper look with sage greens (palette in workspace.css) */
+/* Logged-out landing page: white sheets and forest green (palette in workspace.css) */
 .landing-layout, .landing {
   --l-forest: #0c3b30;
-  --l-ink: #13261f;
-  --l-muted: #56675f;
-  --l-paper: #fbfaf4;
-  --l-sheet: #fffefa;
-  --l-rule: #e4e0d2;
-  --l-line: #1c3a31;
-  --l-edge: #d8d3c2;
+  --l-ink: #111a16;
+  --l-muted: #5d6964;
+  --l-paper: #f5f6f5;
+  --l-sheet: #ffffff;
+  --l-rule: #e3e6e4;
+  --l-line: #111a16;
+  --l-edge: #e3e6e4;
   --l-mono: ui-monospace, "Cascadia Mono", Consolas, "D2Coding", monospace;
-  --l-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --l-grain: none;
 }
 
 /* app shell while the landing page is shown */
 .app.landing-layout { background: var(--l-grain), var(--l-paper); }
 .landing-layout .site-header {
   position: sticky; top: 0; z-index: 20;
-  background: var(--l-grain), rgb(251 250 244 / .88);
+  background: rgb(255 255 255 / .88);
   backdrop-filter: blur(8px);
   border-bottom-color: var(--l-rule);
 }
@@ -83,7 +83,7 @@
 .l-note.n1 { left: 3%; top: 50px; width: 210px; padding: 12px 14px; animation: l-drift 9s ease-in-out infinite; }
 .l-note.n1 .hl { display: inline-block; margin-top: 8px; padding: 2px 6px; border-radius: 3px; background: var(--mint-200); font-size: 10.5px; color: var(--l-forest); }
 .l-note.n2 { right: 2%; top: 30px; width: 200px; padding: 12px 14px; animation: l-drift 9s ease-in-out -3s infinite; }
-.l-bar { margin-top: 9px; height: 6px; position: relative; background: repeating-linear-gradient(90deg, #dcd7c6 0 7px, transparent 7px 9px); }
+.l-bar { margin-top: 9px; height: 6px; position: relative; background: repeating-linear-gradient(90deg, #dfe3e1 0 7px, transparent 7px 9px); }
 .l-bar::after { content: ""; position: absolute; inset: 0 14% 0 0; background: repeating-linear-gradient(90deg, var(--mint-700) 0 7px, transparent 7px 9px); }
 .l-note.n3 { right: 6%; bottom: 26px; width: 220px; animation: l-drift 9s ease-in-out -6s infinite; }
 .l-note.n3 .tix { padding: 12px 14px; }
@@ -117,17 +117,17 @@
 /* tools as tabbed index cards */
 .l-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 60px; }
 .l-tool { position: relative; padding: 30px 22px 22px; min-height: 280px; display: flex; flex-direction: column; color: var(--l-ink);
-  border: 1px solid #ddd8c7; border-radius: 0 14px 14px 14px;
+  border: 1px solid var(--l-edge); border-radius: 0 14px 14px 14px;
   background: var(--l-grain), var(--l-sheet);
   transition: transform .2s, box-shadow .2s; }
 .l-tool::before { content: attr(data-tab); position: absolute; left: -1px; top: -28px; height: 28px; padding: 0 14px; display: flex; align-items: center; font: 600 11px var(--l-mono);
-  background: var(--l-sheet); border: 1px solid #ddd8c7; border-bottom: none; border-radius: 8px 8px 0 0; color: var(--mint-700); }
+  background: var(--l-sheet); border: 1px solid var(--l-edge); border-bottom: none; border-radius: 8px 8px 0 0; color: var(--mint-700); }
 .l-tool:hover { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 22px 40px rgb(12 59 48 / .13); }
 .l-tool:nth-child(even) { margin-top: 18px; }
 .l-tool .ico { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--l-line); display: grid; place-items: center; }
 .l-tool h3 { margin: 22px 0 8px; font-size: 21px; letter-spacing: -.03em; }
 /* ruled lines live on the paragraph so each one sits under a line of text */
-.l-tool p { margin: 0; font-size: 14px; line-height: 28px; color: var(--l-muted); background: repeating-linear-gradient(to bottom, transparent 0 27px, #ece8da 27px 28px); }
+.l-tool p { margin: 0; font-size: 14px; line-height: 28px; color: var(--l-muted); background: repeating-linear-gradient(to bottom, transparent 0 27px, #e8ebe9 27px 28px); }
 .l-tool .go { margin-top: auto; padding-top: 18px; font-size: 14px; font-weight: 600; color: var(--l-forest); display: flex; justify-content: space-between; align-items: center; }
 
 /* dark forest panel */
