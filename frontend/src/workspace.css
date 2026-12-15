@@ -1,14 +1,15 @@
 :root {
-  /* Mint Breeze palette: #E8FFF1 · #B8F2D6 · #3ED3A4 · #0E8F6E */
-  --mint-50: #e8fff1;
-  --mint-200: #b8f2d6;
-  --mint-400: #3ed3a4;
-  --mint-700: #0e8f6e;
+  /* Paper & sage: greens that sit on the warm paper instead of a cool neon mint.
+     Names kept (mint-*) so every page picks the new tones up. #2F6B55 on paper 6.2:1. */
+  --mint-50: #eef1e6;
+  --mint-200: #d8e2cf;
+  --mint-400: #8fae98;
+  --mint-700: #2f6b55;
   --brand: var(--mint-700);
-  --brand-ink: #0b7a5e;
-  --brand-hover: #08624c;
+  --brand-ink: #1f5c47;
+  --brand-hover: #174a39;
   --brand-soft: var(--mint-50);
-  --brand-tint: #d4f7e5;
+  --brand-tint: #e3ebdc;
   --brand-line: var(--mint-200);
   --canvas: #f3fbf7;
   --surface: #fff;
@@ -112,7 +113,7 @@ button, input, select, textarea { font: inherit; }
   padding: clamp(26px, 6vw, 64px);
   border-radius: 22px;
   background:
-    radial-gradient(120% 110% at 0% 100%, #f7fffa 0%, rgb(232 255 241 / 0.85) 28%, transparent 62%),
+    radial-gradient(120% 110% at 0% 100%, #fbfaf4 0%, rgb(238 241 230 / 0.85) 28%, transparent 62%),
     radial-gradient(70% 90% at 100% 0%, var(--mint-700) 0%, transparent 72%),
     linear-gradient(135deg, var(--mint-200) 0%, var(--mint-400) 55%, var(--mint-700) 100%);
   color: #0d3a30;
@@ -130,7 +131,7 @@ button, input, select, textarea { font: inherit; }
   border-radius: var(--radius);
   transition: border-color 160ms, box-shadow 160ms, transform 160ms;
 }
-.dashboard-card:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: 0 8px 22px #0e8f6e1f; }
+.dashboard-card:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: 0 8px 22px #0c3b301f; }
 .dashboard-icon { width: 42px; height: 42px; background: var(--brand-soft); color: var(--brand-ink); }
 .dashboard-arrow { color: var(--brand-ink); }
 .dashboard-card h2, .dashboard-card p { grid-column: 1 / -1; }
@@ -139,7 +140,7 @@ button, input, select, textarea { font: inherit; }
 
 .auth-container { min-height: auto; background: transparent; padding: 0; }
 .auth-card, .profile-section { border: 1px solid var(--line); border-radius: var(--radius); }
-.auth-card { padding: clamp(20px, 5vw, 38px); box-shadow: 0 12px 34px #0e8f6e14; }
+.auth-card { padding: clamp(20px, 5vw, 38px); box-shadow: 0 12px 34px #0c3b3014; }
 .auth-card h1 { color: var(--brand-ink); }
 .auth-card a { color: var(--brand-ink); font-weight: 600; text-underline-offset: 3px; }
 .auth-card a:hover { color: var(--brand-hover); }

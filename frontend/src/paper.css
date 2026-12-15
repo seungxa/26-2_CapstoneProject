@@ -23,12 +23,13 @@
 }
 .app .brand-mark { background: var(--forest); border-radius: 9px; }
 .app .header-email { font: 12px var(--mono); }
-.app .header-text-link, .app .header-text-button { font-family: var(--mono); font-size: 13px; }
+.app .header-text-link, .app .header-text-button { font-size: 14px; }
 
 .app .workspace-nav { background: transparent; border-inline-end: 1px dashed var(--paper-edge); padding-top: 28px; }
-.app .workspace-nav a { font-family: var(--mono); font-size: 13px; font-weight: 500; border-radius: 6px; color: var(--muted); }
-.app .workspace-nav a:hover { background: rgb(232 255 241 / .7); color: var(--forest); }
-.app .workspace-nav a.active { background: var(--grain), var(--surface); color: var(--forest); font-weight: 700; box-shadow: inset 3px 0 var(--mint-700), var(--sheet-shadow); }
+/* Selected = the page you are on lies on top as a sheet: white, raised, darker label. No colored bar. */
+.app .workspace-nav a { font-size: 14px; font-weight: 500; border-radius: 8px; color: var(--muted); }
+.app .workspace-nav a:hover { background: rgb(19 38 31 / .05); color: var(--ink); }
+.app .workspace-nav a.active { background: var(--grain), var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--sheet-shadow); }
 
 /* headings: big tight titles with a mono eyebrow feel */
 .app.workspace .main > div > h1:first-child,
@@ -46,9 +47,9 @@
   padding-bottom: 14px; border-bottom: 1px dashed var(--paper-edge);
   font-size: 21px; letter-spacing: -.03em; color: var(--ink);
 }
-.app .profile-section h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mint-400); box-shadow: 0 0 0 4px rgb(62 211 164 / .2); }
+.app .profile-section h2::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint-700); }
 .app .profile-page .archive-entry { background: var(--canvas); border: 1px dashed var(--paper-edge); border-radius: 8px; }
-.app .profile-page .archive-field { color: var(--muted); font: 500 12px var(--mono); letter-spacing: -.01em; }
+.app .profile-page .archive-field { color: var(--muted); font-size: 13px; font-weight: 500; }
 
 /* inputs look like lines on a form */
 .app :is(.profile-page, .auth-card, .apply-page) :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
@@ -56,36 +57,36 @@
   font-family: system-ui, "Malgun Gothic", sans-serif;
 }
 .app :is(.profile-page, .auth-card, .apply-page) :is(input, select, textarea):focus {
-  outline: none; border-color: var(--mint-700); box-shadow: 0 0 0 3px rgb(62 211 164 / .22);
+  outline: none; border-color: var(--mint-700); box-shadow: 0 0 0 3px rgb(47 107 85 / .2);
 }
 
 /* section chips on the profile page = file tabs */
 .app .profile-section-nav a {
-  font: 500 12px var(--mono); color: var(--forest);
+  font-size: 13px; font-weight: 500; color: var(--ink);
   background: var(--grain), var(--surface); border: 1px solid var(--paper-edge); border-radius: 6px 6px 2px 2px;
 }
-.app .profile-section-nav a:hover { background: var(--mint-50); border-color: var(--mint-400); }
+.app .profile-section-nav a:hover { background: var(--mint-50); }
 
 /* buttons */
 .app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button) {
-  background: var(--forest); border-color: var(--forest); color: #eafff4;
-  font-family: var(--mono); font-weight: 600; border-radius: 6px;
+  background: var(--forest); border-color: var(--forest); color: #f3f6ef;
+  font-family: inherit; font-weight: 600; border-radius: 6px;
 }
 .app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button):hover:not(:disabled) { background: var(--mint-700); border-color: var(--mint-700); }
 .app :is(.profile-page .archive-export-button, .profile-page .add-button) {
   background: var(--surface); border: 1px solid var(--forest); color: var(--forest);
-  font-family: var(--mono); font-weight: 600; border-radius: 6px;
+  font-family: inherit; font-weight: 600; border-radius: 6px;
 }
 .app :is(.profile-page .archive-export-button, .profile-page .add-button):hover { background: var(--mint-50); }
 .app .profile-page .add-button { border-style: dashed; }
-.app .profile-section .delete-button { background: transparent; border: 1px solid #e3b4ad; color: #b0392b; font-family: var(--mono); border-radius: 6px; }
+.app .profile-section .delete-button { background: transparent; border: 1px solid #e3b4ad; color: #b0392b; font-family: inherit; border-radius: 6px; }
 .app .profile-section .delete-button:hover { background: #fdf0ed; }
 .app .archive-modal { background: var(--grain), var(--surface); border-radius: 6px 14px 14px 14px; }
 
 /* apply page tokens */
 .app .apply-page { --apply-line: var(--paper-edge); --apply-sub: #3d5249; --apply-muted: var(--muted); }
 .app .apply-page code { background: var(--mint-50); color: var(--forest); font-family: var(--mono); }
-.app .apply-page .apply-step-num { background: var(--forest); color: #eafff4; font-family: var(--mono); border-radius: 8px; }
+.app .apply-page .apply-step-num { background: var(--forest); color: #f3f6ef; font-family: var(--mono); border-radius: 8px; }
 
 /* practice / track feature (its stylesheet loads later, so use a stronger selector) */
 .app .practice-track.practice-track {
@@ -101,12 +102,12 @@
   --radius: 10px;
 }
 .app .practice-track.practice-track .card { background: var(--grain), var(--surface); box-shadow: var(--sheet-shadow); border-radius: 6px 14px 14px 14px; }
-.app .practice-track.practice-track button.primary { background: var(--forest); border-color: var(--forest); font-family: var(--mono); font-weight: 600; }
+.app .practice-track.practice-track button.primary { background: var(--forest); border-color: var(--forest); font-family: inherit; font-weight: 600; }
 .app .practice-track.practice-track button.primary:hover:not(:disabled) { background: var(--mint-700); }
 .app .practice-track.practice-track .pt-nav { border-bottom: 1px dashed var(--paper-edge); }
-.app .practice-track.practice-track .pt-nav a { font-family: var(--mono); font-size: 13px; padding: 5px 10px; border-radius: 6px; color: var(--muted); }
-.app .practice-track.practice-track .pt-nav a:hover { text-decoration: none; background: var(--mint-50); color: var(--forest); }
-.app .practice-track.practice-track .pt-nav a.active { text-decoration: none; background: var(--grain), var(--surface); color: var(--forest); box-shadow: inset 0 -2px var(--mint-700), var(--sheet-shadow); }
+.app .practice-track.practice-track .pt-nav a { font-size: 14px; font-weight: 500; padding: 5px 10px; border-radius: 8px; color: var(--muted); }
+.app .practice-track.practice-track .pt-nav a:hover { text-decoration: none; background: rgb(19 38 31 / .05); color: var(--ink); }
+.app .practice-track.practice-track .pt-nav a.active { text-decoration: none; background: var(--grain), var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--sheet-shadow); }
 
 /* logged-in home (Dashboard) built from the landing classes */
 .dash-hero { display: block; text-align: left; padding: 56px 56px 56px 60px; }
@@ -139,7 +140,7 @@
 @media (max-width: 760px) {
   .app .workspace-nav { padding: 6px; border-inline-end: 0; border-bottom: 1px dashed var(--paper-edge); }
   .app .workspace-nav a { font-size: 11px; }
-  .app .workspace-nav a.active { box-shadow: inset 0 -2px var(--mint-700), var(--sheet-shadow); }
+  .app .workspace-nav a.active { box-shadow: var(--sheet-shadow); }
 }
 /* Phone: keep the four Practice/Track sub-tabs on one line. */
 @media (max-width: 520px) {
@@ -159,3 +160,12 @@
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-attachment: scroll, local, local, scroll, scroll;
 }
+
+/* One column for every page: the same width and the same left edge as Home.
+   Profile (900px) and Practice/Track (1100px) used to center themselves inside it. */
+.app.workspace .main :is(.profile-page, .apply-page, .dash),
+.app.workspace .main .practice-track.practice-track { max-width: none; margin-inline: 0; }
+
+/* Reserve the scrollbar's room on every page, so moving between a short page and a long one
+   never nudges the header or the content sideways. */
+html { scrollbar-gutter: stable; }

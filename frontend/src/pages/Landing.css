@@ -1,4 +1,4 @@
-/* Logged-out landing page: paper look on the Mint Breeze palette */
+/* Logged-out landing page: paper look with sage greens (palette in workspace.css) */
 .landing-layout, .landing {
   --l-forest: #0c3b30;
   --l-ink: #13261f;
@@ -20,7 +20,7 @@
   backdrop-filter: blur(8px);
   border-bottom-color: var(--l-rule);
 }
-.landing-layout .header-text-link { font-family: var(--l-mono); font-size: 13px; }
+.landing-layout .header-text-link { font-size: 14px; }
 .app.landing-layout .main { max-width: 1240px; padding-top: 20px; padding-bottom: 0; margin: 0 auto; }
 
 .landing { color: var(--l-ink); }
@@ -28,20 +28,20 @@
 .landing svg { display: block; }
 
 /* buttons */
-.l-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; font: 600 12.5px var(--l-mono); transition: background .15s; }
-.l-btn.dark { background: var(--l-forest); color: #eafff4; }
-.l-btn.dark:hover { background: var(--mint-700); }
+.l-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 600; transition: background .15s; }
+.l-btn.dark { background: var(--l-forest); color: #f3f6ef; }
+.l-btn.dark:hover { background: var(--brand-ink); }
 .l-btn.line { border: 1px solid var(--l-line); background: var(--l-sheet); color: var(--l-ink); }
 .l-btn.line:hover { background: var(--mint-50); }
-.l-btn.lg { height: 46px; padding: 0 22px; font-size: 13.5px; }
+.l-btn.lg { height: 46px; padding: 0 22px; font-size: 15px; }
 .l-arr { display: inline-flex; transition: transform .15s; }
 .l-arr svg { width: 16px; height: 16px; }
 .l-btn:hover .l-arr, .l-tool:hover .l-arr { transform: translateX(3px); }
 
 /* hero panel with ruler edges */
 .l-panel { position: relative; border-radius: 22px; overflow: hidden; text-align: center;
-  background: radial-gradient(90% 70% at 50% 100%, #d9fbe8, transparent 70%), var(--l-grain), var(--mint-50);
-  border: 1px solid #cfeedd; padding: 70px 48px 64px; }
+  background: var(--l-grain), var(--l-sheet);
+  border: 1px solid var(--l-edge); box-shadow: 0 1px 0 #fff inset, 0 10px 26px rgb(12 59 48 / .06); padding: 70px 48px 64px; }
 .l-panel::before, .l-panel::after { content: ""; position: absolute; top: 18px; bottom: 18px; width: 14px; opacity: .55;
   background:
     repeating-linear-gradient(to bottom, var(--l-line) 0 1px, transparent 1px 12px) left / 6px 100% no-repeat,
@@ -49,7 +49,7 @@
 .l-panel::before { left: 14px; }
 .l-panel::after { right: 14px; transform: scaleX(-1); }
 .l-tag { display: inline-flex; gap: 10px; align-items: center; font: 12px var(--l-mono); color: var(--l-muted); padding: 6px 12px; border: 1px dashed #9cc9b5; border-radius: 999px; background: rgb(255 255 255 / .55); }
-.l-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint-400); box-shadow: 0 0 0 4px rgb(62 211 164 / .2); }
+.l-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint-700); }
 .landing .l-title { margin: 22px auto 0; max-width: 15ch; font-size: clamp(40px, 6vw, 76px); line-height: 1; letter-spacing: -.05em; font-weight: 700; color: var(--l-ink); }
 .l-title mark { background: linear-gradient(transparent 62%, var(--mint-200) 62% 92%, transparent 92%); color: inherit; padding: 0 .05em; }
 
@@ -128,7 +128,7 @@
 .l-tool h3 { margin: 22px 0 8px; font-size: 21px; letter-spacing: -.03em; }
 /* ruled lines live on the paragraph so each one sits under a line of text */
 .l-tool p { margin: 0; font-size: 14px; line-height: 28px; color: var(--l-muted); background: repeating-linear-gradient(to bottom, transparent 0 27px, #ece8da 27px 28px); }
-.l-tool .go { margin-top: auto; padding-top: 18px; font: 600 12px var(--l-mono); color: var(--l-forest); display: flex; justify-content: space-between; align-items: center; }
+.l-tool .go { margin-top: auto; padding-top: 18px; font-size: 14px; font-weight: 600; color: var(--l-forest); display: flex; justify-content: space-between; align-items: center; }
 
 /* dark forest panel */
 .l-dark { margin-top: 110px; position: relative; overflow: hidden; color: #e6f7ee; border-radius: 22px; padding: 76px clamp(24px, 5vw, 64px); background: var(--l-grain), var(--l-forest); }
