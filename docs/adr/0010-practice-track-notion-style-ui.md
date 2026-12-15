@@ -1,6 +1,6 @@
 # 0010. Practice·Track 화면은 노션처럼 적게 보이고, 고치기 전에 스스로 점검한다
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0022, 검색·정렬 아이콘 자리. 나머지는 유효)
 - 날짜: 2026-12-09
 - 관련: `frontend/src/features/practice-track/` (`pages/PracticeHome.tsx`, `pages/TrackBoard.tsx`, `pages/StatsPage.tsx`, `components/track/NewApplication.tsx`, `components/LineIcon.tsx`, `styles.css`), ADR 0001·0002·0007
 

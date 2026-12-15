@@ -1025,3 +1025,6 @@
 @media (pointer: coarse) {
   .practice-track.practice-track button.icon-btn { width: 40px; height: 40px; }
 }
+/* Table tools (search, sort, closed toggle) sit right above the table they act on, at its right edge,
+   not beside the page title (ADR 0022). The page action ("New Application") stays in the title row. */
+.practice-track.practice-track .table-tools { justify-content: flex-end; gap: 2px; margin: 0 0 6px; min-height: 32px; }

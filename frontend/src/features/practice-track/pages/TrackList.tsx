@@ -26,7 +26,7 @@ const WIDTH: Record<Col, number> = { company: 20, position: 28, stage: 14, statu
 const HEAD: Record<Col, string> = { company: "Company", position: "Role", stage: "Stage", status: "Status", due: "Due", updated: "Updated" };
 
 /** Applications as a Notion-style table: the column headings are the controls (click one to sort or filter by it)
- *  and search sits beside "New Application". Rows come in the board's own order; "Group by Stage" (any heading's
+ *  and search, sort and "Show Closed" sit right above the table, while "New Application" stays in the title row. Rows come in the board's own order; "Group by Stage" (any heading's
  *  menu) splits them into stage groups that fold like toggles. Drag a row (or Alt+arrows) to move it, and the board shows the same change: one set of
  *  applications, shown as a table here and as cards there. A sort orders rows by a column, so dragging stops */
 export default function TrackList() {
@@ -225,13 +225,15 @@ export default function TrackList() {
     <>
       <div className="row page-head">
         <h1 className="grow">Applications</h1>
+        <AddApplicationButton />
+      </div>
+      <div className="row table-tools">
         <SearchToggle value={q} onChange={setQ} label="Search company or role" />
         <SortButton cols={HEAD} sort={sort} onSort={setSort} openBelow={menu.openBelow} />
         {closedCount > 0 && (
           <IconButton icon={showClosed ? "eye" : "eye-off"} label={showClosed ? "Hide Closed" : `Show Closed (${closedCount})`} aria-pressed={showClosed}
             className={`always${showClosed ? " on" : ""}`} onClick={() => setShowClosed((v) => !v)} />
         )}
-        <AddApplicationButton />
       </div>
       {menu.element}
       {party.element}

@@ -151,13 +151,15 @@ export default function TrackCalendar() {
     <>
       <div className="row page-head">
         <h1 className="grow">Calendar</h1>
+        <AddApplicationButton from="/track/calendar" />
+      </div>
+      <div className="row table-tools">
         <SearchToggle value={q} onChange={setQ} label="Search company or role" />
         <SortButton cols={{ company: "Company", kind: "Kind" }} sort={sort} onSort={setSort} openBelow={menu.openBelow} />
         {closed.size > 0 && (
           <IconButton icon={showClosed ? "eye" : "eye-off"} label={showClosed ? "Hide Closed" : `Show Closed (${closed.size})`} aria-pressed={showClosed}
             className={`always${showClosed ? " on" : ""}`} onClick={() => setShowClosed((v) => !v)} />
         )}
-        <AddApplicationButton from="/track/calendar" />
       </div>
       <section className="card">
         <div className="row cal-head">

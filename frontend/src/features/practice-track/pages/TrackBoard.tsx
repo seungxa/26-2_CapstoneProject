@@ -143,13 +143,15 @@ export default function TrackBoard() {
     <>
       <div className="row page-head">
         <h1 className="grow">Board</h1>
+        <AddApplicationButton from="/track/board" />
+      </div>
+      <div className="row table-tools">
         <SearchToggle value={q} onChange={setQ} label="Search company or role" />
         <SortButton cols={{ company: "Company", due: "Due", updated: "Updated" }} sort={sort} onSort={setSort} openBelow={menu.openBelow} />
         {grouped.closed > 0 && (
           <IconButton icon={showClosed ? "eye" : "eye-off"} label={showClosed ? "Hide Closed" : `Show Closed (${grouped.closed})`} aria-pressed={showClosed}
             className={`always${showClosed ? " on" : ""}`} onClick={() => setShowClosed((v) => !v)} />
         )}
-        <AddApplicationButton from="/track/board" />
       </div>
       {err && <p className="err" role="alert">{err}</p>}
       {adding && <NewApplication stage={adding} onClose={() => setAdding(null)} onCreated={(a) => { setAdding(null); open(a.id); }} />}
