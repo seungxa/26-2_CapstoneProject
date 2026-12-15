@@ -31,6 +31,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0017](adr/0017-download-under-intro-review-primary.md) | Apply 다운로드 버튼은 설명 바로 아래 왼쪽, 지난 연습의 주 버튼은 Continue Practice | 채택 |
 | [0018](adr/0018-one-tracking-scale.md) | 자간은 한 단계 규칙: 큰 제목 -0.02em, 중간 제목 -0.01em, 본문 0 | 채택 |
 | [0019](adr/0019-rows-light-up-whole.md) | 누르는 행·카드는 마우스를 올리면 전체가 한 단계 어두워진다 | 채택 |
+| [0020](adr/0020-extension-team-green.md) | 익스텐션도 웹과 같은 팀 초록을 쓴다 | 채택 |
 
 ## 가이드
 
