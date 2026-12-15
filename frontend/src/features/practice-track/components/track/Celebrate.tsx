@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { langOf } from "../../labels";
+import { markCelebrated } from "../../home/passedLetter";
 
-type Who = { company: string; position: string };
+type Who = { id?: string; company: string; position: string };
 
 /** A small congratulation when an application is marked Passed, from any view (table, board, its page).
  *  A native modal dialog: focus moves into it and Esc or the button closes it */
 export function useCelebrate() {
   const [who, setWho] = useState<Who | null>(null);
-  const celebrate = (next: { status?: string }, app: Who & { status: string }) => { if (next.status === "합격" && app.status !== "합격") setWho(app); };
+  const celebrate = (next: { status?: string }, app: Who & { status: string }) => {
+    if (next.status !== "합격" || app.status === "합격") return;
+    setWho(app);
+    if (app.id) markCelebrated(app.id); // celebrated here, so the next sign-in letter skips it
+  };
   return { celebrate, element: who && <Celebrate who={who} close={() => setWho(null)} /> };
 }
 

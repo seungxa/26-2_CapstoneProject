@@ -53,7 +53,8 @@
   - [x] (2026-12-16) Home Toolkit 카드 줄무늬가 글자를 가로지름 → 줄무늬를 문단 배경으로(`Landing.css`). Unwind 버튼이 본문을 가림 → 데스크톱은 왼쪽 메뉴 열 아래, 폰은 본문 아래 여백(`unwind.css`). 폰 메뉴: 페이퍼 규칙이 모바일 규칙을 덮어 글자 넘침·세로 막대 → `paper.css`에 폰 규칙, Practice·Track 하위 탭 한 줄. 표 양끝 밝은 띠 → 넘침 신호 위에 종이 질감(`paper.css`).
   - [x] (2026-12-16) main에서 깨져 있던 시험 4개를 새 Home·테마에 맞춤(design-tokens, home-summary, team-shell, interview-pause).
   - [x] (2026-12-16, ADR 0012) 버튼 글꼴 통일, 모든 페이지 한 열·같은 왼쪽 시작점, 앱 전체 스크롤바 자리, 민트 → 세이지 팔레트, 메뉴·탭 선택 표시에서 초록 막대 제거.
-  - [ ] 남김: 로그인마다 뜨는 "You've passed the final interview" 편지(`Login.tsx`, 합격 데이터와 무관). 팀원과 정한다.
+  - [x] (2026-12-16) 로그인 편지는 Track에 아직 축하하지 않은 합격 건이 있을 때만, 그 회사·직무로 뜬다(`home/passedLetter.ts`, 축하한 id는 이 브라우저 `localStorage`에 기억). Track에서 합격으로 바꿀 때 뜨는 축하 창과 겹치지 않는다.
+  - [x] (2026-12-16) 상자 모양을 팀원의 종이 카드 모양(6px 14px 14px 14px)에 맞춤: Stats 숫자 타일, Board 판·지원 카드, 대화상자.
 - [ ] **팀 Home 화면 차이 (알려진 이슈, 손대지 않음):** 팀원 파일 `frontend/src/pages/Dashboard.tsx`라 우리가 고치지 않는다(ADR 0001). (1) D-day 칩 색이 Track과 다르다(Home은 D-3 빨강·D-11 초록, Track·Stats는 회색). (2) Last practice 카드가 옛 이름(`모의 면접 12/09 08:18`, 지금 규칙은 ADR 0010 세션 이름)과 `2026-12-08` 날짜 형식(우리 화면은 `Dec 8, 2026`)을 쓴다. 팀원이 고친다고 하면 그때 맞춘다(2026-12-09 통일성 점검에서 찾음).
 
 ## 4. 발표 준비

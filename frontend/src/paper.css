@@ -101,7 +101,9 @@
   --neutral-soft: #f4f2e8;
   --radius: 10px;
 }
-.app .practice-track.practice-track .card { background: var(--grain), var(--surface); box-shadow: var(--sheet-shadow); border-radius: 6px 14px 14px 14px; }
+.app .practice-track.practice-track :is(.card, .tile, .board, dialog.new-app, dialog.celebrate) { background: var(--grain), var(--surface); box-shadow: var(--sheet-shadow); border-radius: 6px 14px 14px 14px; }
+/* the cards inside a board are smaller sheets of the same paper: same corner shape */
+.app .practice-track.practice-track .board-card { border-radius: 6px 14px 14px 14px; background: var(--neutral-soft); }
 .app .practice-track.practice-track button.primary { background: var(--forest); border-color: var(--forest); font-family: inherit; font-weight: 600; }
 .app .practice-track.practice-track button.primary:hover:not(:disabled) { background: var(--mint-700); }
 .app .practice-track.practice-track .pt-nav { border-bottom: 1px dashed var(--paper-edge); }

@@ -45,7 +45,7 @@ function AppLayout() {
   const [authLoading, setAuthLoading] = useState(true)
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const [showCelebration, setShowCelebration] = useState(false)
+  const [celebration, setCelebration] = useState<{ company: string; position: string } | null>(null)
 
   const currentPage = navigation.find(({ path }) =>
     location.pathname === path || location.pathname.startsWith(path + '/'),
@@ -84,7 +84,12 @@ function AppLayout() {
   }, [])
 
   useEffect(() => {
-    if (user && takeQueuedCelebrationLetter()) setShowCelebration(true)
+    // After signing in, open the letter only for a Track application marked Passed and not celebrated yet
+    if (!user || !takeQueuedCelebrationLetter()) return
+    import('./features/practice-track/home/passedLetter')
+      .then((m) => m.takeNewPass())
+      .then((pass) => { if (pass) setCelebration(pass) })
+      .catch(() => {})
   }, [user])
 
   const handleLogout = async () => {
@@ -146,8 +151,8 @@ function AppLayout() {
 
       </header>
 
-      {showCelebration && (
-        <CelebrationLetter onClose={() => setShowCelebration(false)} />
+      {celebration && (
+        <CelebrationLetter pass={celebration} onClose={() => setCelebration(null)} />
       )}
 
       {user && <UnwindLauncher />}
