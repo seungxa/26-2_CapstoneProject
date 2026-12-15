@@ -21,14 +21,14 @@
 .home-summary-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .home-summary-card li { display: flex; gap: 10px; align-items: baseline; }
 .home-summary-card li a { color: var(--ink); }
+/* Same tag as Track and Stats (ADR 0015): one size, one font, every tone at OKLCH L .94 */
 .home-summary-card .dday {
-  min-width: 52px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand-ink);
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: #e9ecea;
+  color: #3d4d44;
+  font: 500 12px/1.6 var(--mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.home-summary-card .dday.soon { background: #fdecea; color: #b42318; }
+.home-summary-card .dday.soon { background: #ffe3df; color: #b42318; }
