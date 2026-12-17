@@ -1,6 +1,6 @@
 # 앞으로 할 일
 
-마지막 갱신: 2026-12-16. 팀 목표: **다음 주 금요일까지 기능 마무리 → 그 뒤 발표 준비.** Azure 서버는 **2026-12-29**에 끝난다(ADR 0003).
+마지막 갱신: 2026-12-18. 팀 목표: **다음 주 금요일까지 기능 마무리 → 그 뒤 발표 준비.** Azure 서버는 **2026-12-29**에 끝난다(ADR 0003).
 
 일을 끝내면 `[x]`로 바꾸고 날짜·커밋을 붙인다. 다 끝난 절은 다음 정리 때 지운다(이력은 git에 있다).
 
@@ -45,6 +45,8 @@
 
 - [ ] **팀 웹에서 처음부터 끝까지 써 보기:** 로그인 → Profile → 면접 연습(녹음·전사·꼬리질문·시선) → 리포트 → Track → 홈 요약. [guides/deploy-azure.md](guides/deploy-azure.md) 9절.
 - [x] **꼬리질문 속도 재기** (2026-12-09, `followup_probe`): 2코어 평균 7.3초·최대 21.6초, D4as_v5(4스레드) 평균 3.7초·최대 11.6초, 10/10 통과.
+- [x] **AI 견고성 점검** (2026-12-18, `followup_probe --set robustness --repeat 3`, 로컬 i7 4스레드): 프롬프트 주입 4/4 방어, 오타 많은 답변은 칭찬 문장이 나와 템플릿으로 대체, 같은 입력 3번 반복 29/30 통과·같은 문장 2/10(주제는 같고 표현이 바뀜). 주입·오타 단위 테스트는 `test_followup_text.py`, `test_question_polish.py`.
+- [ ] **코칭 사례 12개 사람 검토** (정우 혼자). `backend/evals/coaching/review-sheet.md`를 채운다.
 - [ ] **서버에 질문 다듬기 켜기** (정우, 마이그레이션 적용 뒤 서버 업데이트할 때 같이): `api.env`에 `POLISH_MODEL=local`, `POLISH_PRELOAD=true`, `FOLLOWUP_THREADS=4` → 재시작 → check_server에서 question polish model PASS. 실제 자소서로 질문을 만들어 읽어 보고, 이상하면 `POLISH_MODEL=off`(ADR 0011).
 - [ ] **시선 방향 팀원 실측:** 팀원 1~2명이 각자 노트북으로 실험실 1회씩([guides/gaze-direction-protocol.md](guides/gaze-direction-protocol.md)). 크게 틀리면 `VITE_GAZE_DIRECTION=false`로 끈다(ADR 0006).
 - [ ] **합격 팝업 연결 제안** (팀원 담당 기능): Track의 `합격` 상태를 쓰면 진짜 데이터로 띄울 수 있다고 전한다(ADR 0008). Track 안에서 Passed로 바꿀 때 뜨는 작은 축하 창은 우리 쪽에 있다(ADR 0010): 팀원 팝업과 겹치지 않게 맞춘다.
