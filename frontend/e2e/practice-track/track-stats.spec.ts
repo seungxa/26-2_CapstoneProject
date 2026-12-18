@@ -57,7 +57,10 @@ test("upcoming items, monthly bars, pass rate by job and time to first result", 
   await expect(bars.nth(10)).toHaveAttribute("data-count", "0");
 
   const jobs = page.getByRole("region", { name: "By Job" });
-  await expect(jobs.getByTestId("job-pass")).toHaveText([/Engineering.*2\/4.*50%/, /Product.*0\/2.*0%/]);
+  await expect(jobs.getByTestId("job-pass")).toHaveText([/Engineering.*2 of 4 passed/, /Product.*0 of 2 passed/]);
+  // One kind of rate on the page: the tile, out of applications with a result (2 passed, 1 rejected)
+  await expect(page.getByTestId("pass-rate")).toContainText("67%");
+  await expect(page.getByTestId("pass-rate").locator(".l")).toHaveAttribute("title", /\(2 of 3\)/);
 
   await expect(page.getByTestId("days-to-result")).toContainText("6.5");
   // How many results the median is based on is in the label's tooltip
@@ -75,4 +78,11 @@ test("an older reply without the new fields still renders", async ({ page }) => 
   await show(page, old);
   await expect(page.getByText("Nothing due in the next 14 days")).toBeVisible();
   await expect(page.getByTestId("days-to-result")).toContainText("–");
+});
+
+test("no applied dates: a note instead of empty month bars", async ({ page }) => {
+  await show(page, { ...base, applied_monthly: [], undated_count: 6 });
+  const months = page.getByRole("region", { name: "By Month" });
+  await expect(months.getByTestId("month-bar")).toHaveCount(0);
+  await expect(months).toContainText("No applied dates in the last 12 months (6 applications have none)");
 });

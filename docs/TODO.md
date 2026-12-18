@@ -47,6 +47,7 @@
 - [x] **꼬리질문 속도 재기** (2026-12-09, `followup_probe`): 2코어 평균 7.3초·최대 21.6초, D4as_v5(4스레드) 평균 3.7초·최대 11.6초, 10/10 통과.
 - [x] **AI 견고성 점검** (2026-12-18, `followup_probe --set robustness --repeat 3`, 로컬 i7 4스레드): 프롬프트 주입 4/4 방어, 오타 많은 답변은 칭찬 문장이 나와 템플릿으로 대체, 같은 입력 3번 반복 29/30 통과·같은 문장 2/10(주제는 같고 표현이 바뀜). 주입·오타 단위 테스트는 `test_followup_text.py`, `test_question_polish.py`.
 - [ ] **코칭 사례 12개 사람 검토** (정우 혼자). `backend/evals/coaching/review-sheet.md`를 채운다.
+- [x] **스스로 한 디자인 평가 1~6번 고침** (2026-12-18, ADR 0023): Home 세션 이름을 History와 맞춤, Stats 퍼센트는 Pass Rate 하나만·나머지는 건수, 지난 마감일은 Expired, 휴대폰 Track 열 순서, 빈 By Month 안내, 단계 막대 이름. 7·8번과 팀원 화면 두 건은 PR #6 질문으로.
 - [ ] **동시 요청 60건 이상에서 DB 연결 대기로 실패** (팀 결정). 로컬 측정(2026-12-18, 워커 1개): 동시 50명까지 오류 0·초당 약 68건, 같은 순간 60건이면 25건이 30초 뒤 실패. 스레드 40개가 연결 15개(SQLAlchemy 기본 5+10)를 기다리며 멈춘다. 고치는 방법: `app/db.py` `create_engine`의 `pool_size`+`max_overflow`를 스레드 수 이상으로 하거나 스레드 수를 줄인다. Supabase 연결 한도를 먼저 확인. 시연 규모에서는 영향 없음.
 - [ ] **서버에 질문 다듬기 켜기** (정우, 마이그레이션 적용 뒤 서버 업데이트할 때 같이): `api.env`에 `POLISH_MODEL=local`, `POLISH_PRELOAD=true`, `FOLLOWUP_THREADS=4` → 재시작 → check_server에서 question polish model PASS. 실제 자소서로 질문을 만들어 읽어 보고, 이상하면 `POLISH_MODEL=off`(ADR 0011).
 - [ ] **시선 방향 팀원 실측:** 팀원 1~2명이 각자 노트북으로 실험실 1회씩([guides/gaze-direction-protocol.md](guides/gaze-direction-protocol.md)). 크게 틀리면 `VITE_GAZE_DIRECTION=false`로 끈다(ADR 0006).

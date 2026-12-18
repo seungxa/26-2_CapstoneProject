@@ -141,10 +141,13 @@
 .practice-track.practice-track .qlist { list-style: none; margin: 0; padding: 0; }
 .practice-track.practice-track .qlist li { display: flex; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--border); align-items: flex-start; }
 
-.practice-track.practice-track .stage-track { display: flex; gap: 4px; }
-.practice-track.practice-track .stage-track span { flex: 1; height: 6px; border-radius: 3px; background: var(--border); }
-.practice-track.practice-track .stage-track span.on { background: var(--accent); }
-.practice-track.practice-track .stage-track span.fail { background: var(--bad); }
+.practice-track.practice-track .stage-track { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.practice-track.practice-track .stage-track li { flex: 1; min-width: 0; margin: 0; }
+.practice-track.practice-track .stage-track .st-bar { display: block; height: 6px; border-radius: 3px; background: var(--border); }
+.practice-track.practice-track .stage-track .st-bar.on { background: var(--accent); }
+.practice-track.practice-track .stage-track .st-bar.fail { background: var(--bad); }
+.practice-track.practice-track .stage-track .st-name { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.practice-track.practice-track .stage-track li.cur .st-name { color: var(--ink, var(--text)); font-weight: 600; }
 
 .practice-track.practice-track .runner-q { font-size: 22px; font-weight: 600; line-height: 1.45; margin: 12px 0 20px; }
 .practice-track.practice-track .timer { font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 700; }
