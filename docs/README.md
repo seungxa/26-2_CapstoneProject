@@ -21,8 +21,20 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0007](adr/0007-profile-questions.md) | 팀 Profile 항목으로 면접 질문을 만든다 | 채택 |
 | [0008](adr/0008-home-summary-and-demo-data.md) | 홈 요약 카드와 시연용 데이터 스크립트 | 채택 |
 | [0009](adr/0009-stt-small-on-server.md) | 서버 음성 전사 모델을 base에서 small로 바꾼다 | 채택 |
-| [0010](adr/0010-practice-track-notion-style-ui.md) | Practice·Track 화면은 노션처럼 적게 보이고, 고치기 전에 스스로 점검한다 | 채택 |
+| [0010](adr/0010-practice-track-notion-style-ui.md) | Practice·Track 화면은 노션처럼 적게 보이고, 고치기 전에 스스로 점검한다 | 일부 대체됨 (→ 0022) |
 | [0011](adr/0011-question-polish-model.md) | 맞춤 질문의 말투는 서버의 로컬 모델(Kanana 15.7B-A3B)이 다듬는다 | 채택 |
+| [0012](adr/0012-paper-sage-one-column.md) | 흰 바탕과 숲색 하나로 칠하고, 모든 페이지를 한 열에 맞춘다 | 대체됨 (→ 0013, 색·글꼴) |
+| [0013](adr/0013-white-page-soft-panels-team-mint.md) | 흰 바탕에 선 없는 회색 판, 초록은 팀 민트로 행동에만, 글꼴은 팀 규칙 | 채택 |
+| [0014](adr/0014-primary-action-placement.md) | 페이지 동작은 제목 줄 오른쪽, 입력을 보내는 버튼은 입력칸 아래 왼쪽에 늘 보이게 | 일부 대체됨 (→ 0017) |
+| [0015](adr/0015-one-tag-equal-lightness.md) | 꼬리표는 한 벌: 같은 크기·글꼴, 색이 달라도 밝기는 같게 | 채택 |
+| [0016](adr/0016-left-aligned-word-breaks-sticky-sidebar.md) | 글은 모두 왼쪽에서 시작, 한글은 어절로 끊기, 데스크톱 사이드바는 스크롤을 따라옴 | 채택 |
+| [0017](adr/0017-download-under-intro-review-primary.md) | Apply 다운로드 버튼은 설명 바로 아래 왼쪽, 지난 연습의 주 버튼은 Continue Practice | 채택 |
+| [0018](adr/0018-one-tracking-scale.md) | 자간은 한 단계 규칙: 큰 제목 -0.02em, 중간 제목 -0.01em, 본문 0 | 채택 |
+| [0019](adr/0019-rows-light-up-whole.md) | 누르는 행·카드는 마우스를 올리면 전체가 한 단계 어두워진다 | 일부 대체됨 (→ 0021) |
+| [0020](adr/0020-extension-team-green.md) | 익스텐션도 웹과 같은 팀 초록을 쓴다 | 채택 |
+| [0021](adr/0021-one-link-cards-compact-empty-one-frame-table.md) | Home 요약 카드는 카드 하나가 링크 하나, Profile 빈 칸은 한 줄, Track 표는 액자 한 겹 | 채택 |
+| [0022](adr/0022-view-tools-above-the-view.md) | 검색·정렬·닫힌 지원 보기는 제목 옆이 아니라 표·보드·달력 바로 위에 둔다 | 채택 |
+| [0023](adr/0023-one-name-one-rate-one-word.md) | 같은 것은 한 이름·한 기준·한 낱말로 보인다(세션 이름, 합격률, Expired, 휴대폰 열 순서, 단계 이름) | 채택 |
 
 ## 가이드
 

@@ -21,6 +21,12 @@
   --warn-soft: #fff7ed;
   --warn-line: #fed7aa;
   --neutral-soft: #eef1ee;
+  /* Tags (ADR 0015): every tone at the same lightness, OKLCH L .94, so mixed tags read as one set; text 4.8:1 or more */
+  --tag-neutral: #e9ecea;
+  --tag-brand: #d7f3e5; --tag-brand-text: #08624c;
+  --tag-good: #dbf3db; --tag-good-text: #0a6b0a;
+  --tag-bad: #ffe3df;
+  --tag-warn: #fbe9ca;
   /* 빈 값 "Empty" 글자(4.5:1)와 꺼진 별·표 끝 그림자 같은 그래픽(3:1) */
   --placeholder: #6b7a71;
   --graphic-off: #87928b;
@@ -79,13 +85,13 @@
 @media (hover: hover) {
   .practice-track.practice-track :is(button, .btn):not(.primary, .rec, .link, .danger, .ctx-item, .th-btn, .group-toggle, .view-chip, .cell-edit, .chip-edit, .dp-nav, .dp-day, .dp-link, .add-line, .opt-item, .soft, .field-btn):hover:not(:disabled) { border-color: #b8ddc4; background: var(--brand-soft, var(--accent-soft)); color: var(--brand-ink, var(--accent)); }
   .practice-track.practice-track button.danger:not(.ctx-item):hover:not(:disabled) { border-color: currentColor; background: var(--bad-soft, #fdecec); }
-  .practice-track.practice-track button.primary:hover:not(:disabled) { background: var(--brand-hover, var(--accent)); border-color: var(--brand-hover, var(--accent)); }
+  .practice-track.practice-track :is(button, a.btn).primary:hover:not(:disabled) { background: var(--brand-hover, var(--accent)); border-color: var(--brand-hover, var(--accent)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .practice-track.practice-track :is(button, .btn):active:not(:disabled) { transform: none; }
 }
 .practice-track.practice-track button:disabled { opacity: 0.5; cursor: default; }
-.practice-track.practice-track button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.practice-track.practice-track :is(button, a.btn).primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .practice-track.practice-track button.danger { color: var(--bad-text); }
 .practice-track.practice-track button.rec { background: var(--bad); border-color: var(--bad); color: #fff; }
 .practice-track.practice-track input, .practice-track.practice-track select, .practice-track.practice-track textarea {
@@ -110,10 +116,10 @@
 @media (hover: hover) { .practice-track.practice-track tr.click:hover td { background: var(--hover); } }
 
 /* 태그: 테두리 없이 옅은 바탕 블록(Notion 태그처럼). 뜻은 글자와 바탕색 둘 다로 */
-.practice-track.practice-track .chip { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 12px; line-height: 1.6; border: 0; background: var(--neutral-soft); color: var(--text-2); white-space: nowrap; }
-.practice-track.practice-track .chip.good { color: var(--good-text); background: #e3f4e6; }
-.practice-track.practice-track .chip.bad { color: var(--bad-text); background: #fbe7e7; }
-.practice-track.practice-track .chip.accent { color: var(--accent); background: var(--accent-soft); }
+.practice-track.practice-track .chip { display: inline-block; padding: 1px 7px; border-radius: 5px; font: 500 12px/1.6 var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; border: 0; background: var(--tag-neutral); color: var(--text-2); white-space: nowrap; }
+.practice-track.practice-track .chip.good { color: var(--tag-good-text); background: var(--tag-good); }
+.practice-track.practice-track .chip.bad { color: var(--bad-text); background: var(--tag-bad); }
+.practice-track.practice-track .chip.accent { color: var(--tag-brand-text); background: var(--tag-brand); }
 .practice-track.practice-track .err { color: var(--bad-text); font-size: 13px; }
 .practice-track.practice-track .warn-text { color: var(--warn-text); font-size: 13px; }
 .practice-track.practice-track .ok-text { color: var(--good-text); font-size: 13px; }
@@ -135,10 +141,13 @@
 .practice-track.practice-track .qlist { list-style: none; margin: 0; padding: 0; }
 .practice-track.practice-track .qlist li { display: flex; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--border); align-items: flex-start; }
 
-.practice-track.practice-track .stage-track { display: flex; gap: 4px; }
-.practice-track.practice-track .stage-track span { flex: 1; height: 6px; border-radius: 3px; background: var(--border); }
-.practice-track.practice-track .stage-track span.on { background: var(--accent); }
-.practice-track.practice-track .stage-track span.fail { background: var(--bad); }
+.practice-track.practice-track .stage-track { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.practice-track.practice-track .stage-track li { flex: 1; min-width: 0; margin: 0; }
+.practice-track.practice-track .stage-track .st-bar { display: block; height: 6px; border-radius: 3px; background: var(--border); }
+.practice-track.practice-track .stage-track .st-bar.on { background: var(--accent); }
+.practice-track.practice-track .stage-track .st-bar.fail { background: var(--bad); }
+.practice-track.practice-track .stage-track .st-name { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.practice-track.practice-track .stage-track li.cur .st-name { color: var(--ink, var(--text)); font-weight: 600; }
 
 .practice-track.practice-track .runner-q { font-size: 22px; font-weight: 600; line-height: 1.45; margin: 12px 0 20px; }
 .practice-track.practice-track .timer { font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 700; }
@@ -197,7 +206,7 @@
 .practice-track.practice-track .criterion blockquote { margin: 10px 0; padding: 10px 14px; border-left: 3px solid var(--border); background: var(--bg); overflow-wrap: anywhere; }
 .practice-track.practice-track .criterion blockquote p { white-space: pre-wrap; margin: 5px 0 0; }
 .practice-track.practice-track .criterion .source-quote { border-color: var(--accent); }
-.practice-track.practice-track .chip.needs-work { color: var(--warn-text); background: var(--warn-soft); }
+.practice-track.practice-track .chip.needs-work { color: var(--warn-text); background: var(--tag-warn); }
 .practice-track.practice-track .practice-settings select, .practice-track.practice-track .source-context, .practice-track.practice-track .coaching-panel { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 540px) {
   .practice-track.practice-track .practice-settings select { width: 100%; }
@@ -301,17 +310,17 @@
 .practice-track.practice-track .runner-app, .practice-track.practice-track .runner-focus { margin: 4px 0 0; overflow-wrap: anywhere; }
 .practice-track.practice-track .runner-card { margin-top: 16px; }
 .practice-track.practice-track .runner-q { overflow-wrap: anywhere; }
-.practice-track.practice-track .runner-main { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.practice-track.practice-track .runner-main { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: start; }
 .practice-track.practice-track .runner-main p { margin: 0; }
-.practice-track.practice-track .runner-main > .row { justify-content: center; }
+.practice-track.practice-track .runner-main > .row { justify-content: flex-start; }
 .practice-track.practice-track .field { display: flex; flex-direction: column; gap: 4px; }
 .practice-track.practice-track .runner-main > .field { align-self: stretch; text-align: left; }
-.practice-track.practice-track .runner-main .level { align-self: stretch; max-width: 360px; width: 100%; margin: 0 auto; }
+.practice-track.practice-track .runner-main .level { align-self: stretch; max-width: 360px; width: 100%; margin: 0; }
 .practice-track.practice-track .runner-review { display: flex; flex-direction: column; gap: 12px; }
 .practice-track.practice-track .runner-review p { margin: 0; }
 .practice-track.practice-track .runner-review > .card { margin: 0; }
 .practice-track.practice-track .runner-error { margin: 12px 0 0; }
-.practice-track.practice-track .runner-main + .runner-error { text-align: center; }
+.practice-track.practice-track .runner-main + .runner-error { text-align: start; }
 .practice-track.practice-track .runner-tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 28px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
 .practice-track.practice-track .runner-tools .input-choice { margin: 0; }
 .practice-track.practice-track .runner-tools .camera-panel { flex: 1 1 280px; min-width: 0; }
@@ -444,7 +453,7 @@
 .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-v:last-child { text-align: left; margin-left: -4px; }
 /* 줄에 올리면 그 줄 전체가 연초록으로: 검은 말풍선 대신 */
 .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row { margin: -6px -10px; padding: 6px 10px; border-radius: 8px; transition: background-color .15s ease; }
-@media (hover: hover) { .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row:hover { background: var(--hover); } }
+@media (hover: hover) { .practice-track.practice-track :is(.stats-funnel, .job-pass) .bar-row:hover { background: var(--neutral-soft); } }
 .practice-track.practice-track .bar-v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .practice-track.practice-track .stats-funnel { gap: 8px; }
 .practice-track.practice-track .event-main { width: 100%; min-width: 0; }
@@ -457,8 +466,7 @@
 
 /* Text for screen readers only */
 .practice-track.practice-track .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.practice-track.practice-track .chip.due { font-variant-numeric: tabular-nums; }
-.practice-track.practice-track .chip.due.warn { background: var(--warn-soft); color: var(--warn-text); }
+.practice-track.practice-track .chip.due.warn { background: var(--tag-warn); color: var(--warn-text); }
 .practice-track.practice-track .chip.due.muted { color: var(--muted); }
 
 /* Stage board (Notion 보드처럼): 단계 칸은 옅은 회색 바탕, 카드는 흰 바탕에 그림자 테두리.
@@ -626,7 +634,7 @@
 .practice-track.practice-track table:not(.calendar) > tbody:last-child > tr:last-child > :is(th, td) { border-bottom: 0; }
 .practice-track.practice-track :is(.plain > li, .qlist li, ul.upcoming li, .cal-list li) { border: 0; border-radius: 8px; }
 .practice-track.practice-track ul.upcoming li { padding: 6px 8px; margin: 0 -8px; }
-@media (hover: hover) { .practice-track.practice-track ul.upcoming li:hover { background: var(--hover); } }
+@media (hover: hover) { .practice-track.practice-track ul.upcoming li:hover { background: var(--neutral-soft); } }
 .practice-track.practice-track :is(.rubric-row, .source-detail, .criterion, .state-mode, .delivery-block, .review-summary > .fold, .coaching-panel, .runner-tools, .answer-body) { border-top: 0; }
 .practice-track.practice-track :is(.coaching-panel, .state-mode) { margin-top: 20px; padding-top: 0; }
 .practice-track.practice-track .divider { border-top: 0; margin: 20px 0; }
@@ -688,6 +696,8 @@
 .practice-track.practice-track .card:has(> .table-scroll > table) > :not(.table-scroll) { margin-inline: 8px; }
 .practice-track.practice-track .card:has(> .table-scroll > table) > .row:first-child { margin-top: 8px; }
 .practice-track.practice-track .card > .table-scroll > table th { padding-top: 8px; }
+/* Track list: one frame like History (ADR 0021). The card is the white sheet; the table no longer sits on a gray panel */
+.app .practice-track.practice-track .card:has(> .table-scroll > table.track-table) { background: var(--surface); }
 /* 길이 고르기: 둘 중 하나를 고르는 세그먼트(옅은 초록빛 회색 바탕 위에 고른 쪽만 흰 칸). 안에는 진짜 라디오가 있어 키보드·화면 읽기 그대로 */
 .practice-track.practice-track .start-form .seg { display: inline-flex; justify-self: start; gap: 2px; padding: 3px; border-radius: 10px; background: var(--neutral-soft); }
 .practice-track.practice-track .seg > label { position: relative; display: inline-flex; flex-direction: row; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 8px;
@@ -782,7 +792,6 @@
 .practice-track.practice-track .group-toggle:hover { background: var(--neutral-soft); border: 0; color: var(--text); }
 .practice-track.practice-track .group-toggle .line-icon { width: 14px; height: 14px; transition: transform .15s ease; }
 .practice-track.practice-track .group-toggle[aria-expanded="true"] .line-icon { transform: rotate(90deg); }
-.practice-track.practice-track .group-toggle .chip { font-size: 12.5px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .practice-track.practice-track .group-toggle .line-icon { transition: none; } }
 .practice-track.practice-track table.track-table { table-layout: fixed; }
 .practice-track.practice-track table.track-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -812,7 +821,7 @@
 .practice-track.practice-track { --row-hover: #f0f3f0; }
 @media (hover: hover) {
   .practice-track.practice-track tr.click:hover > td, .practice-track.practice-track .practice-start .qlist li:not(.q-cols):hover { background: var(--row-hover); }
-  .practice-track.practice-track a.tile-link:hover { background: var(--row-hover); }
+  .practice-track.practice-track a.tile-link:hover { background: var(--neutral-soft); }
 }
 .practice-track.practice-track a.tile-link { color: inherit; text-decoration: none; }
 /* 질문 목록도 표처럼: 본문 행의 Question | Category 사이 세로선(머리 줄은 빼고) */
@@ -836,12 +845,12 @@
 .practice-track.practice-track table.track-table th > .th-btn { display: block; width: 100%; text-align: left; margin: 0; padding: 6px 6px; border-radius: 6px; }
 .practice-track.practice-track .q-cols .q-chip > .th-btn { margin: 0 0 0 -6px; padding: 6px; width: calc(100% + 6px); text-align: left; display: block; }
 @media (hover: hover) {
-  .practice-track.practice-track .th-btn.th-btn:hover { background: #e6ebe7; color: var(--text); }
+  .practice-track.practice-track .th-btn.th-btn:hover { background: var(--neutral-soft); color: var(--text); }
   .practice-track.practice-track .th-btn.th-btn.on:hover { color: var(--brand-ink); }
   /* 탭: 올리면 바탕·글자·아이콘 모두 한 단계 진하게 */
-  .practice-track.practice-track .pt-nav a:not(.active):hover { background: #e6ebe7; color: var(--text); }
+  .practice-track.practice-track .pt-nav a:not(.active):hover { background: var(--neutral-soft); color: var(--text); }
   .practice-track.practice-track .pt-nav a:not(.active):hover .line-icon { color: var(--text); }
-  .practice-track.practice-track .pt-nav a.active:hover { background: #d7f0df; }
+  .practice-track.practice-track .pt-nav a.active:hover { background: var(--surface); }
 }
 .practice-track.practice-track button.icon-btn.on { color: var(--brand-ink); background: var(--brand-soft); }
 .practice-track.practice-track .page-head { gap: 6px; }
@@ -856,7 +865,7 @@
 .practice-track.practice-track td:is(:hover, :focus-within) > .cell-open .open-mark { opacity: 1; }
 .practice-track.practice-track .cell-open .open-mark:hover { text-decoration: none; background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 0 0 1px #b8ddc4; }
 @media (hover: hover) {
-  .practice-track.practice-track table.track-table tr.click:hover > td:has(> .cell-edit:hover) { background: #e6ebe7; }
+  .practice-track.practice-track table.track-table tr.click:hover > td:has(> .cell-edit:hover) { background: var(--neutral-soft); }
 }
 /* Text being edited floats over its cell in a white box with a soft shadow, like Notion; the cell keeps its size */
 .practice-track.practice-track table.track-table td.editing { position: relative; overflow: visible; }
@@ -933,7 +942,7 @@
 .practice-track.practice-track .essay-add .char-limit { width: 5.5em; }
 @media (max-width: 640px) { .practice-track.practice-track .props { grid-template-columns: 6.5rem minmax(0, 1fr); } }
 /* Passed: a short congratulation */
-.practice-track.practice-track dialog.celebrate { width: min(360px, calc(100vw - 32px)); padding: 28px 24px 22px; border: 0; border-radius: 16px; text-align: center; color: var(--text);
+.practice-track.practice-track dialog.celebrate { width: min(360px, calc(100vw - 32px)); padding: 28px 24px 22px; border: 0; border-radius: 16px; text-align: start; color: var(--text);
   box-shadow: 0 0 0 1px rgba(15, 30, 20, .06), 0 12px 40px rgba(15, 30, 20, .22); animation: celebrate-in .28s cubic-bezier(.2, .8, .2, 1.1); }
 .practice-track.practice-track dialog.celebrate::backdrop { background: rgba(20, 30, 24, .32); }
 .practice-track.practice-track .celebrate-burst { font-size: 44px; line-height: 1; margin-bottom: 10px; animation: celebrate-pop .5s .08s cubic-bezier(.2, .8, .2, 1.3) both; }
@@ -1019,3 +1028,6 @@
 @media (pointer: coarse) {
   .practice-track.practice-track button.icon-btn { width: 40px; height: 40px; }
 }
+/* Table tools (search, sort, closed toggle) sit right above the table they act on, at its right edge,
+   not beside the page title (ADR 0022). The page action ("New Application") stays in the title row. */
+.practice-track.practice-track .table-tools { justify-content: flex-end; gap: 2px; margin: 0 0 6px; min-height: 32px; }

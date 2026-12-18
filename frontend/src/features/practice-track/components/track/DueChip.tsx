@@ -8,6 +8,6 @@ export function DueChip({ app, today = todayLocal() }: { app: Pick<Application, 
   const due = dueOf(app, today);
   if (!due) return null;
   const text = ddayText(due.date, today);
-  const tone = text === "Closed" ? "muted" : text === "D-day" || text === "D-1" ? "warn" : "";
+  const tone = text === "Expired" ? "muted" : text === "D-day" || text === "D-1" ? "warn" : "";
   return <span className={`chip due ${tone}`.trim()} title={`${KIND[due.kind]} ${due.date}`}>{text}<span className="sr-only"> {KIND[due.kind]}</span></span>;
 }

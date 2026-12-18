@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api } from "../api";
 import { loadOrder, moveTarget, placeCard, stageColumns, storeOrder } from "../components/track/board";
@@ -23,10 +23,15 @@ type Col = "company" | "position" | "stage" | "status" | "due" | "updated";
 type Sort = { col: Col; dir: 1 | -1 } | null;
 // Fixed widths, like Notion's columns: filtering or searching never shifts them
 const WIDTH: Record<Col, number> = { company: 20, position: 28, stage: 14, status: 14, due: 10, updated: 10 };
+/** On a phone the table scrolls sideways: the columns that change day to day (D-day, stage) come right after the
+ *  company, so they are on the first screen. Every column stays, so every cell can still be edited */
+const PHONE = "(max-width: 640px)";
+const watchPhone = (change: () => void) => { const m = matchMedia(PHONE); m.addEventListener("change", change); return () => m.removeEventListener("change", change); };
+const isPhone = () => matchMedia(PHONE).matches;
 const HEAD: Record<Col, string> = { company: "Company", position: "Role", stage: "Stage", status: "Status", due: "Due", updated: "Updated" };
 
 /** Applications as a Notion-style table: the column headings are the controls (click one to sort or filter by it)
- *  and search sits beside "New Application". Rows come in the board's own order; "Group by Stage" (any heading's
+ *  and search, sort and "Show Closed" sit right above the table, while "New Application" stays in the title row. Rows come in the board's own order; "Group by Stage" (any heading's
  *  menu) splits them into stage groups that fold like toggles. Drag a row (or Alt+arrows) to move it, and the board shows the same change: one set of
  *  applications, shown as a table here and as cards there. A sort orders rows by a column, so dragging stops */
 export default function TrackList() {
@@ -92,7 +97,10 @@ export default function TrackList() {
   // Rows move while the table shows the board's order (no sort). Without groups, a row dropped next to another
   // takes that row's stage, as the flat list is the stages one after another
   const movable = !sort;
-  const cols: Col[] = grouped ? ["company", "position", "status", "due", "updated"] : ["company", "position", "stage", "status", "due", "updated"];
+  const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
+  const cols: Col[] = phone
+    ? (grouped ? ["company", "due", "status", "position", "updated"] : ["company", "due", "stage", "status", "position", "updated"])
+    : (grouped ? ["company", "position", "status", "due", "updated"] : ["company", "position", "stage", "status", "due", "updated"]);
 
   const refocus = useRef<string | null>(null);
   const tableRef = useRef<HTMLTableElement>(null);
@@ -225,13 +233,15 @@ export default function TrackList() {
     <>
       <div className="row page-head">
         <h1 className="grow">Applications</h1>
+        <AddApplicationButton />
+      </div>
+      <div className="row table-tools">
         <SearchToggle value={q} onChange={setQ} label="Search company or role" />
         <SortButton cols={HEAD} sort={sort} onSort={setSort} openBelow={menu.openBelow} />
         {closedCount > 0 && (
           <IconButton icon={showClosed ? "eye" : "eye-off"} label={showClosed ? "Hide Closed" : `Show Closed (${closedCount})`} aria-pressed={showClosed}
             className={`always${showClosed ? " on" : ""}`} onClick={() => setShowClosed((v) => !v)} />
         )}
-        <AddApplicationButton />
       </div>
       {menu.element}
       {party.element}

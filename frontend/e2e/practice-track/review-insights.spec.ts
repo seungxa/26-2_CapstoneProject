@@ -115,7 +115,7 @@ test("a session with no answers yet shows a short note instead of charts", async
   await page.goto(`/practice/sessions/${s.id}`);
   const card = page.locator(".review-summary");
   await expect(card.getByTestId("summary-counts")).toHaveText("No answers yet.");
-  await expect(card.getByRole("button", { name: "Practice Weak Answers Again", exact: true })).toBeDisabled();
+  await expect(card.getByRole("button", { name: "Practice Weak Answers Again", exact: true })).toHaveCount(0);
   await expect(card.locator("table")).toHaveCount(0);
   await expect(card.getByTestId("summary-next")).toHaveCount(0);
   expect(errors).toEqual([]);

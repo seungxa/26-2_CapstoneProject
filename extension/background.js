@@ -6,7 +6,7 @@ chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(conso
 chrome.action.onClicked.addListener(tab => {
   chrome.sidePanel.open({ windowId: tab.windowId }).catch(console.error);
   injectIntoTab(chrome, tab).then(() => {
-    chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: '#24644e' });
+    chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: '#0b7a5e' });
     chrome.action.setBadgeText({ tabId: tab.id, text: 'ON' });
     if(tab.openerTabId)bindAddress(tab.id,tab.openerTabId);
   }).catch(async error => {

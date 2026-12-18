@@ -50,7 +50,7 @@ function Funnel({ rows }: { rows: FunnelRow[] }) {
         <div key={r.stage} className="bar-row">
           <span>{label("stage", r.stage)}</span>
           <div className="bar-bg"><div className="bar" style={{ width: `${(r.reached / max) * 100}%` }} /></div>
-          <span className="muted bar-v">{r.reached} reached</span><span className="muted bar-v">{r.pass_rate == null ? "" : `${pct(r.pass_rate)} passed`}</span>
+          <span className="muted bar-v">{r.reached} reached</span><span className="muted bar-v">{r.passed + r.failed ? `${r.passed} of ${r.passed + r.failed} passed` : ""}</span>
         </div>
       ))}
     </div>
@@ -83,7 +83,10 @@ export default function StatsPage() {
         <Link className="tile tile-link" to="/track?status=진행중"><div className="v">{s.status["진행중"]}</div><div className="l"><LineIcon name="progress" />{label("status", "진행중")}</div></Link>
         <Link className="tile tile-link" to="/track?status=합격"><div className="v" style={{ color: "var(--brand-ink, var(--accent))" }}>{s.status["합격"]}</div><div className="l"><LineIcon name="passed" />{label("status", "합격")}</div></Link>
         <Link className="tile tile-link" to="/track?status=불합격"><div className="v" style={{ color: "var(--bad)" }}>{s.status["불합격"]}</div><div className="l"><LineIcon name="rejected" />{label("status", "불합격")}</div></Link>
-        <div className="tile"><div className="v">{decided ? pct(s.status["합격"] / decided) : "–"}</div><div className="l"><LineIcon name="rate" />Pass Rate</div></div>
+        <div className="tile" data-testid="pass-rate">
+          <div className="v">{decided ? pct(s.status["합격"] / decided) : "–"}</div>
+          <div className="l" title={`Passed out of applications with a result${decided ? ` (${s.status["합격"]} of ${decided})` : ""}`}><LineIcon name="rate" />Pass Rate</div>
+        </div>
         <div className="tile" data-testid="days-to-result">
           <div className="v">{toResult.median ?? "–"}</div>
           <div className="l" title={`Days to first result${toResult.count ? ` (${toResult.count} ${toResult.count === 1 ? "result" : "results"})` : ""}`}><LineIcon name="timer" />Days to Result</div>
@@ -125,7 +128,9 @@ export default function StatsPage() {
 
       <section className="card" aria-labelledby={`${ids}-month`}>
         <h2 id={`${ids}-month`}>By Month</h2>
-                <MonthBars rows={months} />
+        {months.some((m) => m.count) ? <MonthBars rows={months} /> : (
+          <p className="muted">No applied dates in the last 12 months{s.undated_count ? ` (${s.undated_count} ${s.undated_count === 1 ? "application has" : "applications have"} none)` : ""}. Add an Applied date to see this chart.</p>
+        )}
       </section>
 
       <section className="card" aria-labelledby={`${ids}-job`}>
@@ -135,7 +140,7 @@ export default function StatsPage() {
             <div key={c.job_category} className="bar-row" data-testid="job-pass">
               <span>{label("job", c.job_category)}</span>
               <div className="bar-bg"><div className="bar" style={{ width: `${c.total ? (c.final_pass / c.total) * 100 : 0}%` }} /></div>
-              <span className="muted bar-v">{c.final_pass}/{c.total} passed</span><span className="muted bar-v">{c.total ? pct(c.final_pass / c.total) : "–"}</span>
+              <span className="muted bar-v">{c.final_pass} of {c.total} passed</span>
             </div>
           ))}
         </div>

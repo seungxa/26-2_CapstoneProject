@@ -67,12 +67,13 @@ test("the pause after an answer shows notes being taken and nothing else to read
       pauseBg: css(document.querySelector(".interview-pause"), "background-color"),
       brandSoft: hex("--brand-soft"),
       ink: css(document.querySelector(".pause-word path"), "stroke"),
-      brandInk: hex("--brand-ink"),
+      // The pen uses the feature's accent (the paper theme sets it to its mint)
+      accent: (() => { const probe = document.createElement("i"); probe.style.color = "var(--accent)"; document.querySelector(".practice-track")!.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; })(),
     };
   });
   expect(look.pauseFont).toBe(look.teamFont);
   expect(look.pauseBg).toBe(look.brandSoft);
-  expect(look.ink).toBe(look.brandInk);
+  expect(look.ink).toBe(look.accent);
   await expect(pause.locator(".pause-aside")).toHaveText(/Take a breath\.|Nodding along…|Writing down your answer…|Underlining a good point…/);
   // The notes are words (as many as the recording's speech runs), and a pen sits on the pad
   expect(await pause.locator("svg.pause-word").count()).toBeGreaterThan(0);
