@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/home.png" alt="JobSeeker home screen" width="85%"/>
+  <img src="assets/screenshots/home.png" alt="JobSeeker landing page" width="90%"/>
 </p>
 
 # Features
@@ -24,7 +24,7 @@
   - Handles custom dropdowns, search pop-ups, iframes, and Shadow DOM
   - Never clicks Next, Save, or Submit
 
-<img src="assets/screenshots/apply.png" alt="Apply: extension filling a form" width="85%"/>
+<p align="center"><img src="assets/screenshots/apply.png" alt="Apply page" width="90%"/></p>
 
 ## Practice
 - **Objective:** Run mock interviews with questions tailored to the user.
@@ -33,9 +33,7 @@
   - Speech-to-text with `faster-whisper`, and follow-up questions from a local LLM (EXAONE 4.0 1.2B)
   - Answer coaching, plus voice and gaze reports (MediaPipe runs in the browser; video never leaves it)
 
-| Mock interview | Review report |
-|---|---|
-| <img src="assets/screenshots/practice-interview.png" alt="Mock interview"/> | <img src="assets/screenshots/practice-review.png" alt="Review report"/> |
+<p align="center"><img src="assets/screenshots/practice.png" alt="Practice page" width="90%"/></p>
 
 ## Track
 - **Objective:** Manage applications from submission to final result.
@@ -46,7 +44,15 @@
 
 | Board | Calendar |
 |---|---|
-| <img src="assets/screenshots/track-board.png" alt="Track board"/> | <img src="assets/screenshots/track-calendar.png" alt="Track calendar"/> |
+| <img src="assets/screenshots/track-board.png" alt="Track board view"/> | <img src="assets/screenshots/track-calendar.png" alt="Track calendar view"/> |
+
+## Profile
+- **Objective:** Keep every detail an application form asks for in one place.
+- **Key Features:**
+  - Basic info, education, experience, military service, languages, certificates, activities, and awards
+  - Saved profile is exported to the Apply extension
+
+<p align="center"><img src="assets/screenshots/profile.png" alt="Profile page" width="90%"/></p>
 
 # Tech Stack
 
