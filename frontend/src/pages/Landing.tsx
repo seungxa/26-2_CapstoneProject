@@ -53,7 +53,6 @@ export default function Landing() {
     <div className="landing" ref={root}>
       <section className="l-hero">
         <div className="l-panel">
-          <span className="l-tag"><i />Autofill now works with the Chrome extension</span>
           <h1 className="l-title">Fill out your story <mark>once.</mark> Apply anywhere.</h1>
 
           <div className="l-stage" aria-hidden="true">
@@ -101,7 +100,7 @@ export default function Landing() {
 
       <section className="l-block" id="tools">
         <div className="l-head l-reveal">
-          <div><span className="l-label">THE TOOLKIT</span><h2 className="l-h2">Four tools, filed in one place.</h2></div>
+          <div><span className="l-label">Tools</span><h2 className="l-h2">Four tools, filed in one place.</h2></div>
           <p className="l-sub">Each one works on its own. Together they cover the whole journey from your first draft to your final interview.</p>
         </div>
         <div className="l-tools">
@@ -118,13 +117,13 @@ export default function Landing() {
 
       <section id="how">
         <div className="l-dark l-reveal">
-          <span className="l-label">HOW IT WORKS</span>
+          <span className="l-label">How it works</span>
           <h2 className="l-h2">From blank page to <em>interview</em> in three steps.</h2>
           <p className="l-sub">No more copying the same details into every company’s form.</p>
           <div className="l-steps">
             {steps.map((s, i) => (
               <div className="l-step" key={s.title}>
-                <span className="no">STEP 0{i + 1}</span>
+                <span className="no">Step {i + 1}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
                 <span className="chip">{s.chip}</span>
@@ -136,7 +135,7 @@ export default function Landing() {
 
       <section className="l-final l-reveal">
         <div className="l-env" aria-hidden="true"><div className="letter" /><div className="body" /><div className="flap" /><div className="seal" /></div>
-        <span className="l-label">READY WHEN YOU ARE</span>
+        <span className="l-label">Get started</span>
         <h2 className="l-h2">Your next application starts here.</h2>
         <p className="l-sub">Create a free account and fill in your profile in minutes.</p>
         <div className="l-cta">
