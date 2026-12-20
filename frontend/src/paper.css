@@ -98,7 +98,7 @@
   --border: var(--paper-edge);
   --text: var(--ink);
   --text-2: #3b4641;
-  --muted: var(--muted);
+  --muted: #5d6964; /* same as :root. `var(--muted)` here pointed at itself, so it was invalid and muted text turned full black. */
   --accent: var(--brand-ink);
   --accent-soft: var(--mint-50);
   --neutral-soft: #eaedeb; /* hover and segmented track: one step darker than --panel */
@@ -242,3 +242,25 @@ html:has(.app) { scroll-padding-top: 88px; }
 .app .profile-section:has(> .archive-empty) > .archive-empty { display: none; }
 .app .profile-section:has(> .archive-empty) > .add-button { margin: 0; white-space: nowrap; }
 @media (max-width: 760px) { .app .profile-section:has(> .archive-empty) > h2 { flex-basis: 100%; } }
+
+/* One look for the same part on every page (ADR 0027). Overrides only; delete this block to bring the old values back. */
+/* Green buttons: the team's mono font, 14px, 6px corners. Apply's Copy address was the one green button in the body font. */
+.app .apply-page .apply-url .apply-copy { font-family: var(--mono); font-weight: 600; font-size: 14px !important; border-radius: 6px; padding-block: 9px; }
+.app .apply-page a.apply-download-button { font-size: 14px; border-radius: 6px; }
+.app .auth-card button, .app .l-btn.lg { font-size: 14px; }
+/* Card titles: 20px (were 19, 20 and 21) */
+.app .profile-section h2, .app .apply-page .apply-card h3, .app .l-tool h3 { font-size: 20px; }
+/* Text: the theme's ink and gray instead of the blue-gray left from the first version */
+.app .header-text-button, .app .header-text-link, .app .auth-card h2, .app .apply-page .apply-hero h2, .app .profile-page .archive-entry h3 { color: var(--ink); }
+.app .auth-card p, .app .profile-page :is(.archive-description, .archive-privacy), .app .apply-page .apply-checksum { color: var(--muted); }
+.app .apply-page :is(p:not(.apply-muted, .apply-group, .apply-checksum), .apply-list, .apply-chip:not(.active)) { color: var(--apply-sub); }
+.app .apply-page .apply-list { list-style-type: disc; }
+.app .apply-page :is(.apply-tag, .apply-table thead th) { background: var(--fill); }
+@media (hover: hover) { .app .apply-page .apply-table tbody tr:not(.active):hover { background: var(--fill); } }
+/* Fields in one row: date and select boxes were 2px taller than text boxes */
+.app .profile-page :is(input:not([type=checkbox]):not([type=radio]), select) { min-height: 44px; }
+/* Folding rows: the same thin arrow as Practice and Track, not the browser's black triangle */
+.app .apply-page .apply-faq summary { list-style: none; font-size: 15px; }
+.app .apply-page .apply-faq summary::-webkit-details-marker { display: none; }
+.app .apply-page .apply-faq summary::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 2px 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+.app .apply-page .apply-faq[open] summary::before { transform: rotate(45deg); }

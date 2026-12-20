@@ -75,7 +75,7 @@
 
 .practice-track.practice-track button, .practice-track.practice-track .btn {
   font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: pointer;
 }
 /* 마우스 반응은 팀 화면(Profile·Dashboard)과 같은 값: 기본 버튼은 연초록, 주 버튼은 진초록, 누르면 살짝 눌림 */
 .practice-track.practice-track :is(button, .btn) { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
@@ -96,7 +96,7 @@
 .practice-track.practice-track button.rec { background: var(--bad); border-color: var(--bad); color: #fff; }
 .practice-track.practice-track input, .practice-track.practice-track select, .practice-track.practice-track textarea {
   font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 10px; transition: border-color .15s ease, box-shadow .15s ease;
+  border-radius: 6px; padding: 7px 10px; transition: border-color .15s ease, box-shadow .15s ease;
 }
 /* 입력칸 포커스는 팀 Profile과 같은 값 */
 .practice-track.practice-track :is(input, select, textarea):focus-visible { outline: none; border-color: var(--brand-ink, var(--accent)); box-shadow: 0 0 0 3px var(--brand-soft, var(--accent-soft)); }
@@ -507,7 +507,8 @@
 .practice-track.practice-track table.calendar { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .practice-track.practice-track table.calendar th { font-size: 12px; color: var(--muted); font-weight: 600; padding: 4px; text-align: left; }
 .practice-track.practice-track table.calendar td { vertical-align: top; border: 1px solid var(--border); height: 96px; padding: 4px; }
-.practice-track.practice-track table.calendar td.out { background: var(--bg); color: var(--muted); }
+.practice-track.practice-track table.calendar td { background: var(--surface); }
+.practice-track.practice-track table.calendar td.out { background: transparent; color: var(--muted); } /* 다른 달은 카드 바탕에 묻힌다 */
 .practice-track.practice-track table.calendar td[aria-current="date"] { outline: 2px solid var(--accent); outline-offset: -2px; }
 .practice-track.practice-track .cal-day { display: block; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
 .practice-track.practice-track .cal-chip { display: block; font-size: 12px; line-height: 1.35; padding: 1px 4px; margin-bottom: 2px; border-radius: 6px; background: var(--accent-soft); color: var(--text); overflow-wrap: anywhere; }
@@ -650,6 +651,8 @@
   padding: 3px 8px; border-radius: 6px; background: #18251e; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap;
   pointer-events: none; opacity: 0; transition: opacity .12s ease; z-index: 5; }
 .practice-track.practice-track button.icon-btn[data-tip]:is(:hover, :focus-visible)::after { opacity: 1; transition-delay: .3s; }
+/* 표 안에서는 말풍선을 버튼 오른쪽 끝에 맞춘다: 숨은 말풍선이 표 밖으로 나가 가짜 가로 스크롤과 그림자를 만들었다 */
+.practice-track.practice-track .table-scroll button.icon-btn[data-tip]::after { left: auto; right: 0; translate: 0 0; }
 .practice-track.practice-track button.icon-btn[data-tip]:focus-visible::after { transition-delay: 0s; }
 /* 아이콘 버튼은 그 카드·행에 올리거나 초점이 갈 때만 보인다. 터치 화면은 늘 보인다 */
 @media (hover: hover) {
@@ -694,7 +697,7 @@
 .practice-track.practice-track .card > h2:first-child { margin-bottom: 12px; }
 .practice-track.practice-track .card:has(> table:not(.calendar), > .table-scroll > table) { padding: 12px; }
 .practice-track.practice-track .card:has(> .table-scroll > table) > :not(.table-scroll) { margin-inline: 8px; }
-.practice-track.practice-track .card:has(> .table-scroll > table) > .row:first-child { margin-top: 8px; }
+.practice-track.practice-track .card:has(> .table-scroll > table) > :is(.row, h2):first-child { margin-top: 8px; }
 .practice-track.practice-track .card > .table-scroll > table th { padding-top: 8px; }
 /* Track list: one frame like History (ADR 0021). The card is the white sheet; the table no longer sits on a gray panel */
 .app .practice-track.practice-track .card:has(> .table-scroll > table.track-table) { background: var(--surface); }
@@ -1001,7 +1004,7 @@
 .practice-track.practice-track .grass-note { flex-basis: 100%; margin: 0; }
 
 /* 면접 명찰(ADR 0010): 위에 클립, 초록 띠, 이름. 처음 나올 때만 살짝 떨어지며 흔들리고, 움직임 줄이기면 그대로 놓인다 */
-.practice-track.practice-track .badge-wrap { position: relative; width: fit-content; max-width: min(320px, 100%); margin: 4px 0 16px; padding-top: 7px; transform-origin: 50% 0; }
+.practice-track.practice-track .badge-wrap { position: relative; width: fit-content; max-width: min(320px, 100%); margin: 14px 0 16px; padding-top: 7px; transform-origin: 50% 0; }
 .practice-track.practice-track .badge-clip { position: absolute; top: 0; left: 50%; width: 34px; height: 13px; margin-left: -17px; border: 1px solid #b4bcb6; border-radius: 4px; background: linear-gradient(#f4f6f4, #cfd6d1); z-index: 1; }
 .practice-track.practice-track .badge { display: grid; gap: 2px; min-width: 200px; padding: 18px 20px 12px; border: 1px solid var(--border); border-top: 6px solid var(--accent); border-radius: 10px; background: var(--surface); box-shadow: 0 1px 2px #18251e14, 0 4px 12px #18251e0f; text-align: center; }
 .practice-track.practice-track .badge-role { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }

@@ -38,6 +38,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0024](adr/0024-coaching-asks-by-question-type.md) | 코칭은 질문 유형에 맞는 것을 묻는다 | 일부 대체됨 (→ 0025) |
 | [0025](adr/0025-behavioral-keeps-the-general-ask.md) | 경험 질문의 꼬리질문은 예전 일반 문장을 그대로 쓴다 | 채택 |
 | [0026](adr/0026-merge-team-theme-keep-placement.md) | 팀의 새 편지·제목·도구 카드를 가져오고, 배치와 색은 PR #6 값을 둔다 | 채택(색은 팀 결정 대기) |
+| [0027](adr/0027-same-part-same-look.md) | 같은 부품은 모든 화면에서 같은 글꼴·크기·색으로 보인다 | 채택 |
 
 ## 가이드
 
