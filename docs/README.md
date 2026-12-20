@@ -35,6 +35,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0021](adr/0021-one-link-cards-compact-empty-one-frame-table.md) | Home 요약 카드는 카드 하나가 링크 하나, Profile 빈 칸은 한 줄, Track 표는 액자 한 겹 | 채택 |
 | [0022](adr/0022-view-tools-above-the-view.md) | 검색·정렬·닫힌 지원 보기는 제목 옆이 아니라 표·보드·달력 바로 위에 둔다 | 채택 |
 | [0023](adr/0023-one-name-one-rate-one-word.md) | 같은 것은 한 이름·한 기준·한 낱말로 보인다(세션 이름, 합격률, Expired, 휴대폰 열 순서, 단계 이름) | 채택 |
+| [0024](adr/0024-coaching-asks-by-question-type.md) | 코칭은 질문 유형에 맞는 것을 묻는다 | 채택 |
 
 ## 가이드
 

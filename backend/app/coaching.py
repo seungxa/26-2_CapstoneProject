@@ -75,28 +75,51 @@ def input_fingerprint(question: str, transcript: str | None, context: dict, hist
 # The local follow-up model is given the same request as what to ask (followup_ask)
 _ASK_MEASURE = "개선 전후의 측정 지표와 비교 조건을 설명해 주세요."
 _ASK_REASON = "그때 선택한 방법의 이유와 결과를 확인한 과정을 설명해 주세요."
+# One request per question type (taxonomy.QUESTION_TYPES): (request, next action, reason). A question without a type,
+# and project_deep_dive, use the general one: choices and checks are what a project question is about
+_GENERAL = (_ASK_REASON, "Explain why you chose that approach and how you checked the result.",
+            "The follow-up asks for the reasoning behind the choice and how the result was checked.")
+_BY_TYPE = {
+    "self_description": ("그 점이 드러난 실제 장면 하나와 그때 본인이 한 행동을 설명해 주세요.",
+                         "Add one real moment that shows this about you, and what you did in it.",
+                         "The follow-up asks for a real moment that backs up the description."),
+    "motivation": ("그 생각을 하게 된 계기와 그것이 지원한 직무나 회사와 어떻게 이어지는지 설명해 주세요.",
+                   "Connect what drew you to this with the role or company you are applying to.",
+                   "The follow-up asks how the motivation connects to the role or company."),
+    "behavioral": ("그때 본인이 맡은 역할과 직접 한 행동, 그 결과를 설명해 주세요.",
+                   "State your own role, what you did yourself, and how it turned out.",
+                   "The follow-up asks for your own role, action and result."),
+    "situational": ("그렇게 판단한 기준과 상황이 예상과 다를 때 다음으로 할 일을 설명해 주세요.",
+                    "State what you would base the decision on, and what you would do if it does not go as expected.",
+                    "The follow-up asks for the basis of the decision and the next step, not for a past result."),
+    "knowledge": ("그렇게 생각한 근거와 그 설명이 맞지 않는 경우를 예를 들어 설명해 주세요.",
+                  "Give the reasoning behind your explanation and one case where it does not hold.",
+                  "The follow-up asks for the reasoning and the limits of the explanation."),
+}
+# Asking for before-and-after measures only fits questions about something that was done
+_MEASURABLE = {None, "behavioral", "project_deep_dive"}
+_ASKS = (_ASK_MEASURE, _ASK_REASON, *(ask for ask, _, _ in _BY_TYPE.values()))
 
 
 def followup_ask(followup: dict) -> str:
     """The request part of a report's template follow-up, or "" for a report written with other wording."""
     text = followup.get("text") or ""
-    return next((ask for ask in (_ASK_MEASURE, _ASK_REASON) if text.endswith(ask)), "")
+    return next((ask for ask in _ASKS if text.endswith(ask)), "")
 
 
-def _basic(transcript: str, context: dict) -> dict:
+def _basic(transcript: str, context: dict, question_type: str | None = None) -> dict:
     quote = transcript.strip()[:180]
     source = next((e for e in context.get("essays", []) if e["content"].strip()), None)
     source_quote = source["content"][:180] if source else ""
     numeric = bool(re.search(r"\d", transcript))
-    needs_measurement = bool(not numeric and source and re.search(r"\d", source_quote))
+    needs_measurement = bool(question_type in _MEASURABLE and not numeric and source
+                             and re.search(r"\d", source_quote))
     if needs_measurement:
         detail = _ASK_MEASURE
         next_action = "Explain the measures and comparison conditions from before and after the improvement."
         reason = "The essay has numbers but this answer has none, so the follow-up asks how it was measured."
     else:
-        detail = _ASK_REASON
-        next_action = "Explain why you chose that approach and how you checked the result."
-        reason = "The follow-up asks for the reasoning behind the choice and how the result was checked."
+        detail, next_action, reason = _BY_TYPE.get(question_type, _GENERAL)
     return {"method": "basic", "rubric_version": RUBRIC_VERSION,
             "summary": "Next practice is based on the wording in your answer. Check the accuracy of what you said yourself.",
             "next_action": next_action,
@@ -123,5 +146,5 @@ def build_report(question: str, transcript: str, context: dict, history: list[di
     포함한 보수적인 대화 지문을 저장하고, 읽기·저장 시 일치 여부를 확인한다. 외부 서비스를 부르지 않는다."""
     stamp = {"input_status": "current", "input_sha256": input_fingerprint(question, transcript, context, history),
              "transcript_sha256": transcript_hash(transcript), "question_classification_sha256": classification_hash(classification)}
-    basic = CoachingReport.model_validate(_basic(transcript, context)).model_dump()
+    basic = CoachingReport.model_validate(_basic(transcript, context, (classification or {}).get("question_type"))).model_dump()
     return {**basic, **stamp}

@@ -65,6 +65,9 @@ def test_basic_coaching_guidance_is_english_but_the_follow_up_stays_korean():
             _clean(c["reason"])
         _clean(report["followup"]["reason"])
         assert HANGUL.search(report["followup"]["text"])
+    for _, next_action, reason in coaching._BY_TYPE.values():
+        _clean(next_action)
+        _clean(reason)
     _clean(coaching.RUBRIC["note"])
     assert "AI" not in coaching.RUBRIC["note"] and "LLM" not in coaching.RUBRIC["note"]
 
