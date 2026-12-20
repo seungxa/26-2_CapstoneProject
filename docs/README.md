@@ -55,5 +55,5 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 - **새 결정 = 새 ADR.** 다음 번호로 `adr/NNNN-짧은-이름.md`를 만들고 [adr/0000-template.md](adr/0000-template.md)를 따른다. 위 표에 한 줄 더한다.
 - **결정을 바꾸면** 옛 ADR은 지우지 않고 상태를 `대체됨 (→ NNNN)`으로 바꾼 뒤 새 ADR을 쓴다.
 - **날짜 붙은 계획서·설계서는 만들지 않는다.** 계획은 TODO.md에, 결정과 근거는 ADR에 적는다. 긴 측정 원자료는 커밋 메시지나 PR에 남긴다.
-- `docs/` 아래에는 이 파일, `TODO.md`, `adr/`, `guides/`만 둔다. 저장소 훅(`.claude/hooks/docs_guard.py`)이 다른 경로를 막는다.
+- `docs/` 아래에는 이 파일, `TODO.md`, `adr/`, `guides/`만 둔다.
 - 지운 옛 문서(2026-11 계획서·설계서 등)는 git 이력에 있다: `git log --diff-filter=D --name-only -- docs/practice-track`.
