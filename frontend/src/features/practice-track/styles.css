@@ -1038,3 +1038,18 @@
 
 /* 숫자 칸 여섯: 한 줄에 다 못 들어가면 3+3으로(5+1로 하나만 떨어지지 않게) */
 @media (min-width: 761px) and (max-width: 1240px) { .practice-track.practice-track .tiles:has(> .tile:nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 건수가 없는 달은 초록 막대가 아니라 회색 바닥선으로(ADR 0028) */
+.practice-track.practice-track .month-fill.none { background: var(--border); }
+/* 휴대폰(ADR 0028): 막대는 이름·숫자 아래 한 줄을 다 쓰고, 빈 단계는 자리만큼만, 날짜와 달 이름은 꺾이지 않게 */
+@media (max-width: 720px) {
+  .practice-track.practice-track .board-col { min-height: 0; }
+}
+@media (max-width: 640px) {
+  .practice-track.practice-track .stats-funnel { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+  .practice-track.practice-track .stats-funnel .bar-row { row-gap: 6px; }
+  .practice-track.practice-track .stats-funnel .bar-bg { grid-area: 2 / 1 / auto / -1; }
+  .practice-track.practice-track .app-head .app-practice { margin-left: 0; }
+  .practice-track.practice-track .cal-head h2 { order: -1; flex-basis: 100%; margin: 0 0 4px; }
+}
+@media (min-width: 375px) { .practice-track.practice-track .event-date { white-space: nowrap; } }

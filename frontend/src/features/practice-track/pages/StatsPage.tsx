@@ -29,7 +29,7 @@ function MonthBars({ rows }: { rows: { month: string; count: number }[] }) {
       {rows.map((r) => (
         <div key={r.month} className="month-bar" data-testid="month-bar" data-count={r.count}>
           <span className="month-n">{r.count || ""}</span>
-          <div className="month-fill" style={{ height: `${(r.count / max) * 100}%` }} />
+          <div className={r.count ? "month-fill" : "month-fill none"} style={{ height: `${(r.count / max) * 100}%` }} />
           <span className="month-l">{monthShort(r.month)}</span>
         </div>
       ))}
