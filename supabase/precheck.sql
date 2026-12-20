@@ -4,7 +4,6 @@
 --   NEW      none of the app tables exist      -> run supabase/schema.sql once, then supabase/migrations/*.sql in order
 --   UPGRADE  the app's first 7 tables exist    -> run supabase/migrations/*.sql in order (never schema.sql again)
 --   STOP     a name is taken by something else -> run nothing; share this result
--- What each row means and what to do next: docs/practice-track/supabase-apply.md
 with expected(ord, tbl, base, cols) as (values
   -- base = in the first schema of the app; cols = columns that show a table is the app's (not all of them)
   (1, 'questions', true, array['id', 'user_id', 'category', 'text', 'source']),

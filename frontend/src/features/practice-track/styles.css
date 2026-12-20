@@ -21,7 +21,7 @@
   --warn-soft: #fff7ed;
   --warn-line: #fed7aa;
   --neutral-soft: #eef1ee;
-  /* Tags (ADR 0015): every tone at the same lightness, OKLCH L .94, so mixed tags read as one set; text 4.8:1 or more */
+  /* Tags: every tone at the same lightness, OKLCH L .94, so mixed tags read as one set; text 4.8:1 or more */
   --tag-neutral: #e9ecea;
   --tag-brand: #d7f3e5; --tag-brand-text: #08624c;
   --tag-good: #dbf3db; --tag-good-text: #0a6b0a;
@@ -339,7 +339,7 @@
 .practice-track.practice-track .review-mode { margin: -8px 0 16px; }
 .practice-track.practice-track .review-summary { min-width: 0; overflow-wrap: anywhere; }
 .practice-track.practice-track .summary-counts { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
-/* 면접관 메모(ADR 0010): 큰 숫자 하나 + 한 줄 판정, 강점 도장, 가장 좋은 문장에 펜 동그라미. 움직임 없음 */
+/* 면접관 메모: 큰 숫자 하나 + 한 줄 판정, 강점 도장, 가장 좋은 문장에 펜 동그라미. 움직임 없음 */
 .practice-track.practice-track .score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; }
 /* 큰 초록 숫자는 History 연속 일수 한 곳뿐(Apple HIG 점검): 회고 숫자는 검정 보통 크기 */
 .practice-track.practice-track .score-num { font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -700,7 +700,7 @@
 .practice-track.practice-track .card:has(> .table-scroll > table) > :not(.table-scroll) { margin-inline: 8px; }
 .practice-track.practice-track .card:has(> .table-scroll > table) > :is(.row, h2):first-child { margin-top: 8px; }
 .practice-track.practice-track .card > .table-scroll > table th { padding-top: 8px; }
-/* Track list: one frame like History (ADR 0021). The card is the white sheet; the table no longer sits on a gray panel */
+/* Track list: one frame like History. The card is the white sheet; the table no longer sits on a gray panel */
 .app .practice-track.practice-track .card:has(> .table-scroll > table.track-table) { background: var(--surface); }
 /* 길이 고르기: 둘 중 하나를 고르는 세그먼트(옅은 초록빛 회색 바탕 위에 고른 쪽만 흰 칸). 안에는 진짜 라디오가 있어 키보드·화면 읽기 그대로 */
 .practice-track.practice-track .start-form .seg { display: inline-flex; justify-self: start; gap: 2px; padding: 3px; border-radius: 10px; background: var(--neutral-soft); }
@@ -760,14 +760,14 @@
   .practice-track.practice-track .practice-start :is(.qlist li, .qlist li.x) { grid-template-columns: 20px minmax(0, 1fr) auto; }
 }
 
-/* 경로 표시: 상세 화면 제목 위에 작게, 어디서 왔는지 (ADR 0010) */
+/* 경로 표시: 상세 화면 제목 위에 작게, 어디서 왔는지 */
 .practice-track.practice-track .crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 0 6px; font-size: 13px; color: var(--muted); }
 .practice-track.practice-track .crumbs a { color: var(--muted); text-decoration: none; flex: none; }
 .practice-track.practice-track .crumbs a:hover { color: var(--text); text-decoration: underline; }
 .practice-track.practice-track .crumbs-sep { flex: none; color: var(--muted); }
 .practice-track.practice-track .crumbs [aria-current] { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 목록 By Stage: 보드와 같은 순서·같은 옮기기. 단계 머리줄, 끌 때 들어갈 자리에 초록 줄 (ADR 0010) */
+/* 목록 By Stage: 보드와 같은 순서·같은 옮기기. 단계 머리줄, 끌 때 들어갈 자리에 초록 줄 */
 .practice-track.practice-track .track-table .group-row th { padding: 14px 8px 4px; font-size: 13px; font-weight: 600; color: var(--text-2); background: none; }
 .practice-track.practice-track .track-table tbody:first-of-type .group-row th { padding-top: 4px; }
 .practice-track.practice-track .track-table .group-count { margin-left: 4px; font-weight: 400; color: var(--muted); }
@@ -778,11 +778,11 @@
 .practice-track.practice-track .track-table tbody.over .group-row th { color: var(--brand-ink); }
 .practice-track.practice-track .track-table.dragging tr.click:hover td { background: none; }
 
-/* 캘린더 끌기: 옮길 수 있는 칩은 grab 커서, 놓을 칸은 연한 초록 (ADR 0010) */
+/* 캘린더 끌기: 옮길 수 있는 칩은 grab 커서, 놓을 칸은 연한 초록 */
 .practice-track.practice-track table.calendar .cal-chip[draggable="true"] { cursor: grab; }
 .practice-track.practice-track table.calendar td.over { background: var(--brand-soft); box-shadow: inset 0 0 0 2px var(--brand); }
 
-/* 노션식 표 머리: 열 이름이 곧 정렬·거르기 버튼. 검색은 작은 아이콘이 펼쳐지는 칸. 단계 묶음은 토글 (ADR 0010) */
+/* 노션식 표 머리: 열 이름이 곧 정렬·거르기 버튼. 검색은 작은 아이콘이 펼쳐지는 칸. 단계 묶음은 토글 */
 .practice-track.practice-track .th-btn { border: 0; background: none; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 0; box-shadow: none; }
 .practice-track.practice-track .th-btn:is(:hover, [aria-expanded="true"]) { background: var(--neutral-soft); color: var(--text); border: 0; }
 .practice-track.practice-track .th-btn.on { color: var(--brand-ink); }
@@ -805,7 +805,7 @@
 .practice-track.practice-track .pt-nav a.active .line-icon { color: currentColor; }
 
 /* Practice 질문 목록: Applications 표와 같은 꼴. 열 머리 줄(전체 선택·Question·Category 거르기), 행 사이 옅은 줄,
-   검색은 작은 아이콘, Start는 오른쪽 위 (ADR 0010) */
+   검색은 작은 아이콘, Start는 오른쪽 위 */
 .practice-track.practice-track .q-tools { justify-content: flex-end; gap: 8px; margin: 4px 0 6px; }
 .practice-track.practice-track .practice-start .qlist li { border-radius: 0; border-bottom: 1px solid var(--neutral-soft); }
 .practice-track.practice-track .practice-start .qlist li:last-child { border-bottom: 0; }
@@ -991,7 +991,7 @@
    clip, not hidden: it makes no scroll box, so sticky headers and fixed pickers are untouched */
 .practice-track.practice-track { overflow-x: clip; }
 
-/* 연습 잔디(ADR 0010): 연습한 날은 채운 칸, 아닌 날은 테두리만(색만으로 구분하지 않는다). 오늘은 진한 테두리 */
+/* 연습 잔디: 연습한 날은 채운 칸, 아닌 날은 테두리만(색만으로 구분하지 않는다). 오늘은 진한 테두리 */
 .practice-track.practice-track .grass { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 0 0 16px; }
 .practice-track.practice-track .grass-streak { margin: 0; font-size: 16px; font-weight: 600; }
 .practice-track.practice-track .grass-num { font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -1004,7 +1004,7 @@
 .practice-track.practice-track .grass-day.future { visibility: hidden; }
 .practice-track.practice-track .grass-note { flex-basis: 100%; margin: 0; }
 
-/* 면접 명찰(ADR 0010): 위에 클립, 초록 띠, 이름. 처음 나올 때만 살짝 떨어지며 흔들리고, 움직임 줄이기면 그대로 놓인다 */
+/* 면접 명찰: 위에 클립, 초록 띠, 이름. 처음 나올 때만 살짝 떨어지며 흔들리고, 움직임 줄이기면 그대로 놓인다 */
 .practice-track.practice-track .badge-wrap { position: relative; width: fit-content; max-width: min(320px, 100%); margin: 14px 0 16px; padding-top: 7px; transform-origin: 50% 0; }
 .practice-track.practice-track .badge-clip { position: absolute; top: 0; left: 50%; width: 34px; height: 13px; margin-left: -17px; border: 1px solid #b4bcb6; border-radius: 4px; background: linear-gradient(#f4f6f4, #cfd6d1); z-index: 1; }
 .practice-track.practice-track .badge { display: grid; gap: 2px; min-width: 200px; padding: 18px 20px 12px; border: 1px solid var(--border); border-top: 6px solid var(--accent); border-radius: 10px; background: var(--surface); box-shadow: 0 1px 2px #18251e14, 0 4px 12px #18251e0f; text-align: center; }
@@ -1033,15 +1033,15 @@
   .practice-track.practice-track button.icon-btn { width: 40px; height: 40px; }
 }
 /* Table tools (search, sort, closed toggle) sit right above the table they act on, at its right edge,
-   not beside the page title (ADR 0022). The page action ("New Application") stays in the title row. */
+   not beside the page title. The page action ("New Application") stays in the title row. */
 .practice-track.practice-track .table-tools { justify-content: flex-end; gap: 2px; margin: 0 0 6px; min-height: 32px; }
 
 /* 숫자 칸 여섯: 한 줄에 다 못 들어가면 3+3으로(5+1로 하나만 떨어지지 않게) */
 @media (min-width: 761px) and (max-width: 1240px) { .practice-track.practice-track .tiles:has(> .tile:nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* 건수가 없는 달은 초록 막대가 아니라 회색 바닥선으로(ADR 0028) */
+/* 건수가 없는 달은 초록 막대가 아니라 회색 바닥선으로 */
 .practice-track.practice-track .month-fill.none { background: var(--border); }
-/* 휴대폰(ADR 0028): 막대는 이름·숫자 아래 한 줄을 다 쓰고, 빈 단계는 자리만큼만, 날짜와 달 이름은 꺾이지 않게 */
+/* 휴대폰: 막대는 이름·숫자 아래 한 줄을 다 쓰고, 빈 단계는 자리만큼만, 날짜와 달 이름은 꺾이지 않게 */
 @media (max-width: 720px) {
   .practice-track.practice-track .board-col { min-height: 0; }
 }
@@ -1054,7 +1054,7 @@
 }
 @media (min-width: 375px) { .practice-track.practice-track .event-date { white-space: nowrap; } }
 
-/* 면접 화면(ADR 0029): 답변 방식은 Practice 시작 화면의 Length와 같은 두 칸 단추, 카메라는 선으로 나눈 맨 아래 줄 */
+/* 면접 화면: 답변 방식은 Practice 시작 화면의 Length와 같은 두 칸 단추, 카메라는 선으로 나눈 맨 아래 줄 */
 .practice-track.practice-track .runner-main > .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--neutral-soft); margin: 0; }
 .practice-track.practice-track .runner-main > .seg > label { flex: none; }
 .practice-track.practice-track .runner-main > :is(section, .card) { align-self: stretch; margin: 0; }

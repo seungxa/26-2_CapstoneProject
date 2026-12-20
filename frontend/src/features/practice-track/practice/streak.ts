@@ -1,6 +1,6 @@
 import type { SessionSummary } from "../types";
 
-/** 연습 잔디(ADR 0010): History가 이미 불러온 세션 목록만으로 계산한다. 날짜는 사용자의 현지 날짜 */
+/** 연습 잔디: History가 이미 불러온 세션 목록만으로 계산한다. 날짜는 사용자의 현지 날짜 */
 export const GRASS_WEEKS = 12;
 
 /** Local "YYYY-MM-DD" of a date */

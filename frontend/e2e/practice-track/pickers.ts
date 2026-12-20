@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-/** Cells edit in place (ADR 0010): a button opens a searchable list or a small calendar under it.
+/** Cells edit in place: a button opens a searchable list or a small calendar under it.
  *  These drive them the way a person does, so specs don't depend on how the popup is built. */
 
 /** Click the cell button, then the option in the list named `list` */

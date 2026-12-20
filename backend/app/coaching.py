@@ -77,7 +77,7 @@ _ASK_MEASURE = "개선 전후의 측정 지표와 비교 조건을 설명해 주
 _ASK_REASON = "그때 선택한 방법의 이유와 결과를 확인한 과정을 설명해 주세요."
 # One request per question type (taxonomy.QUESTION_TYPES): (request, next action, reason). A question without a type,
 # project_deep_dive and behavioral use the general one: choices and checks are what a past experience is about, and
-# asking for "your role, action and result" made the local model vaguer (docs/adr/0025)
+# asking for "your role, action and result" made the local model vaguer
 _GENERAL = (_ASK_REASON, "Explain why you chose that approach and how you checked the result.",
             "The follow-up asks for the reasoning behind the choice and how the result was checked.")
 _BY_TYPE = {
