@@ -1,5 +1,5 @@
 // 회고 요약(R1): 세션 상세에 이미 있는 값만으로 답변별 지표와 보완점을 계산한다.
-// LLM을 부르지 않으며 같은 입력이면 같은 결과가 나온다. 기준값은 잠정이다(개인 저장소 leejw0010/Jobseeker의 docs/decisions.md D-22).
+// LLM을 부르지 않으며 같은 입력이면 같은 결과가 나온다. 기준값은 잠정이다.
 import { label } from "../labels";
 import type { CoachingReport, PracticeAnswer, PracticeSession } from "../types";
 
@@ -184,7 +184,7 @@ export function splitPoints(points: ImprovementPoint[]) {
   return { shown: points.slice(0, VISIBLE_POINTS), more: points.slice(VISIBLE_POINTS) };
 }
 
-/** 면접관 메모(ADR 0010). 규칙 코칭은 '충분'을 주지 않으므로 판정이 아니라 확인되는 사실만 도장으로 찍는다 */
+/** 면접관 메모. 규칙 코칭은 '충분'을 주지 않으므로 판정이 아니라 확인되는 사실만 도장으로 찍는다 */
 export type Stamp = "Numbers" | "In Time" | "Steady Pace";
 
 export function stamps(m: AnswerMetrics, transcript: string, avgSpm: number | null): Stamp[] {

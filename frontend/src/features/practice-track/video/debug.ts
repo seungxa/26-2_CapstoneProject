@@ -12,8 +12,7 @@ export type DiagCounts = { in: number; edge: number; none: number; edgeCore: num
 export type CameraDiag = { sample: FaceSample | null; width: number; height: number; counts: DiagCounts };
 
 export const emptyCounts = (): DiagCounts => ({ in: 0, edge: 0, none: 0, edgeCore: 0 });
-/** Gaze direction in practice (C2–C4). On by default since the webcam test passed 3/3 on 2026-12-04
- *  (docs/guides/gaze-direction-protocol.md); VITE_GAZE_DIRECTION=false turns it off.
+/** Gaze direction in practice (C2–C4). On by default since the webcam test passed 3/3 on 2026-12-04; VITE_GAZE_DIRECTION=false turns it off.
  *  The fake-detector e2e build keeps it off unless a page sets localStorage "e2e-gaze-direction" = "1" */
 export function gazeDirectionEnabled(): boolean {
   if (import.meta.env.VITE_GAZE_DIRECTION === "false") return false;

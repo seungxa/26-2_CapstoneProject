@@ -284,7 +284,7 @@ def test_each_question_type_asks_for_what_fits_it():
         ask = coaching.followup_ask(report["followup"])  # what the local model is told to ask
         assert ask and report["followup"]["text"].endswith(ask) and not any(w in ask for w in FORBIDDEN)
         seen[key] = (ask, report["next_action"])
-    # Both are about something that was done, so they share the general request (ADR 0025); every other type has its own
+    # Both are about something that was done, so they share the general request; every other type has its own
     assert seen.pop("behavioral") == seen["project_deep_dive"]
     assert len(set(seen.values())) == len(seen)
     for missing in (None, {"question_type": None}):  # an untagged question keeps the general request

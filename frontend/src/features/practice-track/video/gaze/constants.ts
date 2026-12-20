@@ -47,7 +47,6 @@ export const FEASIBILITY = {
 };
 
 /** 시선 방향(C1·C5)의 잠정 기준값. 입력은 MediaPipe의 고개 각도(도)와 눈 방향·감김 점수(0~1)다(signals.ts).
- *  (결정: docs/adr/0006-gaze-direction-head-and-eyes.md)
  *  판정(direction.ts): 왼쪽·오른쪽은 고개와 눈을 따로 보고, 어느 하나라도 정면 기준에서 그쪽으로 문턱을 넘으면 그 방향이다.
  *  고개 문턱은 기준 잡기에서 그 점을 볼 때 고개가 움직인 만큼의 hitFraction(최소 headHitMinDeg),
  *  눈 문턱은 기준 잡기의 눈 변화가 eyeSeparated 이상이면 그 변화의 hitFraction(최소 eyeMin), 아니면 eyeDefault.

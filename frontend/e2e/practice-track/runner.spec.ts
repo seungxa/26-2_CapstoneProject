@@ -82,7 +82,7 @@ test("the runner shows one question, a timer and one primary action, then the ne
   expect((await box(question)).y).toBeLessThan((await box(timer)).y);
   expect((await box(timer)).y).toBeLessThan((await box(startAnswer(page))).y);
   await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
-  // Record or Type comes before the timer and the start button; the camera toggle is the last row (ADR 0029)
+  // Record or Type comes before the timer and the start button; the camera toggle is the last row
   const record = page.getByRole("radio", { name: "Record", exact: true });
   const type = page.getByRole("radio", { name: "Type", exact: true });
   await expect(record).toBeChecked();
@@ -166,7 +166,7 @@ test("consent card appears once", async ({ page, request }) => {
     await expect(consent).toBeVisible();
     // No linked application, so no application line
     await expect(page.getByTestId("runner-application")).toHaveCount(0);
-    // The card takes the place of Start Answer: one start button, with Skip beside it and the camera below (ADR 0029)
+    // The card takes the place of Start Answer: one start button, with Skip beside it and the camera below
     await expect(startAnswer(page)).toHaveCount(0);
     await expect(consent.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
     const card = await box(consent);

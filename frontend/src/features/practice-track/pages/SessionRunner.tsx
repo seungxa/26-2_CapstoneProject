@@ -341,7 +341,7 @@ export default function SessionRunner() {
       <div className="runner-q" lang="ko">{answer.question.text}</div>
       {phase === "ready" && <div className="runner-main">
         {/* In the order the user decides: how to answer, how long, then start. The first recording asks for consent,
-            and that card's button starts the answer, so there is only ever one start button (ADR 0029) */}
+            and that card's button starts the answer, so there is only ever one start button */}
         <div className="seg input-choice" role="radiogroup" aria-label="Answer by">
           <label><input type="radio" name="input-mode" checked={inputMode === "audio"} onChange={() => setInputMode("audio")} />Record</label>
           <label><input type="radio" name="input-mode" checked={inputMode === "text"} onChange={() => setInputMode("text")} />Type</label>

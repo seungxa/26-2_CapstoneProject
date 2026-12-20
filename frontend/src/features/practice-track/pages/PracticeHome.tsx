@@ -40,7 +40,7 @@ export default function PracticeHome() {
   useEffect(() => { setSelected([]); }, [applicationId]);
   const [err, setErr] = useState<{ at: ErrorPlace; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  // Which action is running: writing questions can take up to a minute on the server (ADR 0011), so say so
+  // Which action is running: writing questions can take up to a minute on the server, so say so
   const [doing, setDoing] = useState<ErrorPlace | null>(null);
   const running = useRef(false);
   // Only show or hide the two forms under the question list

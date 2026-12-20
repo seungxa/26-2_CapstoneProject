@@ -12,7 +12,7 @@
   background: var(--surface);
 }
 .home-summary-card h2 { margin: 0 0 10px; font-size: 15px; }
-/* Each card is one link, like the Toolkit cards under it (ADR 0021): the title link covers the card,
+/* Each card is one link, like the Toolkit cards under it: the title link covers the card,
    and the card rises on hover with the Toolkit's own motion. */
 .home-summary-card { position: relative; transition: transform .2s, box-shadow .2s; }
 .home-summary-card h2 a { color: var(--brand-ink); text-decoration: none; }
@@ -27,7 +27,7 @@
 .home-summary-card .big { font-size: 28px; font-weight: 700; margin: 0; }
 .home-summary-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .home-summary-card li { display: flex; gap: 10px; align-items: baseline; }
-/* Same tag as Track and Stats (ADR 0015): one size, one font, every tone at OKLCH L .94 */
+/* Same tag as Track and Stats: one size, one font, every tone at OKLCH L .94 */
 .home-summary-card .dday {
   padding: 1px 7px;
   border-radius: 5px;

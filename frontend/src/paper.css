@@ -140,7 +140,7 @@
 .app .home-summary-card .big { font-size: 34px; letter-spacing: -.04em; color: var(--ink); }
 .app .home-summary-card .dday { font-family: var(--mono); border-radius: 4px; background: var(--mint-50); color: var(--forest); }
 .app .home-summary-card .dday.soon { background: #fdecea; color: #b42318; }
-/* Tags (ADR 0015): the D-day here is the same tag as on Track and Stats. Delete these two lines to bring back the mint D-day above. */
+/* Tags: the D-day here is the same tag as on Track and Stats. Delete these two lines to bring back the mint D-day above. */
 .app .home-summary-card .dday { border-radius: 5px; background: #e9ecea; color: #3d4d44; font-weight: 500; }
 .app .home-summary-card .dday.soon { background: #ffe3df; color: #b42318; }
 
@@ -167,17 +167,17 @@
   background-attachment: scroll, local, local, scroll, scroll;
 }
 
-/* Everything below touches Practice, Track and the Home summary cards only. The other pages keep the team's rules above (ADR 0031). */
+/* Everything below touches Practice, Track and the Home summary cards only. The other pages keep the team's rules above. */
 /* Practice/Track use the same width and left edge as Home */
 .app.workspace .main .practice-track.practice-track { max-width: none; margin-inline: 0; }
 /* The strip reserved for the scrollbar (FeatureBoundary) has the page color; the sticky header never covers what focus scrolls to */
 html:has(.app .practice-track) { background: var(--canvas); scroll-padding-top: 88px; }
-/* Reading (ADR 0016): Korean breaks between words; headings wrap into even lines, paragraphs avoid a lone last word */
+/* Reading: Korean breaks between words; headings wrap into even lines, paragraphs avoid a lone last word */
 .app :is(.practice-track, .home-summary) { word-break: keep-all; overflow-wrap: break-word; }
 .app .practice-track :is(textarea, input) { word-break: keep-all; overflow-wrap: break-word; }
 .app :is(.practice-track, .home-summary) :is(h1, h2, h3) { text-wrap: balance; }
 .app :is(.practice-track, .home-summary) :is(p, li, dd, blockquote) { text-wrap: pretty; }
-/* Tracking (ADR 0018) */
+/* Tracking */
 .app.workspace .main .practice-track.practice-track h1 { letter-spacing: -.02em; }
 .app .home-summary-card .big { letter-spacing: -.01em; }
 

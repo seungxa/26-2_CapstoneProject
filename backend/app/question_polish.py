@@ -3,8 +3,7 @@
 The rule templates (llm.template_questions) quote the essay or the posting and wrap the quote in a fixed frame.
 A local model rewrites the frame so it reads like an interviewer; every rewrite is checked, and any that changes a
 quote, adds a number, runs to two sentences or stops being a question is dropped for the rule question.
-Nothing is sent out: the model runs on this server's CPU with llama.cpp, like the follow-up model
-(docs/adr/0011-question-polish-model.md).
+Nothing is sent out: the model runs on this server's CPU with llama.cpp, like the follow-up model.
 
 polish() never raises and never takes longer than POLISH_TIMEOUT_SEC for one request: questions it has not reached
 by then stay as the rules wrote them. One polishing runs at a time; the model is loaded on first use, or at startup

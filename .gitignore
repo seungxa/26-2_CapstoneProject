@@ -14,6 +14,3 @@ frontend/playwright-report/
 frontend/*.tsbuildinfo
 .integration/
 .superpowers/
-
-# Personal Claude Code settings stay on each computer
-/.claude/

@@ -85,8 +85,7 @@ class Settings:
         self.local_stt_max_audio_sec: float = _number(env, "LOCAL_STT_MAX_AUDIO_SEC", 900.0, float)
         # 꼬리질문 모델: local(llama.cpp로 이 서버 CPU에서 생성, 외부 전송 없음) | off(고정 문장만). 그 밖의 값은 off로 본다
         self.followup_model: str = (env.get("FOLLOWUP_MODEL") or "local").strip().lower()
-        # 쓸 모델: Hugging Face 저장소와 그 안의 GGUF 파일. 기본값은 로컬 시험으로 정했다(비상업 라이선스):
-        # docs/adr/0002-local-ai-only.md
+        # 쓸 모델: Hugging Face 저장소와 그 안의 GGUF 파일. 기본값은 로컬 시험으로 정했다(비상업 라이선스)
         self.followup_model_repo: str = env.get("FOLLOWUP_MODEL_REPO") or "LGAI-EXAONE/EXAONE-4.0-1.2B-GGUF"
         self.followup_model_file: str = env.get("FOLLOWUP_MODEL_FILE") or "EXAONE-4.0-1.2B-Q4_K_M.gguf"
         # 모델 캐시 폴더(비우면 Hugging Face 기본 캐시)
@@ -96,7 +95,7 @@ class Settings:
         self.followup_timeout_sec: float = _number(env, "FOLLOWUP_TIMEOUT_SEC", 45.0, float)
         self.followup_allow_download: bool = env.get("FOLLOWUP_ALLOW_DOWNLOAD", "true").lower() == "true"
         self.followup_preload: bool = env.get("FOLLOWUP_PRELOAD", "false").lower() == "true"
-        # 맞춤 질문 다듬기 모델: local(규칙 질문의 말투만 고친다, docs/adr/0011-question-polish-model.md) | off(규칙 질문 그대로).
+        # 맞춤 질문 다듬기 모델: local(규칙 질문의 말투만 고친다) | off(규칙 질문 그대로).
         # 기본은 off: 기본 모델은 메모리를 약 10.4 GB 쓴다(16 GB 서버에서만 켠다). 캐시 폴더·내려받기 허용은 꼬리질문 설정을 같이 쓴다
         self.polish_model: str = (env.get("POLISH_MODEL") or "off").strip().lower()
         self.polish_model_repo: str = env.get("POLISH_MODEL_REPO") or "mradermacher/kanana-1.5-15.7b-a3b-instruct-GGUF"

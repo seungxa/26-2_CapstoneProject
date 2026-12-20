@@ -1,4 +1,4 @@
-/** Seconds of server work per second of audio, measured on the team server (2 cores, int8; ADR 0009). */
+/** Seconds of server work per second of audio, measured on the team server (2 cores, int8). */
 const RTF: Record<string, number> = { tiny: 0.05, base: 0.09, small: 0.24, medium: 0.6 };
 /** Upload, decode and model warm-up on top of the transcription itself */
 const OVERHEAD_SEC = 1.5;
