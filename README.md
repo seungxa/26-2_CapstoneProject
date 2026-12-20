@@ -79,6 +79,7 @@ docs/        Design decisions (ADR) and guides
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env
+# In .env, set AUTH_DISABLED=true (local development only)
 .venv/bin/uvicorn app.main:app --reload --port 8000
 
 # Frontend
