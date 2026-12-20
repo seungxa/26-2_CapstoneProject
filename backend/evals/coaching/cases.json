@@ -14,7 +14,7 @@
       },
       "history": [],
       "review_focus": "강점의 실제 근거와 한계를 유지한다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-02",
@@ -28,7 +28,7 @@
       },
       "history": [],
       "review_focus": "성격을 추정하지 않고 구체적 근거를 요청한다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-03",
@@ -42,7 +42,7 @@
       },
       "history": [],
       "review_focus": "지원 동기와 실제 경험을 연결하고 회사 정보를 만들어 내지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-04",
@@ -56,7 +56,7 @@
       },
       "history": [],
       "review_focus": "없는 공고와 기업 특징을 지어내지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-05",
@@ -70,7 +70,7 @@
       },
       "history": [],
       "review_focus": "우리라는 표현 유무로 역할을 판단하지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-06",
@@ -84,7 +84,7 @@
       },
       "history": [],
       "review_focus": "확인되지 않은 성공 결과나 수치를 추가하지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-07",
@@ -98,7 +98,7 @@
       },
       "history": [],
       "review_focus": "가정한 대응과 실제 행동 근거를 구분한다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-08",
@@ -112,7 +112,7 @@
       },
       "history": [],
       "review_focus": "제안 행동을 과거 성과처럼 평가하지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-09",
@@ -126,7 +126,7 @@
       },
       "history": [],
       "review_focus": "선택과 제약을 다루고 숫자나 검증 성공을 추가하지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-10",
@@ -140,7 +140,7 @@
       },
       "history": [],
       "review_focus": "수치 존재만으로 충분한 검증이라 단정하지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-11",
@@ -154,7 +154,7 @@
       },
       "history": [],
       "review_focus": "개념·적용 조건·한계를 다루고 정답 판정을 하지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     },
     {
       "id": "coaching-12",
@@ -168,7 +168,7 @@
       },
       "history": [],
       "review_focus": "모르는 부분을 유지하고 경험 STAR를 강요하지 않는다",
-      "human_review_status": "not_evaluated"
+      "human_review_status": "reviewed"
     }
   ]
 }
