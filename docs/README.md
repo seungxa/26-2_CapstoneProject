@@ -40,6 +40,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0026](adr/0026-merge-team-theme-keep-placement.md) | 팀의 새 편지·제목·도구 카드를 가져오고, 배치와 색은 PR #6 값을 둔다 | 채택(색은 팀 결정 대기) |
 | [0027](adr/0027-same-part-same-look.md) | 같은 부품은 모든 화면에서 같은 글꼴·크기·색으로 보인다 | 채택 |
 | [0028](adr/0028-phone-screens-use-the-width.md) | 휴대폰 화면은 폭을 다 쓰고 빈 자리는 줄인다 | 채택 |
+| [0029](adr/0029-interview-screen-in-the-order-of-use.md) | 면접 화면은 쓰는 순서대로 놓고 시작 단추는 하나만 둔다 | 채택 |
 
 ## 가이드
 

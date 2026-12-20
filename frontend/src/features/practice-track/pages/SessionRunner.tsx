@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError, api } from "../api";
 import { InterviewBadge } from "../components/InterviewBadge";
@@ -251,8 +251,8 @@ export default function SessionRunner() {
     finally { processing.current = false; setBusy(false); }
   };
 
-  const consentPanel = (notice: string | null, buttonLabel: string, then: () => void) => (
-    <ConsentPanel retentionDays={prefs?.retention_days} initialKeepAudio={prefs?.keep_audio} notice={notice} buttonLabel={buttonLabel}
+  const consentPanel = (notice: string | null, buttonLabel: string, then: () => void, extra?: ReactNode) => (
+    <ConsentPanel retentionDays={prefs?.retention_days} initialKeepAudio={prefs?.keep_audio} notice={notice} buttonLabel={buttonLabel} extra={extra}
       transcription={stt?.available === true}
       onConsented={(st) => { setPrefs(st); setConsent("ok"); setConsentFor(null); setErr(null); then(); }} />
   );
@@ -321,6 +321,8 @@ export default function SessionRunner() {
   const answerLabel = inputMode === "audio" && answer.recorded_at ? "Transcript (editable)" : "Your answer";
   const retrySave = uploadFailed && consentFor !== "upload";
   const typeInstead = inputMode === "audio" && (uploadFailed || !answer.recorded_at);
+  const skip = <button disabled={busy} onClick={() => next(false, false)}>Skip</button>;
+
   return <div className="runner">
     <header className="runner-head">
       <h1>Question {idx + 1} of {session.answers.length}</h1>
@@ -338,11 +340,17 @@ export default function SessionRunner() {
       {answer.followup_reason && <p className="followup-reason">{answer.followup_reason}</p>}
       <div className="runner-q" lang="ko">{answer.question.text}</div>
       {phase === "ready" && <div className="runner-main">
-        <div className="timer">{fmt(mock ? session.answer_sec : 0)}</div>
-        <div className="row">
-          <button className={needsConsent ? undefined : "primary"} disabled={startingUi || needsConsent || gaze.calibrating} onClick={beginQuestion}>Start Answer</button>
-          <button disabled={busy} onClick={() => next(false, false)}>Skip</button>
+        {/* In the order the user decides: how to answer, how long, then start. The first recording asks for consent,
+            and that card's button starts the answer, so there is only ever one start button (ADR 0029) */}
+        <div className="seg input-choice" role="radiogroup" aria-label="Answer by">
+          <label><input type="radio" name="input-mode" checked={inputMode === "audio"} onChange={() => setInputMode("audio")} />Record</label>
+          <label><input type="radio" name="input-mode" checked={inputMode === "text"} onChange={() => setInputMode("text")} />Type</label>
         </div>
+        <div className="timer">{fmt(mock ? session.answer_sec : 0)}</div>
+        {needsConsent ? consentPanel(null, "Agree & Start", () => void beginQuestion(), skip) : <div className="row">
+          <button className="primary" disabled={startingUi || gaze.calibrating} onClick={beginQuestion}>Start Answer</button>
+          {skip}
+        </div>}
         {notice && <p className="small warn-text">{notice}</p>}
         {inputMode === "audio" && gaze.step}
       </div>}
@@ -389,13 +397,8 @@ export default function SessionRunner() {
       </div>}
       {(rec.error || err) && <p className="err runner-error" role="alert">{err || rec.error}</p>}
       <div className="runner-tools">
-        {phase === "ready" && <div className="row input-choice" role="radiogroup" aria-label="Answer by">
-          <label className="check-label"><input type="radio" name="input-mode" checked={inputMode === "audio"} onChange={() => setInputMode("audio")} />Record</label>
-          <label className="check-label"><input type="radio" name="input-mode" checked={inputMode === "text"} onChange={() => setInputMode("text")} />Type</label>
-        </div>}
         <CameraPanel compact liveHints={liveHints} onLiveHintsChange={setLiveHints} status={cam.status} error={cam.error} face={cam.face} edge={cam.edge} diag={cam.diag} onEnable={() => void cam.enable()} onDisable={cam.disable} attachVideo={cam.attachVideo} />
       </div>
-      {phase === "ready" && needsConsent && consentPanel(null, "Agree & Start", () => void beginQuestion())}
     </section>
     {gaze.overlay}
   </div>;

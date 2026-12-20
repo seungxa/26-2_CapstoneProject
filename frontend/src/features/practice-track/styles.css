@@ -1053,3 +1053,9 @@
   .practice-track.practice-track .cal-head h2 { order: -1; flex-basis: 100%; margin: 0 0 4px; }
 }
 @media (min-width: 375px) { .practice-track.practice-track .event-date { white-space: nowrap; } }
+
+/* 면접 화면(ADR 0029): 답변 방식은 Practice 시작 화면의 Length와 같은 두 칸 단추, 카메라는 선으로 나눈 맨 아래 줄 */
+.practice-track.practice-track .runner-main > .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--neutral-soft); margin: 0; }
+.practice-track.practice-track .runner-main > .seg > label { flex: none; }
+.practice-track.practice-track .runner-main > :is(section, .card) { align-self: stretch; margin: 0; }
+.practice-track.practice-track .runner-main ~ .runner-tools { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }

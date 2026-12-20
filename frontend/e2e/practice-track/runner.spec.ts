@@ -82,15 +82,16 @@ test("the runner shows one question, a timer and one primary action, then the ne
   expect((await box(question)).y).toBeLessThan((await box(timer)).y);
   expect((await box(timer)).y).toBeLessThan((await box(startAnswer(page))).y);
   await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
-  // Under it: Record or Type, and the camera toggle
+  // Record or Type comes before the timer and the start button; the camera toggle is the last row (ADR 0029)
   const record = page.getByRole("radio", { name: "Record", exact: true });
   const type = page.getByRole("radio", { name: "Type", exact: true });
   await expect(record).toBeChecked();
   await expect(type).not.toBeChecked();
   const camera = page.getByRole("button", { name: "Turn On Camera", exact: true });
-  const below = (await box(startAnswer(page))).y;
-  expect((await box(record)).y).toBeGreaterThan(below);
-  expect((await box(camera)).y).toBeGreaterThan(below);
+  const startY = (await box(startAnswer(page))).y;
+  const choice = await box(page.getByRole("radiogroup", { name: "Answer by", exact: true }));
+  expect(choice.y + choice.height).toBeLessThan((await box(timer)).y);
+  expect((await box(camera)).y).toBeGreaterThan(startY);
   expect(await koreanOutsideKo(page)).toEqual([]);
   expect(await noHorizontalScroll(page)).toBe(true);
 
@@ -165,9 +166,12 @@ test("consent card appears once", async ({ page, request }) => {
     await expect(consent).toBeVisible();
     // No linked application, so no application line
     await expect(page.getByTestId("runner-application")).toHaveCount(0);
-    // The card sits under the main button, which waits for consent while Record is chosen
-    await expect(startAnswer(page)).toBeDisabled();
-    expect((await box(consent)).y).toBeGreaterThan((await box(startAnswer(page))).y);
+    // The card takes the place of Start Answer: one start button, with Skip beside it and the camera below (ADR 0029)
+    await expect(startAnswer(page)).toHaveCount(0);
+    await expect(consent.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
+    const card = await box(consent);
+    expect(card.y).toBeGreaterThan((await box(page.locator(".timer"))).y);
+    expect((await box(page.getByRole("button", { name: "Turn On Camera", exact: true }))).y).toBeGreaterThan(card.y + card.height);
     await expect(primary(page)).toHaveCount(1);
     await expect(primary(page)).toHaveText("Agree & Start");
     // Transcription is off on this server, so the card must not promise it
