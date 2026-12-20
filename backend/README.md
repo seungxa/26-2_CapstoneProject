@@ -99,7 +99,8 @@ These tests use SQLite. The PostgreSQL tests in `integration/` run separately an
 
 ## Deploy
 
-- [Set up the database on Supabase](../docs/guides/supabase-apply.md)
-- [Deploy the server on an Azure VM](../docs/guides/deploy-azure.md)
+- Database: run `supabase/schema.sql` once, then the files in `supabase/migrations/` in name order.
+- Server (Ubuntu): run `scripts/practice-track/deploy/install.sh <domain>`, fill in `/etc/jobseeker/api.env`, then run it again.
+- Check: `scripts/practice-track/deploy/check_server.py` and `scripts/practice-track/check_supabase.py`.
 
 The default follow-up model, EXAONE 4.0 1.2B, is licensed for research and education only.
