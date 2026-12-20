@@ -37,7 +37,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0023](adr/0023-one-name-one-rate-one-word.md) | 같은 것은 한 이름·한 기준·한 낱말로 보인다(세션 이름, 합격률, Expired, 휴대폰 열 순서, 단계 이름) | 채택 |
 | [0024](adr/0024-coaching-asks-by-question-type.md) | 코칭은 질문 유형에 맞는 것을 묻는다 | 일부 대체됨 (→ 0025) |
 | [0025](adr/0025-behavioral-keeps-the-general-ask.md) | 경험 질문의 꼬리질문은 예전 일반 문장을 그대로 쓴다 | 채택 |
-| [0026](adr/0026-merge-team-theme-keep-placement.md) | 팀의 새 편지·제목·도구 카드를 가져오고, 배치와 색은 PR #6 값을 둔다 | 채택(색·편지 조건은 팀 결정 대기) |
+| [0026](adr/0026-merge-team-theme-keep-placement.md) | 팀의 새 편지·제목·도구 카드를 가져오고, 배치와 색은 PR #6 값을 둔다 | 채택(색은 팀 결정 대기) |
 
 ## 가이드
 

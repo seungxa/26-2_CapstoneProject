@@ -24,12 +24,10 @@ export function takeQueuedCelebrationLetter(): boolean {
 }
 
 type Props = {
-  /** The Track application that was marked Passed */
-  pass: { company: string; position: string }
   onClose: () => void
 }
 
-export default function CelebrationLetter({ pass, onClose }: Props) {
+export default function CelebrationLetter({ onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -69,8 +67,7 @@ export default function CelebrationLetter({ pass, onClose }: Props) {
           </button>
           <p id="celebration-title" className="paper-title">Congratulations!</p>
           <p id="celebration-text" className="paper-text">
-            You passed <span lang="ko">{pass.company}</span>
-            {pass.position && <> &middot; <span lang="ko">{pass.position}</span></>}.
+            You&rsquo;ve passed the final interview.
           </p>
           <span className="paper-stamp" aria-hidden="true">PASSED</span>
         </div>

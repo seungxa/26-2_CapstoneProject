@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { langOf } from "../../labels";
-import { markCelebrated } from "../../home/passedLetter";
 
 type Who = { id?: string; company: string; position: string };
 
@@ -11,7 +10,6 @@ export function useCelebrate() {
   const celebrate = (next: { status?: string }, app: Who & { status: string }) => {
     if (next.status !== "합격" || app.status === "합격") return;
     setWho(app);
-    if (app.id) markCelebrated(app.id); // celebrated here, so the next sign-in letter skips it
   };
   return { celebrate, element: who && <Celebrate who={who} close={() => setWho(null)} /> };
 }
