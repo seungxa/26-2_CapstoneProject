@@ -1,26 +1,24 @@
-/* Workspace theme, matching the landing page. Idea taken from apple.com and toss.tech: a white page,
-   borderless soft-gray panels (no lines), gray fills for selection; Mint Breeze green only for actions and accents.
+/* Paper theme for the logged-in workspace, matching the landing page.
    Loaded after workspace.css, so it only overrides tokens and surfaces. */
 :root {
-  --canvas: #ffffff;
+  --canvas: #f6faf8;
   --surface: #ffffff;
-  --line: #e6e9e7;
-  --ink: #111a16;
-  --muted: #5d6964;
-  --forest: #0b7a5e; /* team --brand-ink: white text 5.3:1 */
-  --paper-edge: #e6e9e7;
+  --line: #dfe9e4;
+  --ink: #13261f;
+  --muted: #56675f;
+  --forest: #0c3b30;
+  --paper-edge: #d2e0d9;
   --mono: ui-monospace, "Cascadia Mono", Consolas, "D2Coding", monospace;
-  --grain: none;
-  --sheet-shadow: 0 1px 2px rgb(16 24 20 / .05);
-  --panel: #f4f6f5; /* cards and sections: muted text 5.3:1, brand-ink 4.9:1 on it */
-  --fill: #eaedeb;  /* selected nav item, tab, secondary button */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .3  0 0 0 0 .27  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --fill: #e6efea; /* table head and quiet fills on the mint page */
+  --sheet-shadow: 0 1px 0 #fff inset, 0 10px 26px rgb(12 59 48 / .06), 0 1px 3px rgb(12 59 48 / .05);
 }
 
 /* shell */
 .app { background: var(--grain), var(--canvas); }
 .app .site-header {
   position: sticky; top: 0; z-index: 30;
-  background: rgb(255 255 255 / .9);
+  background: var(--grain), rgb(246 250 248 / .9);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -28,11 +26,10 @@
 .app .header-email { font: 12px var(--mono); }
 .app .header-text-link, .app .header-text-button { font-family: var(--mono); font-size: 13px; }
 
-.app .workspace-nav { background: transparent; border-inline-end: 0; padding-top: 28px; }
-/* Selected = the page you are on lies on top as a sheet: white, raised, darker label. No colored bar. */
+.app .workspace-nav { background: transparent; border-inline-end: 1px dashed var(--paper-edge); padding-top: 28px; }
 .app .workspace-nav a { font-family: var(--mono); font-size: 13px; font-weight: 500; border-radius: 8px; color: var(--muted); }
-.app .workspace-nav a:hover { background: rgb(19 38 31 / .05); color: var(--ink); }
-.app .workspace-nav a.active { background: var(--fill); color: var(--ink); font-weight: 600; box-shadow: none; }
+.app .workspace-nav a:hover { background: rgb(232 255 241 / .7); color: var(--forest); }
+.app .workspace-nav a.active { background: var(--grain), var(--surface); color: var(--forest); font-weight: 700; box-shadow: inset 3px 0 var(--mint-700), var(--sheet-shadow); }
 
 /* headings: big tight titles with a mono eyebrow feel */
 .app.workspace .main > div > h1:first-child,
@@ -40,17 +37,17 @@
 
 /* sheets (cards) */
 .app :is(.profile-section, .apply-card, .auth-card, .dashboard-card) {
-  background: var(--panel);
-  border: 1px solid transparent;
+  background: var(--grain), var(--surface);
+  border: 1px solid var(--paper-edge);
   border-radius: 6px 14px 14px 14px;
-  box-shadow: none;
+  box-shadow: var(--sheet-shadow);
 }
 .app .profile-section h2 {
   display: flex; align-items: center; gap: 10px;
   padding-bottom: 14px; border-bottom: 1px dashed var(--paper-edge);
   font-size: 21px; letter-spacing: -.03em; color: var(--ink);
 }
-.app .profile-section h2::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint-700); }
+.app .profile-section h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mint-400); box-shadow: 0 0 0 4px rgb(62 211 164 / .2); }
 .app .profile-page .archive-entry { background: var(--canvas); border: 1px dashed var(--paper-edge); border-radius: 8px; }
 .app .profile-page .archive-field { color: var(--muted); font-size: 13px; font-weight: 500; }
 
@@ -60,22 +57,22 @@
   font-family: system-ui, "Malgun Gothic", sans-serif;
 }
 .app :is(.profile-page, .auth-card, .apply-page) :is(input, select, textarea):focus {
-  outline: none; border-color: var(--mint-700); box-shadow: 0 0 0 3px rgb(14 143 110 / .18);
+  outline: none; border-color: var(--mint-700); box-shadow: 0 0 0 3px rgb(62 211 164 / .22);
 }
 
 /* section chips on the profile page = file tabs */
 .app .profile-section-nav a {
-  font-size: 13px; font-weight: 500; color: var(--ink);
+  font-size: 13px; font-weight: 500; color: var(--forest);
   background: var(--grain), var(--surface); border: 1px solid var(--paper-edge); border-radius: 6px 6px 2px 2px;
 }
-.app .profile-section-nav a:hover { background: rgb(19 38 31 / .05); }
+.app .profile-section-nav a:hover { background: var(--mint-50); border-color: var(--mint-400); }
 
 /* buttons */
 .app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button) {
-  background: var(--forest); border-color: var(--forest); color: #fff;
+  background: var(--forest); border-color: var(--forest); color: #eafff4;
   font-family: var(--mono); font-weight: 600; border-radius: 6px;
 }
-.app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button):hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
+.app :is(.auth-card button, .profile-page .archive-save-button, .archive-modal button, .apply-download-button):hover:not(:disabled) { background: var(--mint-700); border-color: var(--mint-700); }
 .app :is(.profile-page .archive-export-button, .profile-page .add-button) {
   background: var(--surface); border: 1px solid var(--forest); color: var(--forest);
   font-family: var(--mono); font-weight: 600; border-radius: 6px;
@@ -87,35 +84,34 @@
 .app .archive-modal { background: var(--grain), var(--surface); border-radius: 6px 14px 14px 14px; }
 
 /* apply page tokens */
-.app .apply-page { --apply-line: var(--paper-edge); --apply-sub: #3b4641; --apply-muted: var(--muted); }
+.app .apply-page { --apply-line: var(--paper-edge); --apply-sub: #3d5249; --apply-muted: var(--muted); }
 .app .apply-page code { background: var(--mint-50); color: var(--forest); font-family: var(--mono); }
-.app .apply-page .apply-step-num { background: var(--forest); color: #fff; font-family: var(--mono); border-radius: 8px; }
+.app .apply-page .apply-step-num { background: var(--forest); color: #eafff4; font-family: var(--mono); border-radius: 8px; }
 
 /* practice / track feature (its stylesheet loads later, so use a stronger selector) */
 .app .practice-track.practice-track {
-  --bg: #ffffff;
+  --bg: #f6faf8;
   --surface: #ffffff;
   --border: var(--paper-edge);
   --text: var(--ink);
-  --text-2: #3b4641;
-  --muted: #5d6964; /* same as :root. `var(--muted)` here pointed at itself, so it was invalid and muted text turned full black. */
+  --text-2: #3d5249;
+  --muted: #56675f; /* same as :root. `var(--muted)` here pointed at itself, so it was invalid and muted text turned full black. */
   --accent: var(--brand-ink);
   --accent-soft: var(--mint-50);
-  --neutral-soft: #eaedeb; /* hover and segmented track: one step darker than --panel */
+  --neutral-soft: #eef4f1;
   --radius: 10px;
 }
 .app .practice-track.practice-track :is(.card, .tile, .board, dialog.new-app, dialog.celebrate) { border-radius: 6px 14px 14px 14px; }
 .app .practice-track.practice-track :is(dialog.new-app, dialog.celebrate) { background: var(--surface); box-shadow: var(--sheet-shadow); }
-/* panels on the white page: soft gray, no line, no shadow (dialogs above stay white sheets) */
-.app .practice-track.practice-track :is(.card, .tile, .board) { background: var(--panel); border-color: transparent; box-shadow: none; }
+.app .practice-track.practice-track :is(.card, .tile, .board) { background: var(--grain), var(--surface); border-color: var(--paper-edge); box-shadow: var(--sheet-shadow); }
 /* the cards inside a board are smaller sheets of the same paper: same corner shape */
-.app .practice-track.practice-track .board-card { border-radius: 6px 14px 14px 14px; background: var(--surface); }
+.app .practice-track.practice-track .board-card { border-radius: 6px 14px 14px 14px; }
 .app .practice-track.practice-track :is(button, a.btn).primary { background: var(--forest); border-color: var(--forest); font-family: var(--mono); font-weight: 600; }
-.app .practice-track.practice-track :is(button, a.btn).primary:hover:not(:disabled) { background: var(--brand-hover); }
-.app .practice-track.practice-track .pt-nav { border-bottom: 0; }
+.app .practice-track.practice-track :is(button, a.btn).primary:hover:not(:disabled) { background: var(--mint-700); border-color: var(--mint-700); }
+.app .practice-track.practice-track .pt-nav { border-bottom: 1px dashed var(--paper-edge); }
 .app .practice-track.practice-track .pt-nav a { font-family: var(--mono); font-size: 13px; font-weight: 500; padding: 5px 10px; border-radius: 8px; color: var(--muted); }
-.app .practice-track.practice-track .pt-nav a:hover { text-decoration: none; background: rgb(19 38 31 / .05); color: var(--ink); }
-.app .practice-track.practice-track .pt-nav a.active { text-decoration: none; background: var(--fill); color: var(--ink); font-weight: 600; box-shadow: none; }
+.app .practice-track.practice-track .pt-nav a:hover { text-decoration: none; background: var(--mint-50); color: var(--forest); }
+.app .practice-track.practice-track .pt-nav a.active { text-decoration: none; background: var(--grain), var(--surface); color: var(--forest); box-shadow: inset 0 -2px var(--mint-700), var(--sheet-shadow); }
 
 /* logged-in home (Dashboard) built from the landing classes */
 .dash-hero { display: block; text-align: left; padding: 56px 56px 56px 60px; }
@@ -137,7 +133,7 @@
 /* team's Home summary cards (Practice/Track) as paper receipts */
 .dash-summary { margin-top: 28px; }
 .dash-summary .home-summary { margin: 0; }
-.app .home-summary-card { background: var(--panel); border: 1px solid transparent; border-radius: 6px 14px 14px 14px; box-shadow: none; }
+.app .home-summary-card { background: var(--grain), var(--surface); border: 1px solid var(--paper-edge); border-radius: 6px 14px 14px 14px; box-shadow: var(--sheet-shadow); }
 .app .home-summary-card h2 { font: 600 14px system-ui, "Segoe UI", "Malgun Gothic", sans-serif; color: var(--brand-ink); padding-bottom: 10px; border-bottom: 1px dashed var(--paper-edge); }
 .app .home-summary-card .big { font-size: 34px; letter-spacing: -.04em; color: var(--ink); }
 .app .home-summary-card .dday { font-family: var(--mono); border-radius: 4px; background: var(--mint-50); color: var(--forest); }
@@ -149,9 +145,9 @@
 /* Phone: the nav becomes a row of five tabs. The paper rules above are more specific than
    workspace.css's phone rules, so restate them here: small label, bottom bar, tight padding. */
 @media (max-width: 760px) {
-  .app .workspace-nav { padding: 6px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .app .workspace-nav { padding: 6px; border-inline-end: 0; border-bottom: 1px dashed var(--paper-edge); }
   .app .workspace-nav a { font-size: 11px; }
-  .app .workspace-nav a.active { box-shadow: none; }
+  .app .workspace-nav a.active { box-shadow: inset 0 -2px #9fd4c0, var(--sheet-shadow); }
 }
 /* Phone: keep the four Practice/Track sub-tabs on one line. */
 @media (max-width: 520px) {
@@ -179,19 +175,19 @@
 
 /* Reserve the scrollbar's room on every page, so moving between a short page and a long one
    never nudges the header or the content sideways. */
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; background: var(--canvas); }
 
 /* Primary action placement (ADR 0014). CSS only, no change to the team's pages; delete this block to revert.
    Page action: right end of the page title row, as on Track, application detail and review.
    Form submit: under the fields on the left, always reachable.
    Apply's download is the first step of an install guide, so it sits under the intro on the left, with the steps right below (ADR 0017). */
-.app .apply-page .apply-hero { background: none; border-color: transparent; padding: 0; flex-direction: column; align-items: flex-start; gap: 16px; }
+.app .apply-page .apply-hero { background: none; border-color: transparent; box-shadow: none; padding: 0; flex-direction: column; align-items: flex-start; gap: 16px; }
 .app .apply-page .apply-hero h2 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.02em; line-height: 1.05; font-weight: 700; margin: 0 0 14px; }
 .app .apply-page .apply-download { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .app .apply-page a.apply-download-button { padding: 9px 16px; border-radius: 8px; font-size: 13px; }
 .app .profile-page .archive-actions {
   position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding: 12px 0 14px;
-  background: rgb(255 255 255 / .92); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+  background: rgb(246 250 248 / .92); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
 }
 /* Phone: one thin row (the team's phone rule stacks the buttons), with room on the right for the Unwind button */
 @media (max-width: 640px) {
@@ -201,7 +197,7 @@ html { scrollbar-gutter: stable; }
 
 /* Sidebar stays in view while the page scrolls (desktop). The header above is sticky and 71px tall. Delete this block to revert. */
 @media (min-width: 761px) {
-  .app .workspace-nav { position: sticky; top: 71px; align-self: start; max-height: calc(100dvh - 71px); overflow-y: auto; }
+  .app .workspace-nav { position: sticky; top: 71px; align-self: start; height: calc(100dvh - 71px); overflow-y: auto; }
 }
 
 /* Reading (ADR 0016): all text starts at the left, and Korean breaks between words (어절), not inside them.

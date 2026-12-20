@@ -1,6 +1,6 @@
 # 0013. 흰 바탕에 선 없는 회색 판을 놓고, 초록은 팀 민트로 행동에만 쓰며, 글꼴은 팀 규칙을 따른다
 
-- 상태: 채택
+- 상태: 일부 대체됨 (색 → 0030)
 - 날짜: 2026-12-16
 - 관련: 0012(색·선택 표시·글꼴 부분을 대체), 브랜치 `feature/ui-polish`, PR #6, `frontend/src/paper.css`, `frontend/src/pages/Landing.css`, `frontend/src/workspace.css`(팀 원래 값으로 되돌림)
 

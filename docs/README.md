@@ -24,7 +24,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0010](adr/0010-practice-track-notion-style-ui.md) | Practice·Track 화면은 노션처럼 적게 보이고, 고치기 전에 스스로 점검한다 | 일부 대체됨 (→ 0022) |
 | [0011](adr/0011-question-polish-model.md) | 맞춤 질문의 말투는 서버의 로컬 모델(Kanana 15.7B-A3B)이 다듬는다 | 채택 |
 | [0012](adr/0012-paper-sage-one-column.md) | 흰 바탕과 숲색 하나로 칠하고, 모든 페이지를 한 열에 맞춘다 | 대체됨 (→ 0013, 색·글꼴) |
-| [0013](adr/0013-white-page-soft-panels-team-mint.md) | 흰 바탕에 선 없는 회색 판, 초록은 팀 민트로 행동에만, 글꼴은 팀 규칙 | 채택 |
+| [0013](adr/0013-white-page-soft-panels-team-mint.md) | 흰 바탕에 선 없는 회색 판, 초록은 팀 민트로 행동에만, 글꼴은 팀 규칙 | 일부 대체됨 (색 → 0030) |
 | [0014](adr/0014-primary-action-placement.md) | 페이지 동작은 제목 줄 오른쪽, 입력을 보내는 버튼은 입력칸 아래 왼쪽에 늘 보이게 | 일부 대체됨 (→ 0017) |
 | [0015](adr/0015-one-tag-equal-lightness.md) | 꼬리표는 한 벌: 같은 크기·글꼴, 색이 달라도 밝기는 같게 | 채택 |
 | [0016](adr/0016-left-aligned-word-breaks-sticky-sidebar.md) | 글은 모두 왼쪽에서 시작, 한글은 어절로 끊기, 데스크톱 사이드바는 스크롤을 따라옴 | 채택 |
@@ -41,6 +41,7 @@ Practice·Track(면접 연습·지원 관리)과 그 서버에 관한 문서다.
 | [0027](adr/0027-same-part-same-look.md) | 같은 부품은 모든 화면에서 같은 글꼴·크기·색으로 보인다 | 채택 |
 | [0028](adr/0028-phone-screens-use-the-width.md) | 휴대폰 화면은 폭을 다 쓰고 빈 자리는 줄인다 | 채택 |
 | [0029](adr/0029-interview-screen-in-the-order-of-use.md) | 면접 화면은 쓰는 순서대로 놓고 시작 단추는 하나만 둔다 | 채택 |
+| [0030](adr/0030-team-mint-paper-colors.md) | 바탕·카드·버튼 색은 팀의 민트 종이 테마로 되돌린다 | 채택 |
 
 ## 가이드
 
