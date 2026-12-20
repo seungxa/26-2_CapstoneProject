@@ -337,6 +337,21 @@
   transform: translateY(-2px);
 }
 
+/* With the side nav, sit at the bottom of the nav column so the button never covers page content. */
+@media (min-width: 761px) {
+  .unwind-launcher {
+    right: auto;
+    left: 20px;
+  }
+}
+
+/* Phone: the button floats over the page, so leave room under the last card (Practice and Track only). */
+@media (max-width: 760px) {
+  .app .main:has(.practice-track) {
+    padding-bottom: 88px;
+  }
+}
+
 .unwind-launcher:focus-visible {
   outline: 3px solid var(--brand, #0e8f6e);
   outline-offset: 2px;

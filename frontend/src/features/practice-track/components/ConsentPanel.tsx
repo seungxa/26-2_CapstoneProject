@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { api } from "../api";
 import type { PracticeSettings } from "../types";
@@ -16,6 +16,7 @@ export default function ConsentPanel({
   notice,
   buttonLabel = "Agree & Start",
   transcription = true,
+  extra,
   onConsented,
 }: {
   retentionDays?: number;
@@ -23,6 +24,8 @@ export default function ConsentPanel({
   notice?: string | null;
   buttonLabel?: string;
   transcription?: boolean;
+  /** Another button for the action row (the interview puts Skip here) */
+  extra?: ReactNode;
   onConsented: (s: PracticeSettings) => void;
 }) {
   const [keepAudio, setKeepAudio] = useState(initialKeepAudio);
@@ -82,6 +85,7 @@ export default function ConsentPanel({
           <Link to={SETTINGS_PATH} target="_blank" rel="noopener" aria-describedby={newTabNote}>Details</Link>
           <span id={newTabNote} hidden>Opens in a new tab</span>
         </>}
+        {extra}
       </div>
       {err && <p className="err">{err}</p>}
     </section>

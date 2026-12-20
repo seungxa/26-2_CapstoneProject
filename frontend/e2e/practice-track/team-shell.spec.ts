@@ -16,13 +16,13 @@ test('dashboard stays independent and feature styles do not change the existing 
  // Home shows only the small Practice·Track summary; the feature's pages load when they are opened
  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/src/features/practice-track/pages/'))featureRequests.push(request.url());});
  await page.route('**/rest/v1/profiles*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{archive:null}])}));
- await page.goto('/');await expect(page.getByRole('heading',{name:'Your job search workspace',exact:true})).toBeVisible();
+ await page.goto('/');await expect(page.getByRole('heading',{level:1,name:/^Welcome back\./})).toBeVisible();
  expect(featureRequests).toHaveLength(0);
  const header=await page.locator('.site-header').evaluate(element=>getComputedStyle(element).backgroundColor);
- await page.locator('.dashboard-card[href="/practice"]').click();await expect(page).toHaveURL(/\/practice$/);await expect(page.getByRole('heading',{level:1,name:'Practice',exact:true})).toBeVisible();
+ await page.locator('.l-tool[href="/practice"]').click();await expect(page).toHaveURL(/\/practice$/);await expect(page.getByRole('heading',{level:1,name:'Practice',exact:true})).toBeVisible();
  expect(featureRequests.length).toBeGreaterThan(0);
  await page.locator('.workspace-nav').getByRole('link',{name:'Profile',exact:true}).click();
- await expect(page.getByRole('heading',{name:'My Profile',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'기본정보',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'My Profile',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Basic info',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('');
  expect(await page.locator('.site-header').evaluate(element=>getComputedStyle(element).backgroundColor)).toBe(header);
  await expect(page.locator('.practice-track')).toHaveCount(0);

@@ -273,3 +273,28 @@ def test_followup_ask_is_the_request_part_of_the_template():
     assert coaching.followup_ask(measured) == coaching._ASK_MEASURE
     assert coaching.followup_ask({"text": "그 결과는 어떻게 확인했나요?"}) == ""
     assert coaching.followup_ask({}) == ""
+
+
+def test_each_question_type_asks_for_what_fits_it():
+    from app import coaching, taxonomy
+    from app.followup_text import FORBIDDEN
+    answer, seen = "서로의 기준을 먼저 묻겠습니다.", {}
+    for key in taxonomy.TYPE_BY_KEY:
+        report = coaching.build_report("q", answer, {"essays": []}, [], classification={"question_type": key})
+        ask = coaching.followup_ask(report["followup"])  # what the local model is told to ask
+        assert ask and report["followup"]["text"].endswith(ask) and not any(w in ask for w in FORBIDDEN)
+        seen[key] = (ask, report["next_action"])
+    # Both are about something that was done, so they share the general request (ADR 0025); every other type has its own
+    assert seen.pop("behavioral") == seen["project_deep_dive"]
+    assert len(set(seen.values())) == len(seen)
+    for missing in (None, {"question_type": None}):  # an untagged question keeps the general request
+        report = coaching.build_report("q", answer, {"essays": []}, [], classification=missing)
+        assert coaching.followup_ask(report["followup"]) == coaching._ASK_REASON
+
+
+def test_measures_are_asked_only_about_something_that_was_done():
+    from app import coaching
+    essay = {"essays": [{"content": "응답 시간을 40% 줄였습니다.", "version_id": "v1", "question_text": "q"}]}
+    asks = {t: coaching.followup_ask(coaching._basic("캐시를 넣었습니다.", essay, t)["followup"])
+            for t in (None, "behavioral", "project_deep_dive", "self_description", "motivation", "situational", "knowledge")}
+    assert {t for t, ask in asks.items() if ask == coaching._ASK_MEASURE} == {None, "behavioral", "project_deep_dive"}

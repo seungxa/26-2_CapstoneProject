@@ -20,9 +20,9 @@ test("after applying, only the next step counts", () => {
     .toEqual({ date: "2026-11-21", kind: "next_step" });
 });
 
-test("a past deadline before applying shows Closed; a past next step shows nothing", () => {
+test("a past deadline before applying shows Expired; a past next step shows nothing", () => {
   expect(dueOf(app({ deadline: "2026-11-16" }), TODAY)).toEqual({ date: "2026-11-16", kind: "deadline" });
-  expect(ddayText("2026-11-16", TODAY)).toBe("Closed");
+  expect(ddayText("2026-11-16", TODAY)).toBe("Expired");
   expect(dueOf(app({ applied_at: "2026-11-01", next_step_on: "2026-11-16" }), TODAY)).toBeNull();
 });
 

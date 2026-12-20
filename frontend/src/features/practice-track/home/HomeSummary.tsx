@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import { hostSession } from "../integration/host";
 import { api } from "../api";
-import { label } from "../labels";
+import { label, langOf, sessionKind, sessionName } from "../labels";
 import { daysUntil, ddayText, todayLocal } from "../components/track/dday";
 import type { CalendarItem, SessionSummary, Stats } from "../types";
 import "./HomeSummary.css";
@@ -12,6 +12,8 @@ import "./HomeSummary.css";
 const DAYS_AHEAD = 14;
 const SHOW = 4;
 const KIND = { deadline: "Deadline", next_step: "Next step" } as const;
+// Same name, kind and date as the History list
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 type Data = { upcoming: CalendarItem[]; stats: Stats | null; last: SessionSummary | null };
 
@@ -50,7 +52,7 @@ export default function HomeSummary() {
             {data.upcoming.slice(0, SHOW).map((i) => (
               <li key={`${i.application_id}-${i.kind}-${i.date}`}>
                 <span className={daysUntil(i.date, today) <= 3 ? "dday soon" : "dday"}>{ddayText(i.date, today)}</span>
-                <Link to={`/track/${i.application_id}`} lang="ko">{i.company}</Link>
+                <span className="name" lang="ko">{i.company}</span>
                 <span className="muted">{KIND[i.kind as keyof typeof KIND]}</span>
               </li>
             ))}
@@ -68,10 +70,10 @@ export default function HomeSummary() {
       )}
       {data.last && (
         <div className="home-summary-card">
-          <h2><Link to="/practice/history">Last practice</Link></h2>
-          <p><Link to={`/practice/sessions/${data.last.id}`} lang="ko">{data.last.title}</Link></p>
+          <h2><Link to={`/practice/sessions/${data.last.id}`}>Last practice</Link></h2>
+          <p className="name" lang={langOf(sessionName(data.last))}>{sessionName(data.last)}</p>
           <p className="muted">
-            {data.last.created_at.slice(0, 10)} · {data.last.answer_count} answers
+            {sessionKind(data.last)} · {day(data.last.created_at)} · {data.last.answer_count} answers
             {data.last.avg_rating != null && ` · ${data.last.avg_rating.toFixed(1)}/5`}
           </p>
         </div>

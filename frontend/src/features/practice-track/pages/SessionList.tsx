@@ -17,7 +17,7 @@ type Col = "session" | "kind" | "status" | "date" | "recorded" | "rating";
 const HEAD: Record<Col, string> = { session: "Session", kind: "Type", status: "Status", date: "Date", recorded: "Recorded", rating: "Avg. Self-Rating" };
 const KINDS = ["Mock Interview", "Practice", "Practice Again"];
 
-/** Practice history as the same Notion-style table as Applications: search beside the title, and the column
+/** Practice history as the same Notion-style table as Applications: search and sort right above the table, and the column
  *  headings sort or filter (Type by kind, Status by done or not). The name carries no kind or date: those
  *  have their own columns. Newest first by default */
 export default function SessionList() {
@@ -91,11 +91,15 @@ export default function SessionList() {
     <>
       <div className="row page-head">
         <h1 className="grow">History</h1>
-        {rows.length > 0 && <SearchToggle value={q} onChange={setQ} label="Search sessions" />}
-        {rows.length > 0 && <SortButton cols={HEAD} sort={sort} onSort={setSort} openBelow={menu.openBelow} />}
       </div>
       {rows.length > 0 && <PracticeGrass rows={rows} />}
       {menu.element}
+      {rows.length > 0 && (
+        <div className="row table-tools">
+          <SearchToggle value={q} onChange={setQ} label="Search sessions" />
+          <SortButton cols={HEAD} sort={sort} onSort={setSort} openBelow={menu.openBelow} />
+        </div>
+      )}
       <div className="card table-scroll">
         {chips.length > 0 && (
           <div className="row view-chips">

@@ -487,7 +487,7 @@ function Apply() {
           <Step n={6} title="Bring in your profile">
             <p>
               On the <Link to="/profile">Profile</Link> page, fill in your details and click{' '}
-              <strong>JSON 내보내기</strong> (export) to get{' '}
+              <strong>Export JSON</strong> to get{' '}
               <code>jobseeker-archive.json</code>.
             </p>
             <p>
