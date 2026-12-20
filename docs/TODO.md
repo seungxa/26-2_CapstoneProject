@@ -24,7 +24,7 @@
   - [x] 면접 명찰(2026-12-09): 러너 위 클립 명찰, 회사 · 직무 + 연습 회차, 움직임 줄이기 존중(ADR 0010). 지연 불러오기 문구도 영어로.
   - [x] Apple HIG 점검 1차(2026-12-10): 폰 표 칸 누를 곳 44px, Start Interview 글자 늘 보임, 회고 Summary 중복 개수 뺌.
   - [x] Apple HIG 점검 2차(2026-12-10): 면접 중 하위 탭 숨김, 폰 Short/Full 줄 맞춤, 폰 아이콘 버튼 40px, 초록 큰 숫자는 History 연속 일수 한 곳(ADR 0010).
-  - **배포 전 필수:** 팀 Supabase에 `supabase/migrations/20261209_application_job_description.sql`과 `20261209_session_name.sql`을 먼저 적용(`guides/supabase-apply.md`). 안 하면 서버가 시작을 거부한다.
+  - [x] 팀 Supabase에 `20261209_application_job_description.sql`, `20261209_session_name.sql` 적용(2026-12-20에 `check_supabase.py`로 확인, 전부 PASS).
   - [x] Stats 숫자 칸 → 걸러진 Applications 표로(2026-12-09).
   - [x] Settings > Interview: 생각 시간·답변 시간·기본 길이·꼬리질문(브라우저 저장, `practice/prefs.ts`, 2026-12-09).
   - Settings 다음 단계(서버 코드 필요): 카메라·음성 리포트 켜기·끄기를 서버 설정(`PRACTICE_INSIGHTS_ENABLED`)이 아니라 사용자별 설정으로(`user_settings` 열 추가 + Supabase 마이그레이션). Interview 설정도 서버에 저장하면 기기가 바뀌어도 유지된다.
@@ -63,7 +63,7 @@
 - [x] **코칭 사례 12개 사람 검토** (2026-12-20, AI 초안을 정우가 확인). 결과는 `backend/evals/coaching/review-sheet.md`와 ADR 0024.
 - [x] **스스로 한 디자인 평가 1~6번 고침** (2026-12-18, ADR 0023): Home 세션 이름을 History와 맞춤, Stats 퍼센트는 Pass Rate 하나만·나머지는 건수, 지난 마감일은 Expired, 휴대폰 Track 열 순서, 빈 By Month 안내, 단계 막대 이름. 7·8번과 팀원 화면 두 건은 PR #6 질문으로.
 - [ ] **동시 요청 60건 이상에서 DB 연결 대기로 실패** (팀 결정). 로컬 측정(2026-12-18, 워커 1개): 동시 50명까지 오류 0·초당 약 68건, 같은 순간 60건이면 25건이 30초 뒤 실패. 스레드 40개가 연결 15개(SQLAlchemy 기본 5+10)를 기다리며 멈춘다. 고치는 방법: `app/db.py` `create_engine`의 `pool_size`+`max_overflow`를 스레드 수 이상으로 하거나 스레드 수를 줄인다. Supabase 연결 한도를 먼저 확인. 시연 규모에서는 영향 없음.
-- [ ] **서버에 질문 다듬기 켜기** (정우, 마이그레이션 적용 뒤 서버 업데이트할 때 같이): `api.env`에 `POLISH_MODEL=local`, `POLISH_PRELOAD=true`, `FOLLOWUP_THREADS=4` → 재시작 → check_server에서 question polish model PASS. 실제 자소서로 질문을 만들어 읽어 보고, 이상하면 `POLISH_MODEL=off`(ADR 0011).
+- [ ] **서버에 질문 다듬기 켜기** (정우, 마이그레이션은 적용됨. 서버 코드가 12월 9일 이전 버전이라 먼저 업데이트한다): `api.env`에 `POLISH_MODEL=local`, `POLISH_PRELOAD=true`, `FOLLOWUP_THREADS=4` → 재시작 → check_server에서 question polish model PASS. 실제 자소서로 질문을 만들어 읽어 보고, 이상하면 `POLISH_MODEL=off`(ADR 0011).
 - [ ] **시선 방향 팀원 실측:** 팀원 1~2명이 각자 노트북으로 실험실 1회씩([guides/gaze-direction-protocol.md](guides/gaze-direction-protocol.md)). 크게 틀리면 `VITE_GAZE_DIRECTION=false`로 끈다(ADR 0006).
 - [ ] **합격 팝업 연결 제안** (팀원 담당 기능): Track의 `합격` 상태를 쓰면 진짜 데이터로 띄울 수 있다고 전한다(ADR 0008). Track 안에서 Passed로 바꿀 때 뜨는 작은 축하 창은 우리 쪽에 있다(ADR 0010): 팀원 팝업과 겹치지 않게 맞춘다.
 - [ ] **녹음 삭제 판정이 서버 시계에 기댄다 (알려진 한계):** 동의 철회·전체 삭제 뒤 업로드인지를 서버 시각으로 비교한다(`retention.cleared_since`). 시계가 뒤로 맞춰지면 새 녹음을 지운 것으로 볼 수 있다. WSL에서 e2e가 가끔 이것으로 실패해 해당 시험은 새 사용자로 돌게 고쳤다(2026-12-10). 운영 서버(NTP)는 보통 시계를 천천히 맞추므로 그대로 두고, 문제가 보이면 시각 대신 순번으로 비교한다.
