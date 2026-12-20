@@ -24,7 +24,9 @@ function ServerDown(){
 export default function FeatureBoundary({section,children}:{section:Section;children:ReactNode}){
  const session=useSyncExternalStore(hostSession.subscribe,hostSession.getSnapshot);
  const location=useLocation();
- // The page scrollbar's room is reserved for the whole app in paper.css (html { scrollbar-gutter: stable })
+ // Real browsers take ~15px for the page scrollbar: reserve it always, so a short page (Board) and a long one (Stats)
+ // are the same width as the team's long pages (Home) and switching tabs doesn't nudge the screen sideways
+ useEffect(()=>{const root=document.documentElement;const before=root.style.scrollbarGutter;root.style.scrollbarGutter='stable';return()=>{root.style.scrollbarGutter=before;};},[]);
  // A detail page (an application, a session review) keeps the tab it was opened from marked
  const entry=(location.state as {from?:string}|null)?.from??detailHome(location.pathname);
  // During an interview the sub-menu steps aside so the question is the first thing on the page (Apple HIG 점검, ADR 0010)

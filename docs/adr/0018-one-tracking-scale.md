@@ -1,6 +1,6 @@
 # 0018. 자간은 한 단계 규칙: 큰 제목 -0.02em, 중간 제목 -0.01em, 본문 0
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0031, 팀원 화면. Practice·Track과 Home 요약 카드는 유효)
 - 날짜: 2026-12-16
 - 관련: 0013, 0016, 브랜치 `feature/ui-polish`, PR #6, `frontend/src/paper.css`(맨 끝 "Tracking" 덩어리)
 

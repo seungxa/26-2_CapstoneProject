@@ -652,7 +652,7 @@
           if(c.kind==='select'&&!visible(c.el)&&!await W.syncProxy(c.el,text(option)))notes.push('Check the dropdown on the page.');
         }
         const mark=c.kind==='select'&&!visible(c.el)?W.proxyFor(c.el):!visible(c.el)?proxyLabel(c.el):c.el;
-        if(mark){mark.style.outline='2px solid #0e8f6e';setTimeout(()=>mark.style.outline='',1600);}
+        if(mark){mark.style.outline='2px solid #2a9469';setTimeout(()=>mark.style.outline='',1600);}
       }
       await new Promise(r=>setTimeout(r,150));
       const ok=steps.every(({c,desired,option,chosen,before})=>(c.el.isConnected)&&(c.kind==='radio'?W.isOn(option)||Boolean(before)&&W.styleKey(option)!==before||option.matches('input')&&option.checked:c.kind==='checkbox'?Boolean(c.el.checked)===Boolean(desired):c.kind==='custom'?Boolean(chosen)||V.similar(controlValue(c),desired):c.el.value===desired||/\d/.test(desired)&&c.el.value.replace(/\D/g,'')===desired.replace(/\D/g,''))&&(!c.el.validity||c.el.validity.valid||c.kind==='custom'));

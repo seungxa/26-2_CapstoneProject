@@ -345,9 +345,9 @@
   }
 }
 
-/* Phone: the button floats over the page, so leave room under the last card. */
+/* Phone: the button floats over the page, so leave room under the last card (Practice and Track only). */
 @media (max-width: 760px) {
-  .app .main {
+  .app .main:has(.practice-track) {
     padding-bottom: 88px;
   }
 }

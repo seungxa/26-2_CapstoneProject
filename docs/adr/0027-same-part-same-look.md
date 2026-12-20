@@ -1,6 +1,6 @@
 # 0027. 같은 부품은 모든 화면에서 같은 글꼴·크기·색으로 보인다
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0031, 팀원 화면. Practice·Track은 유효)
 - 날짜: 2026-12-20
 - 관련: PR #6, `frontend/src/paper.css` 맨 끝 "One look for the same part" 블록, `frontend/src/features/practice-track/styles.css`, `frontend/src/pages/Apply.tsx`, ADR 0013, 0026
 

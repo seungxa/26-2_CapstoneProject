@@ -1,6 +1,6 @@
 # 0017. Apply의 다운로드 버튼은 설명 바로 아래 왼쪽에, 지난 연습의 주 버튼은 Continue Practice
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0031, Apply. 지난 연습의 주 버튼은 유효)
 - 날짜: 2026-12-16
 - 관련: 0014(Apply 부분을 대체), 브랜치 `feature/ui-polish`, PR #6, `frontend/src/paper.css`("Primary action placement" 덩어리), `frontend/src/features/practice-track/pages/SessionReview.tsx`
 

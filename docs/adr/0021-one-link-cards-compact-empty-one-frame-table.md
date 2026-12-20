@@ -1,6 +1,6 @@
 # 0021. Home 요약 카드는 카드 하나가 링크 하나, Profile 빈 칸은 한 줄, Track 표는 액자 한 겹
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0031, Profile 빈 칸. 나머지는 유효)
 - 날짜: 2026-12-16
 - 관련: 0010, 0013, 0019(Home 부분을 대체), 브랜치 `feature/ui-polish`, PR #6, `features/practice-track/home/HomeSummary.(tsx|css)`, `e2e/practice-track/home-summary.spec.ts`, `features/practice-track/styles.css`(Track 표), `frontend/src/paper.css`(맨 끝 "Empty Profile sections")
 

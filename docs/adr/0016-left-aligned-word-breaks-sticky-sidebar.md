@@ -1,6 +1,6 @@
 # 0016. 글은 모두 왼쪽에서 시작하고 한글은 어절로 끊는다. 데스크톱 사이드바는 스크롤을 따라온다
 
-- 상태: 채택
+- 상태: 일부 대체됨 (→ 0031, 팀원 화면과 따라오는 사이드바. Practice·Track은 유효)
 - 날짜: 2026-12-16
 - 관련: 0013, 0014, 브랜치 `feature/ui-polish`, PR #6, `frontend/src/paper.css`(맨 끝 세 덩어리), `frontend/src/features/practice-track/styles.css`(`.runner-main`, `dialog.celebrate`)
 

@@ -1,6 +1,6 @@
 # 0012. 흰 바탕과 숲색 하나로 칠하고, 모든 페이지를 한 열에 맞춘다
 
-- 상태: 대체됨 (→ 0013, 색·선택 표시·글꼴 부분. 모양·폭은 유효)
+- 상태: 대체됨 (→ 0013 색·선택 표시·글꼴, → 0031 팀원 화면 폭. Practice·Track의 모양·폭은 유효)
 - 날짜: 2026-12-16
 - 관련: 0010(Practice·Track 화면), 브랜치 `feature/ui-polish`, PR #6, `frontend/src/workspace.css`, `frontend/src/paper.css`, `frontend/src/pages/Landing.css`
 

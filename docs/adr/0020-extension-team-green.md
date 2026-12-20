@@ -1,6 +1,6 @@
 # 0020. 익스텐션도 웹과 같은 팀 초록을 쓴다
 
-- 상태: 채택
+- 상태: 대체됨 (→ 0031)
 - 날짜: 2026-12-16
 - 관련: 0013, 브랜치 `feature/ui-polish`, PR #6, 커밋 `f715185`, `extension/panel.css`, `extension/background.js`, `extension/content.js`, `frontend/public/guide/panel-*.png`, `frontend/public/downloads/`
 

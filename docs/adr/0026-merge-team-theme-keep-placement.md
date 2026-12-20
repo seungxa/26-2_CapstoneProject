@@ -1,6 +1,6 @@
 # 0026. 팀의 새 편지·제목·도구 카드를 가져오고, 배치와 색은 PR #6 값을 둔다
 
-- 상태: 채택(색은 0030에서 정함)
+- 상태: 일부 대체됨 (→ 0030 색, → 0031 팀원 화면 배치)
 - 날짜: 2026-12-20
 - 관련: main `930213a`(Gaeun8055), PR #6, `frontend/src/paper.css`, `frontend/src/pages/Landing.css`, `frontend/src/components/CelebrationLetter.tsx`, ADR 0008, 0016
 
