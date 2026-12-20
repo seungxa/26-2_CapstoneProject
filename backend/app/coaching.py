@@ -76,7 +76,8 @@ def input_fingerprint(question: str, transcript: str | None, context: dict, hist
 _ASK_MEASURE = "개선 전후의 측정 지표와 비교 조건을 설명해 주세요."
 _ASK_REASON = "그때 선택한 방법의 이유와 결과를 확인한 과정을 설명해 주세요."
 # One request per question type (taxonomy.QUESTION_TYPES): (request, next action, reason). A question without a type,
-# and project_deep_dive, use the general one: choices and checks are what a project question is about
+# project_deep_dive and behavioral use the general one: choices and checks are what a past experience is about, and
+# asking for "your role, action and result" made the local model vaguer (docs/adr/0025)
 _GENERAL = (_ASK_REASON, "Explain why you chose that approach and how you checked the result.",
             "The follow-up asks for the reasoning behind the choice and how the result was checked.")
 _BY_TYPE = {
@@ -86,9 +87,6 @@ _BY_TYPE = {
     "motivation": ("그 생각을 하게 된 계기와 그것이 지원한 직무나 회사와 어떻게 이어지는지 설명해 주세요.",
                    "Connect what drew you to this with the role or company you are applying to.",
                    "The follow-up asks how the motivation connects to the role or company."),
-    "behavioral": ("그때 본인이 맡은 역할과 직접 한 행동, 그 결과를 설명해 주세요.",
-                   "State your own role, what you did yourself, and how it turned out.",
-                   "The follow-up asks for your own role, action and result."),
     "situational": ("그렇게 판단한 기준과 상황이 예상과 다를 때 다음으로 할 일을 설명해 주세요.",
                     "State what you would base the decision on, and what you would do if it does not go as expected.",
                     "The follow-up asks for the basis of the decision and the next step, not for a past result."),
