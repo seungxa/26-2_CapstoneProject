@@ -1,24 +1,35 @@
+/* Login celebration letter, drawn in the site's paper + mint style
+   (same envelope language as the landing page's final section). */
 .celebration-backdrop {
+  --cl-forest: #0c3b30;
+  --cl-line: #7fbfa8;
+  --cl-ink: #1c3a31;
+  --cl-pocket: #e6f8ef;
+  --cl-flap: #d9f3e7;
+  --cl-sheet: #ffffff;
+  --cl-rule: #dfe9e4;
+  --cl-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .3  0 0 0 0 .27  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgb(14 24 18 / 0.55);
-  backdrop-filter: blur(3px);
+  background: rgb(12 59 48 / 0.38);
+  backdrop-filter: blur(4px);
   animation: celebration-fade 0.25s ease-out;
 }
 
 .celebration-envelope {
-  --env-w: min(380px, 88vw);
+  --env-w: min(300px, 80vw);
   --env-h: calc(var(--env-w) * 0.62);
-  --paper-rise: -52%;
+  --paper-rise: -45%;
 
   position: relative;
   width: var(--env-w);
   height: var(--env-h);
-  /* room for the paper that slides up out of the envelope */
+  /* room for the letter that slides up out of the envelope */
   margin-top: calc(var(--env-h) * 0.5);
   perspective: 900px;
   animation: celebration-drop 0.45s cubic-bezier(.2, .9, .3, 1.2);
@@ -32,111 +43,132 @@
   width: 100%;
 }
 
+/* inside of the envelope: soft mint */
 .envelope-back {
   top: 0;
   height: 100%;
-  border-radius: 6px;
-  background: #d9c6a3;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
+  border-radius: 8px;
+  background: var(--cl-grain), #f1fbf6;
+  box-shadow: 0 0 0 1.5px var(--cl-line), 0 20px 44px rgb(12 59 48 / 0.26);
 }
 
+/* the letter: white paper with faint ruled lines */
 .envelope-paper {
   position: absolute;
-  left: 6%;
-  bottom: 4%;
+  left: 7%;
+  bottom: 5%;
   z-index: 1;
   box-sizing: border-box;
-  width: 88%;
-  height: 90%;
-  padding: 18px 16px 0;
+  width: 86%;
+  height: 92%;
+  padding: 20px 16px 0;
+  border: 1.5px solid var(--cl-line);
   border-radius: 4px;
-  background: #fffdf8;
-  box-shadow: 0 -2px 10px rgb(0 0 0 / 0.1);
+  background:
+    var(--cl-grain),
+    repeating-linear-gradient(to bottom, transparent 0 23px, var(--cl-rule) 23px 24px) 0 74px / 100% 100% no-repeat,
+    var(--cl-sheet);
   text-align: center;
   animation: envelope-paper-rise 0.7s 0.85s cubic-bezier(.2, .8, .25, 1) forwards;
 }
 
 .paper-title {
   margin: 0 0 6px;
-  color: var(--brand-ink, #0b7a5e);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(22px, 6vw, 26px);
+  color: var(--cl-forest);
+  font-family: system-ui, "Segoe UI", "Malgun Gothic", sans-serif;
+  font-size: clamp(19px, 5.4vw, 22px);
   font-weight: 700;
-  line-height: 1.2;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
 }
 
 .paper-text {
   margin: 0;
-  color: #3d372e;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(14px, 4vw, 16px);
-  line-height: 1.4;
+  color: #4c6b62;
+  font-family: system-ui, "Segoe UI", "Malgun Gothic", sans-serif;
+  font-size: clamp(12.5px, 3.6vw, 13.5px);
+  line-height: 1.5;
 }
 
+/* mint ink stamp, same as the landing page's APPLIED stamp */
+.paper-stamp {
+  position: absolute;
+  right: 22px;
+  top: 60px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--mint-700, #0e8f6e);
+  border-radius: 50%;
+  color: var(--mint-700, #0e8f6e);
+  font: 800 9px/1 system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  box-shadow: inset 0 0 0 3px var(--cl-sheet), inset 0 0 0 4.5px var(--mint-700, #0e8f6e);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transform: rotate(-14deg) scale(1.6);
+  animation: paper-stamp-in 0.35s 1.6s ease-out forwards;
+}
+
+/* front pocket: white paper with an outlined V */
 .envelope-front {
   top: 0;
   z-index: 2;
   height: 100%;
-  border-radius: 6px;
-  background: #f3e9d7;
+  border-radius: 8px;
+  background: var(--cl-line);
   clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelope-front::after {
+  content: "";
+  position: absolute;
+  inset: 0 1.5px 1.5px;
+  border-radius: 0 0 7px 7px;
+  background: var(--cl-grain), var(--cl-pocket);
+  clip-path: polygon(0 1.5%, 50% 55%, 100% 1.5%, 100% 100%, 0 100%);
+  transform: translateY(2px);
 }
 
 .envelope-flap {
   top: 0;
   z-index: 3;
   height: 60%;
-  background: #e8d9bc;
+  background: var(--cl-line);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top;
-  animation: envelope-flap-open 0.5s 0.4s ease-in forwards;
+  animation: envelope-flap-open 0.5s 0.3s ease-in forwards;
 }
 
-.envelope-seal {
+.envelope-flap::after {
+  content: "";
   position: absolute;
-  top: 60%;
-  left: 50%;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #3ed3a4, var(--brand, #0e8f6e) 60%, #08624c);
-  color: #eafff0;
-  font-size: 18px;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
-  animation: celebration-seal-out 0.25s 0.3s ease-in forwards;
+  inset: 0 1.5px 2.5px;
+  background: var(--cl-grain), var(--cl-flap);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
 .celebration-close {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
+  top: 4px;
+  right: 6px;
+  z-index: 1;
+  padding: 2px 6px;
   border: 0;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.85);
-  color: #6b6255;
+  background: none;
+  color: #6b8a80;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
 }
 
 .celebration-close:hover {
-  background: #fff;
-  color: #2a2620;
+  color: var(--cl-forest);
 }
 
 .celebration-close:focus-visible {
-  outline: 2px solid var(--brand, #0e8f6e);
+  outline: 2px solid var(--mint-700, #0e8f6e);
   outline-offset: 2px;
 }
 
@@ -148,10 +180,6 @@
   from { opacity: 0; transform: translateY(-30px) scale(0.92); }
 }
 
-@keyframes celebration-seal-out {
-  to { opacity: 0; transform: scale(0.6); }
-}
-
 @keyframes envelope-flap-open {
   to { transform: rotateX(180deg); z-index: 0; }
 }
@@ -160,12 +188,17 @@
   to { transform: translateY(var(--paper-rise)); }
 }
 
+@keyframes paper-stamp-in {
+  60% { opacity: 0.95; transform: rotate(-14deg) scale(0.94); }
+  to { opacity: 0.85; transform: rotate(-14deg) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .celebration-backdrop,
   .celebration-envelope,
   .envelope-flap,
   .envelope-paper,
-  .envelope-seal {
+  .paper-stamp {
     animation: none;
   }
 
@@ -178,7 +211,8 @@
     transform: translateY(var(--paper-rise));
   }
 
-  .envelope-seal {
-    display: none;
+  .paper-stamp {
+    opacity: 0.85;
+    transform: rotate(-14deg);
   }
 }

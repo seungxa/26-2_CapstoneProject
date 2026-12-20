@@ -23,7 +23,7 @@ export default function Dashboard() {
     <div className="landing dash">
       <section className="l-panel dash-hero">
         <div className="dash-intro">
-          <span className="l-label">YOUR WORKSPACE</span>
+          <span className="l-label">Workspace</span>
           <h1 className="l-title dash-title">Welcome back. Let’s keep your story <mark>moving.</mark></h1>
           <p className="l-lead dash-lead">Your profile, applications and interview practice live here, all on the same sheet.</p>
           <div className="l-cta dash-cta">
@@ -36,7 +36,7 @@ export default function Dashboard() {
       <div className="dash-summary"><Suspense fallback={null}><HomeSummary /></Suspense></div>
 
       <section className="dash-tools">
-        <span className="l-label">THE TOOLKIT</span>
+        <span className="l-label">Tools</span>
         <div className="l-tools">
           {tools.map((t) => (
             <Link key={t.path} to={`/${t.path}`} className="l-tool" data-tab={t.tab}>

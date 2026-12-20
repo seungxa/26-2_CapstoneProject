@@ -58,25 +58,24 @@ export default function CelebrationLetter({ pass, onClose }: Props) {
       >
         <span className="envelope-back" aria-hidden="true" />
         <div className="envelope-paper">
+          <button
+            ref={closeRef}
+            type="button"
+            className="celebration-close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ×
+          </button>
           <p id="celebration-title" className="paper-title">Congratulations!</p>
           <p id="celebration-text" className="paper-text">
             You passed <span lang="ko">{pass.company}</span>
             {pass.position && <> &middot; <span lang="ko">{pass.position}</span></>}.
           </p>
+          <span className="paper-stamp" aria-hidden="true">PASSED</span>
         </div>
         <span className="envelope-front" aria-hidden="true" />
         <span className="envelope-flap" aria-hidden="true" />
-        <span className="envelope-seal" aria-hidden="true">✦</span>
-
-        <button
-          ref={closeRef}
-          type="button"
-          className="celebration-close"
-          onClick={onClose}
-          aria-label="Close"
-        >
-          ×
-        </button>
       </div>
     </div>
   )

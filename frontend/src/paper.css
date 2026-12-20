@@ -65,7 +65,7 @@
 
 /* section chips on the profile page = file tabs */
 .app .profile-section-nav a {
-  font: 500 12px var(--mono); color: var(--ink);
+  font-size: 13px; font-weight: 500; color: var(--ink);
   background: var(--grain), var(--surface); border: 1px solid var(--paper-edge); border-radius: 6px 6px 2px 2px;
 }
 .app .profile-section-nav a:hover { background: rgb(19 38 31 / .05); }
@@ -138,7 +138,7 @@
 .dash-summary { margin-top: 28px; }
 .dash-summary .home-summary { margin: 0; }
 .app .home-summary-card { background: var(--panel); border: 1px solid transparent; border-radius: 6px 14px 14px 14px; box-shadow: none; }
-.app .home-summary-card h2 { font: 600 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-ink); padding-bottom: 10px; border-bottom: 1px dashed var(--paper-edge); }
+.app .home-summary-card h2 { font: 600 14px system-ui, "Segoe UI", "Malgun Gothic", sans-serif; color: var(--brand-ink); padding-bottom: 10px; border-bottom: 1px dashed var(--paper-edge); }
 .app .home-summary-card .big { font-size: 34px; letter-spacing: -.04em; color: var(--ink); }
 .app .home-summary-card .dday { font-family: var(--mono); border-radius: 4px; background: var(--mint-50); color: var(--forest); }
 .app .home-summary-card .dday.soon { background: #fdecea; color: #b42318; }
@@ -217,6 +217,8 @@ html { scrollbar-gutter: stable; }
 .landing .l-final .l-label { justify-content: flex-start; }
 .landing .l-final :is(.l-h2, .l-sub) { margin-inline: 0; }
 .landing .l-final .l-env { margin-inline: 0; }
+/* The letter's PASSED stamp sits on the right, so the company name wraps before it */
+.app .envelope-paper .paper-text { padding-inline-end: 62px; }
 /* Headings wrap into even lines, paragraphs avoid a lone last word (Vercel Web Interface Guidelines, "Avoid widows/orphans") */
 .app :is(h1, h2, h3) { text-wrap: balance; }
 .app :is(p, li, dd, blockquote) { text-wrap: pretty; }
